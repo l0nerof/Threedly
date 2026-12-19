@@ -214,6 +214,11 @@ describe("DownloadModelButton", () => {
       await screen.findByText(enMessages.Downloads.errors.generic),
     ).toBeTruthy();
     expect(downloads).toEqual([]);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: enMessages.Downloads.button }),
+      ).toHaveProperty("disabled", false),
+    );
     fireEvent.click(
       screen.getByRole("button", { name: enMessages.Downloads.button }),
     );
