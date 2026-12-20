@@ -31,7 +31,7 @@ function DesignersSearchBar({
     <header className="flex flex-col">
       <h1 className="sr-only">{t("pageTitle")}</h1>
 
-      <div className="border-border/60 bg-surface/95 flex flex-col gap-4 rounded-4xl border p-4 shadow-[0_26px_90px_hsl(var(--foreground)/0.07)] backdrop-blur-xl sm:p-5">
+      <div className="border-border/60 bg-surface/95 flex flex-col gap-4 rounded-4xl border p-4 shadow-md backdrop-blur-xl sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <label className="relative flex-1">
             <span className="sr-only">{t("searchLabel")}</span>

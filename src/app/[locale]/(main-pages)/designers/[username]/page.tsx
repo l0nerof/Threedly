@@ -74,7 +74,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
             </Link>
           </Button>
 
-          <div className="bg-surface/90 border-border/60 flex w-full flex-col gap-5 rounded-[2rem] border p-6 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] sm:p-8">
+          <div className="bg-surface/90 border-border/60 flex w-full flex-col gap-5 rounded-[2rem] border p-6 shadow-md sm:p-8">
             <p className="text-muted-foreground text-sm font-medium">
               @{username}
             </p>
@@ -110,7 +110,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
         <section
           aria-labelledby="designer-profile-title"
-          className="border-border/60 bg-surface/90 grid gap-6 overflow-hidden rounded-[2rem] border p-5 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]"
+          className="border-border/60 bg-surface/90 grid gap-6 overflow-hidden rounded-[2rem] border p-5 shadow-md sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]"
         >
           <div className="flex min-w-0 flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">

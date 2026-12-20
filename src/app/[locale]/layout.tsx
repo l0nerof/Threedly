@@ -7,20 +7,30 @@ import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
+import {
+  JetBrains_Mono,
+  Rubik,
+  Source_Serif_4,
+  Unbounded,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
 import { ReactNode } from "react";
 import "./globals.css";
 
-const inter = Inter({
+const rubik = Rubik({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
+});
+
+const unbounded = Unbounded({
+  variable: "--font-display",
+  subsets: ["latin", "cyrillic"],
 });
 
 const sourceSerif = Source_Serif_4({
   variable: "--font-serif",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -72,7 +82,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} relative w-full antialiased`}
+        className={`${rubik.variable} ${unbounded.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} relative w-full antialiased`}
       >
         <ThemeProvider
           attribute="class"

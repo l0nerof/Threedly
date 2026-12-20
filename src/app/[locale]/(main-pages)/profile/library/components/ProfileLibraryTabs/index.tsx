@@ -155,7 +155,7 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
     >
       <TabsList
         aria-label={t("title")}
-        className="border-border/60 bg-surface/90 grid h-auto! w-full max-w-3xl grid-cols-1 gap-1.5 rounded-[1.65rem] border p-1.5 shadow-[0_12px_44px_hsl(var(--foreground)/0.08)] backdrop-blur-sm sm:grid-cols-3 sm:rounded-full"
+        className="border-border/60 bg-surface/90 grid h-auto! w-full max-w-3xl grid-cols-1 gap-1.5 rounded-[1.65rem] border p-1.5 shadow-sm backdrop-blur-sm sm:grid-cols-3 sm:rounded-full"
       >
         {profileLibraryTabs.map((tab) => {
           const Icon = tab.icon;
@@ -166,7 +166,7 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
               value={tab.value}
               aria-label={`${t(`tabs.${tab.value}`)} ${numberFormat.format(tabCounts[tab.value])}`}
               disabled={isPending}
-              className="group/library-tab data-[state=active]:from-primary/20 data-[state=active]:via-primary/14 data-[state=active]:to-primary/8 data-[state=active]:border-primary/25 h-11 min-w-0 rounded-full border border-transparent px-4 text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:shadow-[0_0_0_1px_hsl(var(--primary)/0.18),0_14px_34px_hsl(var(--primary)/0.18)]"
+              className="group/library-tab data-[state=active]:from-primary/20 data-[state=active]:via-primary/14 data-[state=active]:to-primary/8 data-[state=active]:border-primary/25 h-11 min-w-0 rounded-full border border-transparent px-4 text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:shadow-sm"
             >
               <Icon className="size-4" aria-hidden />
               <span className="truncate">{t(`tabs.${tab.value}`)}</span>

@@ -66,10 +66,6 @@ function HowItWorks() {
               transition={{ duration: 0.28, ease: "easeOut" }}
               className="border-border/60 bg-surface/92 relative overflow-hidden rounded-4xl border p-6 backdrop-blur-sm sm:p-7"
             >
-              <div
-                aria-hidden
-                className="absolute inset-x-0 top-0 h-28 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.22),transparent_62%)]"
-              />
               <div className="relative z-10 flex flex-col gap-6">
                 <div className="flex items-start justify-between gap-4">
                   <span className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
@@ -129,8 +125,7 @@ function HowItWorks() {
                   }}
                   className={cn(
                     "border-border/60 bg-surface/86 relative flex w-full items-start gap-4 overflow-hidden rounded-[1.8rem] border p-5 text-left transition-all duration-300 sm:gap-5 sm:p-6",
-                    isActive &&
-                      "border-primary/35 bg-primary/6 shadow-[0_24px_70px_hsl(var(--primary)/0.12)]",
+                    isActive && "border-primary/35 bg-primary/6 shadow-md",
                   )}
                   aria-pressed={isActive}
                 >

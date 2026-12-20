@@ -54,7 +54,7 @@ function ForWho() {
           onValueChange={(value) => setActiveTab(value as AudienceId)}
           className="w-full items-center gap-6"
         >
-          <TabsList className="border-border/60 bg-surface/90 h-auto! w-full max-w-xl rounded-full border p-1.5 shadow-[0_12px_44px_hsl(var(--foreground)/0.08)] backdrop-blur-sm">
+          <TabsList className="border-border/60 bg-surface/90 h-auto! w-full max-w-xl rounded-full border p-1.5 shadow-sm backdrop-blur-sm">
             {audiences.map((audience) => {
               const AudienceIcon = audience.icon;
 
@@ -62,7 +62,7 @@ function ForWho() {
                 <TabsTrigger
                   key={audience.id}
                   value={audience.id}
-                  className="data-[state=active]:from-primary/20 data-[state=active]:via-primary/14 data-[state=active]:to-primary/8 data-[state=active]:border-primary/25 h-12 flex-1 rounded-full border border-transparent px-5 text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:shadow-[0_0_0_1px_hsl(var(--primary)/0.18),0_14px_34px_hsl(var(--primary)/0.18)] sm:text-base"
+                  className="data-[state=active]:from-primary/20 data-[state=active]:via-primary/14 data-[state=active]:to-primary/8 data-[state=active]:border-primary/25 h-12 flex-1 rounded-full border border-transparent px-5 text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:shadow-sm sm:text-base"
                 >
                   <AudienceIcon aria-hidden />
                   {t(`${audience.id}.title`)}
@@ -87,15 +87,6 @@ function ForWho() {
                   transition={{ duration: 0.32, ease: "easeOut" }}
                   className="border-border/60 bg-surface/90 relative w-full overflow-hidden rounded-[2rem] border p-6 backdrop-blur-sm sm:p-8"
                 >
-                  <div
-                    aria-hidden
-                    className={
-                      audience.id === "designers"
-                        ? "absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_left,hsl(var(--primary)/0.22),transparent_42%),radial-gradient(circle_at_75%_20%,hsl(var(--foreground)/0.08),transparent_34%)] opacity-90"
-                        : "absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary)/0.2),transparent_40%),radial-gradient(circle_at_20%_10%,hsl(var(--foreground)/0.08),transparent_30%)] opacity-90"
-                    }
-                  />
-
                   <div className="relative z-10 grid gap-6 xl:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)]">
                     <div className="flex flex-col gap-5">
                       <div className="flex items-center gap-3">
@@ -120,7 +111,7 @@ function ForWho() {
                         {forWhoMetaKeys.map((itemKey) => (
                           <div
                             key={itemKey}
-                            className="border-border/60 bg-surface-elevated/86 rounded-[1.5rem] border p-4 shadow-[inset_0_1px_0_hsl(var(--foreground)/0.03)]"
+                            className="border-border/60 bg-surface-elevated/86 inset-shadow-puff rounded-[1.5rem] border p-4"
                           >
                             <p className="text-muted-foreground text-[0.72rem] font-medium tracking-[0.14em] uppercase">
                               {t(`${audience.id}.meta.${itemKey}.label`)}
@@ -146,7 +137,7 @@ function ForWho() {
                         return (
                           <div
                             key={pointKey}
-                            className="border-border/60 bg-surface-elevated/84 flex items-start gap-4 rounded-[1.55rem] border px-4 py-4 shadow-[inset_0_1px_0_hsl(var(--foreground)/0.03)] sm:px-5"
+                            className="border-border/60 bg-surface-elevated/84 inset-shadow-puff flex items-start gap-4 rounded-[1.55rem] border px-4 py-4 sm:px-5"
                           >
                             <div className="bg-primary/10 text-primary mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl">
                               <PointIcon className="size-4" aria-hidden />
