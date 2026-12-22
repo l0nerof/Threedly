@@ -1,4 +1,5 @@
 import messages from "@/messages/en.json";
+import ModelNotFound from "@/src/app/[locale]/(main-pages)/catalog/[slug]/not-found";
 import MainPagesError from "@/src/app/[locale]/(main-pages)/error";
 import { NextIntlClientProvider } from "next-intl";
 import type { AnchorHTMLAttributes } from "react";
@@ -37,5 +38,20 @@ describe("Error page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it("sends from a missing model to the catalog first", () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ModelNotFound />
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "There is no such model" }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(["/catalog", "/"]);
   });
 });

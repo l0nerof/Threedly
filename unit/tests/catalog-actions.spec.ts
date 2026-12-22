@@ -194,56 +194,72 @@ describe("catalog actions", () => {
     });
   });
 
-  it("loads model detail data with the real creator profile", async () => {
-    const modelRow = {
+  describe("a single model", () => {
+    const row = {
+      category: { name_en: "Sofas", name_ua: "Дивани", slug: "sofas" },
       cover_image_path: "user-1/model-1/cover.webp",
       creator: {
         avatar_path: "user-1/avatar.webp",
+        id: "user-1",
         username: "anna_kovalenko",
       },
-      description_en: "Soft sofa for premium interiors.",
-      description_ua: "М'який диван для преміальних інтер'єрів.",
-      download_count: 87,
-      file_format: "fbx",
+      file_size_bytes: 5_000_000,
       id: "model-1",
-      is_featured: true,
-      minimum_plan: "max",
-      published_at: "2026-05-01T10:00:00.000Z",
+      polygon_count: 81_000,
       slug: "cloud-sofa",
-      title_en: "Cloud Sofa",
-      title_ua: "Cloud Sofa",
-    };
-    const modelQuery = {
-      eq: mocks.modelEqMock,
-      single: mocks.modelSingleMock,
     };
 
-    mocks.modelSelectMock.mockReturnValue(modelQuery);
-    mocks.modelEqMock.mockReturnValue(modelQuery);
-    mocks.modelSingleMock.mockResolvedValue({
-      data: modelRow,
-      error: null,
-    });
-    mocks.fromMock.mockImplementation((table: string) => {
-      if (table === "models") {
-        return { select: mocks.modelSelectMock };
-      }
+    function mockModelAnswer(answer: {
+      data: typeof row | null;
+      error: { message: string } | null;
+    }) {
+      const query = {
+        eq: mocks.modelEqMock,
+        maybeSingle: mocks.modelSingleMock,
+      };
 
-      throw new Error(`Unexpected table: ${table}`);
+      mocks.modelSelectMock.mockReturnValue(query);
+      mocks.modelEqMock.mockReturnValue(query);
+      mocks.modelSingleMock.mockResolvedValue(answer);
+    }
+
+    it("comes with its designer, its category and the facts about its file", async () => {
+      mockModelAnswer({ data: row, error: null });
+
+      const model = await fetchModelBySlug("cloud-sofa");
+
+      const columns = mocks.modelSelectMock.mock.calls[0][0];
+      expect(columns).toContain("creator:profiles!models_creator_id_fkey(id,");
+      expect(columns).toContain("category:categories(slug,");
+      expect(columns).toContain("file_size_bytes, polygon_count");
+      expect(mocks.modelEqMock.mock.calls).toEqual([
+        ["slug", "cloud-sofa"],
+        ["status", "published"],
+      ]);
+      expect(model).toEqual({
+        ...row,
+        cover_image_path:
+          "https://example.supabase.co/storage/v1/object/public/model-images/user-1/model-1/cover.webp",
+        creator: {
+          ...row.creator,
+          avatar_path:
+            "https://example.supabase.co/storage/v1/object/public/avatars/user-1/avatar.webp",
+        },
+      });
     });
 
-    const model = await fetchModelBySlug("cloud-sofa");
+    it("is absent when nothing is published at the address", async () => {
+      mockModelAnswer({ data: null, error: null });
 
-    expect(mocks.modelSelectMock).toHaveBeenCalledWith(
-      expect.stringContaining("creator:profiles"),
-    );
-    expect(model?.creator).toEqual({
-      avatar_path:
-        "https://example.supabase.co/storage/v1/object/public/avatars/user-1/avatar.webp",
-      username: "anna_kovalenko",
+      expect(await fetchModelBySlug("no-such-model")).toBeNull();
     });
-    expect(model?.cover_image_path).toBe(
-      "https://example.supabase.co/storage/v1/object/public/model-images/user-1/model-1/cover.webp",
-    );
+
+    it("does not pass for absent when the database fails", async () => {
+      mockModelAnswer({ data: null, error: { message: "statement timeout" } });
+
+      await expect(fetchModelBySlug("cloud-sofa")).rejects.toThrow(
+        "statement timeout",
+      );
+    });
   });
 });

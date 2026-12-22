@@ -106,14 +106,6 @@
   --plan-pro-bg: #fcc5bd;
   --plan-max-text: #15274d;
   --plan-max-bg: #c3d5f6;
-
-  /* Format badge colors */
-  --format-glb-text: #15274d;
-  --format-glb-bg: #c3d5f6;
-  --format-fbx-text: #15274d;
-  --format-fbx-bg: #f5e198;
-  --format-obj-text: #15274d;
-  --format-obj-bg: #bae4c1;
 }
 
 .dark {
@@ -183,14 +175,6 @@
   --plan-pro-bg: #a8372e;
   --plan-max-text: #f4edd7;
   --plan-max-bg: #2f59ab;
-
-  /* Format badge colors */
-  --format-glb-text: #f4edd7;
-  --format-glb-bg: #2f59ab;
-  --format-fbx-text: #f4edd7;
-  --format-fbx-bg: #7e5904;
-  --format-obj-text: #f4edd7;
-  --format-obj-bg: #1f6f3d;
 }
 
 @theme inline {
@@ -247,14 +231,6 @@
   --color-plan-pro-bg: var(--plan-pro-bg);
   --color-plan-max-text: var(--plan-max-text);
   --color-plan-max-bg: var(--plan-max-bg);
-
-  /* Format badge tokens */
-  --color-format-glb-text: var(--format-glb-text);
-  --color-format-glb-bg: var(--format-glb-bg);
-  --color-format-fbx-text: var(--format-fbx-text);
-  --color-format-fbx-bg: var(--format-fbx-bg);
-  --color-format-obj-text: var(--format-obj-text);
-  --color-format-obj-bg: var(--format-obj-bg);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -317,6 +293,15 @@
   --animate-clay-hop-shadow: clay-hop-shadow 3.2s infinite;
   --animate-clay-bump: clay-bump 3.2s infinite;
   --animate-clay-rock: clay-rock 4s ease-in-out infinite;
+  /* The light on the floor of a model's stage, slower than a breath. */
+  --animate-clay-light: clay-light 5s ease-in-out infinite alternate;
+
+  @keyframes clay-light {
+    from {
+      scale: 0.9 0.85;
+      opacity: 0.6;
+    }
+  }
 
   @keyframes clay-hop {
     0% {

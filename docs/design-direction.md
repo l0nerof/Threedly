@@ -66,6 +66,16 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Groups and categories without published models are not offered, unless the address already picks them.
 - An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
 
+## Model Page
+
+- The breadcrumbs lead to the whole catalog and to the model's category. The picture stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
+- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note above it says which plans include the model. The disabled «Прев'ю» stays until there is a 3D viewer.
+- The facts are clay labels stuck on a little crooked, in one tone per model. What is not known has no label.
+- Nothing hides behind tabs: every file is listed, with a button of its own.
+- Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.
+- A missing model has its own 404, which leads to the catalog first. A failed read shows the error page instead, so an outage never looks like a removed model.
+- The preview in the publication editor is built from the same parts, so creators see the page as it will be.
+
 ## Rollout
 
 The whole redesign ships as one pull request. Each phase is its own commit (or a few) on that branch, and the pull request stays a draft until the last one is in.

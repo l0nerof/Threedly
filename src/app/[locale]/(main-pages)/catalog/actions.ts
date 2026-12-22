@@ -9,6 +9,7 @@ import type {
   CatalogModelsResult,
   CatalogPlanKey,
   CatalogSortValue,
+  ModelDetails,
 } from "@/src/business/types/catalog";
 import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/server";
@@ -32,7 +33,8 @@ const RANGE_NOT_SATISFIABLE = "PGRST103";
 const MODEL_LIST_SELECT =
   "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, minimum_plan, file_format, download_count, is_featured, published_at";
 
-const MODEL_DETAIL_SELECT = `${MODEL_LIST_SELECT}, creator:profiles!models_creator_id_fkey(username, avatar_path)`;
+const MODEL_DETAIL_SELECT =
+  `${MODEL_LIST_SELECT}, file_size_bytes, polygon_count, creator:profiles!models_creator_id_fkey(id, username, avatar_path), category:categories(slug, name_ua, name_en)` as const;
 
 type FilterParams = {
   search?: string;
@@ -130,7 +132,7 @@ export async function fetchCatalogModels(
 
 export async function fetchModelBySlug(
   slug: string,
-): Promise<CatalogModelsResult["models"][number] | null> {
+): Promise<ModelDetails | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -138,9 +140,13 @@ export async function fetchModelBySlug(
     .select(MODEL_DETAIL_SELECT)
     .eq("slug", slug)
     .eq("status", "published")
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data) {
     return null;
   }
 

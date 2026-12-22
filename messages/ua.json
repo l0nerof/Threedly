@@ -257,31 +257,43 @@
     }
   },
   "ModelPage": {
-    "hero": {
-      "downloads": "{count} завантажень",
-      "updated": "Оновлено {date}",
-      "specificationsTitle": "Специфікації",
-      "planInfo": "Для завантаження потрібен план {plan} або вищий і доступна місячна квота.",
-      "previewButton": "Прев'ю",
-      "downloadButton": "Завантажити"
+    "metadata": {
+      "title": "{title} - 3D-модель на Threedly",
+      "description": "3D-модель {title} у каталозі Threedly: формат, розмір файлу та умови доступу."
     },
-    "tabs": {
-      "overview": "Огляд",
-      "filesAndFormats": "Файли та формати",
-      "filesAndFormatsDescription": "Доступні файли моделі від автора. Різні формати тієї самої моделі використовують одну одиницю квоти за місяць.",
-      "filesAndFormatsDownload": "Завантажити",
-      "filesEmpty": "Автор ще не додав файлів для завантаження.",
-      "filesError": "Не вдалося отримати список файлів. Оновіть сторінку й спробуйте ще раз.",
-      "filesPrimary": "Основний файл",
-      "aboutTitle": "Про модель",
-      "aboutEmpty": "Опис відсутній.",
-      "designerTitle": "Дизайнер",
-      "designerViewProfile": "Переглянути профіль"
+    "breadcrumbs": {
+      "label": "Ви тут",
+      "catalog": "Каталог"
     },
-    "relatedModels": {
-      "ariaLabel": "Схожі моделі",
+    "designerModels": "Усі моделі автора",
+    "download": {
+      "label": "Завантаження",
+      "access": "{plan, select, free {Доступно на всіх планах.} pro {Потрібен план Pro або Max.} other {Потрібен план Max.}} Повторні завантаження цього місяця ліміт не витрачають.",
+      "previewButton": "Прев'ю"
+    },
+    "specs": {
+      "title": "Характеристики",
+      "format": "Формат",
+      "size": "Розмір файлу",
+      "polygons": "Полігони",
+      "category": "Категорія",
+      "downloads": "Завантажень",
+      "updated": "Оновлено"
+    },
+    "files": {
+      "title": "Файли та формати",
+      "description": "Усі формати однієї моделі рахуються як одне завантаження.",
+      "empty": "Автор ще не додав файлів для завантаження.",
+      "error": "Не вдалося отримати список файлів. Оновіть сторінку й спробуйте ще раз.",
+      "primary": "Основний файл"
+    },
+    "related": {
       "title": "Схожі моделі",
-      "viewAll": "Дивитись всі"
+      "viewAll": "Уся категорія «{category}»"
+    },
+    "notFound": {
+      "title": "Такої моделі немає",
+      "description": "Можливо, посилання неповне або модель прибрали з каталогу."
     }
   },
   "FeaturedModels": {
@@ -382,6 +394,8 @@
     "card": {
       "openProfile": "Відкрити профіль @{username}",
       "browseModels": "Дивитися {count} моделей",
+      "follow": "Підписатися",
+      "unfollow": "Відписатися",
       "followButton": "Підписатися на дизайнера",
       "unfollowButton": "Відписатися від дизайнера"
     },

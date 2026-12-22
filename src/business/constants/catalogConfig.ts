@@ -5,12 +5,6 @@ export {
   marketplacePlanKeys as catalogPlanKeys,
 } from "@/src/business/constants/plans";
 
-export const FORMAT_BADGE_COLORS: Record<string, string> = {
-  GLB: "text-format-glb-text bg-format-glb-bg",
-  FBX: "text-format-fbx-text bg-format-fbx-bg",
-  OBJ: "text-format-obj-text bg-format-obj-bg",
-};
-
 export const catalogFormatValues = ["glb", "fbx", "max"] as const;
 
 export const catalogSortValues = ["curated", "fresh", "downloads"] as const;

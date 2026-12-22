@@ -10,9 +10,15 @@ import { type MouseEvent, useState } from "react";
 type FavoriteModelButtonProps = {
   className?: string;
   modelId: string;
+  /** Says what it does next to its heart. Then only the heart turns red. */
+  showLabel?: boolean;
 };
 
-function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
+function FavoriteModelButton({
+  className,
+  modelId,
+  showLabel = false,
+}: FavoriteModelButtonProps) {
   const t = useTranslations("Catalog.resultsArea.modelCard");
   const feedback = useTranslations("Favorites");
   // Only a heart that was just switched on pops, not every one on the page.
@@ -32,6 +38,7 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
   }
 
   const isOn = isFavorite && !isReadError;
+  const isRed = isOn && !showLabel;
   const label = isReadError
     ? feedback("retryModel")
     : isFavorite
@@ -57,12 +64,12 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
       title={isReadError ? feedback(`errors.${readErrorCode}`) : undefined}
       disabled={isPending}
       onClick={handleClick}
-      variant={isOn ? "default" : "outline"}
-      size="icon"
+      variant={isRed ? "default" : "outline"}
+      size={showLabel ? "default" : "icon"}
       className={cn(
         // The colour stays while a change is being saved.
         "disabled:opacity-100",
-        isOn &&
+        isRed &&
           "disabled:bg-primary disabled:text-primary-foreground disabled:inset-shadow-lip",
         className,
       )}
@@ -74,6 +81,7 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
           className={cn(
             "size-5",
             isOn && "fill-current",
+            isOn && !isRed && "text-primary",
             isOn &&
               wasToggled &&
               "ease-spring motion-safe:animate-in motion-safe:zoom-in-50 duration-500",
@@ -81,6 +89,7 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
           aria-hidden
         />
       )}
+      {showLabel && label}
     </Button>
   );
 }

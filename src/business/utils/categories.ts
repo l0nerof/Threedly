@@ -5,15 +5,16 @@ import type {
   CategoryOption,
   CategoryRow,
 } from "@/src/business/types/category";
+import { fixApostrophes } from "@/src/business/utils/fixApostrophes";
 
-function localizedName(
+/** The name of a category or of a group of them. */
+export function localizedName(
   row: Pick<CategoryGroupRow | CategoryRow, "name_en" | "name_ua">,
   locale: LocaleCode,
 ): string {
-  // SN Pro draws the letter apostrophe (U+02BC) too high, and U+2019 right.
-  return locale === LocaleCode.Ukrainian
-    ? row.name_ua.replaceAll("\u02BC", "\u2019")
-    : row.name_en;
+  return fixApostrophes(
+    locale === LocaleCode.Ukrainian ? row.name_ua : row.name_en,
+  );
 }
 
 function compareByOrderThenLabel(

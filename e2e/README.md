@@ -204,6 +204,14 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Every page opens from the top of the list, a short last one too
 - [x] An empty list leads back to the whole catalog
 
+## Model Page (`model.spec.ts`)
+
+- [x] The page shows a model with its facts and its file, and the breadcrumbs open its category
+- [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
+- [x] A related model opens its own page
+- [x] A guest is asked to sign in instead of downloading
+- [x] A missing model answers 404 and leads to the catalog
+
 ## Known Gaps
 
 - [ ] No external SMTP delivery, full-hour email-token expiry or cross-device recovery coverage
@@ -292,6 +300,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | EN Pricing       | `/en/pricing`                                        | `EnPricingPage`       | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Login         | `/en/login`                                          | `EnLoginPage`         | `locale.spec.ts`           | `[x] Covered`                   |
 | Catalog          | `/ua/catalog`                                        | `CatalogPage`         | `catalog.spec.ts`          | `[x] Covered`                   |
+| Model            | `/ua/catalog/:slug`                                  | `ModelPage`           | `model.spec.ts`            | `[x] Covered`                   |
 | Publication      | `/ua/profile/uploads/new`, `/ua/profile/uploads/:id` | `PublicationPage`     | `publication.spec.ts`      | `[x] Added; local-write opt-in` |
 
 ## Authoring Notes

@@ -12,6 +12,7 @@ import { HeaderNav } from "../pages/header.page";
 import { HomePage } from "../pages/home.page";
 import { EnHomePage, EnLoginPage, EnPricingPage } from "../pages/locale.page";
 import { MarketplaceAccessPage } from "../pages/marketplace-access.page";
+import { ModelPage } from "../pages/model.page";
 import { NotFoundPage } from "../pages/not-found.page";
 import { PricingPage } from "../pages/pricing.page";
 import {
@@ -36,6 +37,7 @@ import {
 
 type AppFixtures = {
   catalogPage: CatalogPage;
+  modelPage: ModelPage;
   headerNav: HeaderNav;
   homePage: HomePage;
   pricingPage: PricingPage;
@@ -123,6 +125,9 @@ export const test = base.extend<AppFixtures>({
   },
   catalogPage: async ({ page }, runFixture) => {
     await runFixture(new CatalogPage(page));
+  },
+  modelPage: async ({ page }, use) => {
+    await use(new ModelPage(page));
   },
   headerNav: async ({ page }, use) => {
     await use(new HeaderNav(page));

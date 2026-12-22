@@ -1,41 +1,97 @@
 import { fetchCatalogModels } from "@/src/app/[locale]/(main-pages)/catalog/actions";
 import ModelCard from "@/src/business/components/ModelCard";
+import ModelCardSkeleton from "@/src/business/components/ModelCardSkeleton";
+import { LocaleCode } from "@/src/business/constants/localization";
+import type { CatalogModel, ModelDetails } from "@/src/business/types/catalog";
+import { localizedName } from "@/src/business/utils/categories";
 import { Link } from "@/src/i18n/routing";
-import { ChevronRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { Button } from "@/src/shared/components/Button";
+import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
+const RELATED_MODELS_COUNT = 4;
 
 type RelatedModelsProps = {
-  currentSlug: string;
+  model: Pick<ModelDetails, "category" | "id">;
+  locale: LocaleCode;
 };
 
-async function RelatedModels({ currentSlug }: RelatedModelsProps) {
-  const t = await getTranslations("ModelPage.relatedModels");
+/** Other models of the same category. Without any there is no such section. */
+async function RelatedModels({ model, locale }: RelatedModelsProps) {
+  const { category } = model;
+  let models: CatalogModel[];
 
-  const { models } = await fetchCatalogModels({ page: 1, sort: "curated" });
+  try {
+    ({ models } = await fetchCatalogModels({
+      page: 1,
+      categories: [category.slug],
+    }));
+  } catch (error) {
+    // The model itself is here: not worth breaking the page.
+    console.error("Failed to load related models", error);
+    return null;
+  }
 
-  const related = models.filter((m) => m.slug !== currentSlug).slice(0, 4);
+  const related = models
+    .filter(({ id }) => id !== model.id)
+    .slice(0, RELATED_MODELS_COUNT);
 
   if (related.length === 0) {
     return null;
   }
 
   return (
-    <section aria-label={t("ariaLabel")} className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl sm:text-3xl">{t("title")}</h2>
-        <Link
-          href="/catalog"
-          className="text-primary hover:text-primary/70 inline-flex items-center gap-1 text-sm font-medium"
-        >
-          {t("viewAll")}
-          <ChevronRight className="size-4" aria-hidden />
-        </Link>
-      </div>
+    <RelatedModelsSection
+      category={{ slug: category.slug, name: localizedName(category, locale) }}
+    >
+      {related.map((item) => (
+        <ModelCard
+          key={item.id}
+          model={item}
+          imageSizes="(min-width: 1400px) 330px, (min-width: 768px) 25vw, 50vw"
+        />
+      ))}
+    </RelatedModelsSection>
+  );
+}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {related.map((model) => (
-          <ModelCard key={model.id} model={model} />
-        ))}
+export function RelatedModelsSkeleton() {
+  return (
+    <RelatedModelsSection>
+      {Array.from({ length: RELATED_MODELS_COUNT }, (_, index) => (
+        <ModelCardSkeleton key={index} />
+      ))}
+    </RelatedModelsSection>
+  );
+}
+
+type RelatedModelsSectionProps = {
+  category?: { name: string; slug: string };
+  children: ReactNode;
+};
+
+function RelatedModelsSection({
+  category,
+  children,
+}: RelatedModelsSectionProps) {
+  const t = useTranslations("ModelPage.related");
+
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-2xl sm:text-4xl">{t("title")}</h2>
+        {category && (
+          <Button asChild variant="outline">
+            <Link href={`/catalog?category=${category.slug}`}>
+              {t("viewAll", { category: category.name })}
+              <ArrowRight aria-hidden />
+            </Link>
+          </Button>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 xl:gap-6">
+        {children}
       </div>
     </section>
   );

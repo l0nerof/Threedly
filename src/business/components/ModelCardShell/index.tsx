@@ -11,17 +11,15 @@ type ModelCardShellProps = {
   href?: string;
   plan: CatalogPlanKey;
   planLabel: string;
-  media?: ReactNode;
+  media: ReactNode;
   actions?: ReactNode;
   className?: string;
   eyebrow?: string;
   formatLabel?: string | null;
   meta?: ReactNode;
   mediaClassName?: string;
-  showActionsDivider?: boolean;
   subtitle?: ReactNode;
-  titleClassName?: string;
-  titleHeadingLevel?: 1 | 2 | 3;
+  titleHeadingLevel?: 2 | 3;
 };
 
 function ModelCardShell({
@@ -36,21 +34,16 @@ function ModelCardShell({
   formatLabel,
   meta,
   mediaClassName,
-  showActionsDivider = false,
   subtitle,
-  titleClassName,
   titleHeadingLevel = 3,
 }: ModelCardShellProps) {
-  const TitleTag =
-    titleHeadingLevel === 1 ? "h1" : titleHeadingLevel === 2 ? "h2" : "h3";
-  const formatBadge = formatLabel ? <FormatBadge format={formatLabel} /> : null;
+  const TitleTag = titleHeadingLevel === 2 ? "h2" : "h3";
 
   return (
     <article
       data-slot="model-card-shell"
       className={cn(
-        "group/card bg-surface inset-shadow-puff relative flex flex-col rounded-3xl border shadow-xs",
-        media ? "p-1.5 sm:rounded-4xl sm:p-2" : "gap-4 p-5",
+        "group/card bg-surface inset-shadow-puff relative flex flex-col rounded-3xl border p-1.5 shadow-xs sm:rounded-4xl sm:p-2",
         href && [
           "ease-spring has-[a:focus-visible]:ring-ring/50 transition-[translate,scale,box-shadow] duration-500 hover:shadow-lg has-[a:active]:duration-100 has-[a:active]:ease-out has-[a:focus-visible]:ring-[3px] motion-safe:hover:-translate-y-1.5 motion-safe:has-[a:active]:scale-98",
           // Reaches below the card, so that a lift does not drop the pointer.
@@ -59,47 +52,29 @@ function ModelCardShell({
         className,
       )}
     >
-      {media ? (
-        <div
-          className={cn(
-            "bg-muted relative aspect-square overflow-hidden rounded-2xl sm:rounded-3xl",
-            mediaClassName,
-          )}
-        >
-          {media}
-          <PlanBadge
-            plan={plan}
-            label={planLabel}
-            className="border-surface absolute top-2 left-2 -rotate-5 border-2 px-2.5 text-sm font-extrabold tracking-normal normal-case shadow-xs"
-          />
-        </div>
-      ) : null}
-
       <div
         className={cn(
-          "flex flex-1 flex-col",
-          media ? "gap-1.5 px-2 pt-3 pb-3" : "gap-3",
+          "bg-muted relative aspect-square overflow-hidden rounded-2xl sm:rounded-3xl",
+          mediaClassName,
         )}
       >
-        {media ? null : (
-          <div className="flex flex-wrap items-center gap-2">
-            <PlanBadge plan={plan} label={planLabel} />
-            {formatBadge}
-          </div>
-        )}
+        {media}
+        <PlanBadge
+          plan={plan}
+          label={planLabel}
+          isSticker
+          className="absolute top-2 left-2"
+        />
+      </div>
 
+      <div className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-3">
         {eyebrow ? (
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {eyebrow}
           </p>
         ) : null}
 
-        <TitleTag
-          className={cn(
-            "line-clamp-2 text-base leading-snug font-semibold tracking-normal wrap-anywhere",
-            titleClassName,
-          )}
-        >
+        <TitleTag className="line-clamp-2 text-base leading-snug font-semibold tracking-normal wrap-anywhere">
           {href ? (
             // Its overlay makes the whole card clickable, under the buttons.
             <Link
@@ -117,23 +92,18 @@ function ModelCardShell({
           <p className="text-muted-foreground text-sm">{subtitle}</p>
         ) : null}
 
-        {meta || (media && formatBadge) ? (
+        {meta || formatLabel ? (
           <div className="mt-auto flex items-center justify-between gap-2">
             <div className="text-muted-foreground min-w-0 text-sm">{meta}</div>
-            {media ? formatBadge : null}
+            {formatLabel ? <FormatBadge format={formatLabel} /> : null}
           </div>
         ) : null}
       </div>
 
       {actions ? (
-        <>
-          {showActionsDivider ? <div className="border-t" /> : null}
-          <div
-            className={cn("grid grid-cols-2 gap-2", href && "relative z-20")}
-          >
-            {actions}
-          </div>
-        </>
+        <div className={cn("grid grid-cols-2 gap-2", href && "relative z-20")}>
+          {actions}
+        </div>
       ) : null}
     </article>
   );

@@ -56,6 +56,27 @@ export function NotFoundPage() {
   );
 }
 
+/** For a model that was never in the catalog or is no longer there. */
+export function ModelNotFoundPage() {
+  const t = useTranslations("Errors");
+  const model = useTranslations("ModelPage.notFound");
+
+  return (
+    <ErrorLayout
+      art={<NotFoundArt />}
+      title={model("title")}
+      description={model("description")}
+    >
+      <Button asChild size="lg">
+        <Link href="/catalog">{t("toCatalog")}</Link>
+      </Button>
+      <Button asChild size="lg" variant="outline">
+        <Link href="/">{t("backHome")}</Link>
+      </Button>
+    </ErrorLayout>
+  );
+}
+
 /** For a page that exists but broke while it was loading. */
 export function UnexpectedErrorPage({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("Errors");

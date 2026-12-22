@@ -345,9 +345,6 @@ test.describe("publication editor — local demo", () => {
           .click();
         await publicationPage.chooseFiles();
         await publicationPage.previewButton.click();
-        await publicationPage.preview
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
         await expect(
           publicationPage.preview.getByText(publicationFixture.source.name, {
             exact: true,
@@ -405,9 +402,6 @@ test.describe("publication editor — local demo", () => {
           }),
         ).toBeVisible();
         const modelPath = new URL(page.url()).pathname;
-        await page
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
         const downloadButton = page.getByRole("button", {
           name: `Завантажити ${publicationFixture.source.name}`,
           exact: true,

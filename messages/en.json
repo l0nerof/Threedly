@@ -257,31 +257,43 @@
     }
   },
   "ModelPage": {
-    "hero": {
-      "downloads": "{count} downloads",
-      "updated": "Updated {date}",
-      "specificationsTitle": "Specifications",
-      "planInfo": "Downloading requires the {plan} plan or higher and an available monthly download allowance.",
-      "previewButton": "Preview",
-      "downloadButton": "Download"
+    "metadata": {
+      "title": "{title} - 3D model on Threedly",
+      "description": "{title}, a 3D model in the Threedly catalog: format, file size and access terms."
     },
-    "tabs": {
-      "overview": "Overview",
-      "filesAndFormats": "Files & Formats",
-      "filesAndFormatsDescription": "Available source files provided by the creator. Different formats of the same model share one download allowance this month.",
-      "filesAndFormatsDownload": "Download",
-      "filesEmpty": "The creator has not added any downloadable files yet.",
-      "filesError": "Unable to load the files. Please refresh the page and try again.",
-      "filesPrimary": "Primary file",
-      "aboutTitle": "About this model",
-      "aboutEmpty": "No description available.",
-      "designerTitle": "Designer",
-      "designerViewProfile": "View profile"
+    "breadcrumbs": {
+      "label": "You are here",
+      "catalog": "Catalog"
     },
-    "relatedModels": {
-      "ariaLabel": "Related models",
-      "title": "Related Models",
-      "viewAll": "View all"
+    "designerModels": "All models by this designer",
+    "download": {
+      "label": "Download",
+      "access": "{plan, select, free {Available on every plan.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}} Downloading it again this month does not use up your limit.",
+      "previewButton": "Preview"
+    },
+    "specs": {
+      "title": "Specifications",
+      "format": "Format",
+      "size": "File size",
+      "polygons": "Polygons",
+      "category": "Category",
+      "downloads": "Downloads",
+      "updated": "Updated"
+    },
+    "files": {
+      "title": "Files and formats",
+      "description": "All formats of a model count as one download.",
+      "empty": "The creator has not added any downloadable files yet.",
+      "error": "Unable to load the files. Please refresh the page and try again.",
+      "primary": "Primary file"
+    },
+    "related": {
+      "title": "Related models",
+      "viewAll": "All {category}"
+    },
+    "notFound": {
+      "title": "There is no such model",
+      "description": "The link may be incomplete, or the model was removed from the catalog."
     }
   },
   "FeaturedModels": {
@@ -382,6 +394,8 @@
     "card": {
       "openProfile": "Open @{username} profile",
       "browseModels": "Browse {count} models",
+      "follow": "Follow",
+      "unfollow": "Unfollow",
       "followButton": "Follow designer",
       "unfollowButton": "Unfollow designer"
     },

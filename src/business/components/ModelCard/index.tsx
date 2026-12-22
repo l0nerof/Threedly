@@ -5,6 +5,7 @@ import FavoriteModelButton from "@/src/business/components/FavoriteModelButton";
 import ModelCardShell from "@/src/business/components/ModelCardShell";
 import { DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import type { CatalogModel } from "@/src/business/types/catalog";
+import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Button } from "@/src/shared/components/Button";
@@ -35,7 +36,7 @@ function ModelCard({
 }: ModelCardProps) {
   const locale = useLocale();
   const t = useTranslations("Catalog.resultsArea.modelCard");
-  const title = locale === "ua" ? model.title_ua : model.title_en;
+  const { title } = localizedModelText(model, locale);
   const previewLabel = t("previewButton");
 
   return (

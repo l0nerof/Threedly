@@ -61,6 +61,7 @@ function captureDownload(event: MouseEvent) {
 
 function renderButton(
   options: {
+    details?: string;
     fileId?: string;
     fileName?: string;
     labelClassName?: string;
@@ -172,6 +173,14 @@ describe("DownloadModelButton", () => {
       modelId: downloadUiFixture.modelId,
       fileId: downloadUiFixture.file.id,
     });
+  });
+
+  it("says on the button itself what will be downloaded", () => {
+    renderButton({ details: "GLB · 1.8 MB" });
+
+    expect(
+      screen.getByRole("button", { name: "Download GLB · 1.8 MB" }).textContent,
+    ).toBe("Download GLB · 1.8 MB");
   });
 
   it.each(Object.entries(modelDownloadErrorKeys))(

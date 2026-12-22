@@ -279,7 +279,7 @@ It counts distinct model IDs in the UTC month (plus preserved events for deleted
 
 The generated `model_download_status` enum returns `ok`, `unauthorized`, `model_unavailable`, `file_unavailable`, `plan_required`, or `quota_exceeded`. Guests lack permission to call the RPC. A successful result records authorization to download; it does not prove that the browser received the complete file.
 
-`downloadModelAction` prepares a 60-second attachment URL without exposing it, invokes this RPC with the user's session, and returns the URL only after `ok`. A signing failure never calls the recording RPC. Shared Download buttons now invoke the action from model cards, the hero and the real `FilesTab` list. SQL tests verify Storage metadata, not actual stored bytes; a separate local Storage/RPC diagnostic fetched real OBJ bytes.
+`downloadModelAction` prepares a 60-second attachment URL without exposing it, invokes this RPC with the user's session, and returns the URL only after `ok`. A signing failure never calls the recording RPC. Shared Download buttons now invoke the action from model cards, the hero and the real `ModelFiles` list. SQL tests verify Storage metadata, not actual stored bytes; a separate local Storage/RPC diagnostic fetched real OBJ bytes.
 
 ### File Delivery Server Action
 

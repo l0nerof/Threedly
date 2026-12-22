@@ -2,6 +2,7 @@ import {
   catalogFormatValues,
   catalogSortValues,
 } from "../constants/catalogConfig";
+import type { Category } from "./category";
 import type { Tables } from "./database.generated";
 
 export type CatalogPlanKey = Tables<"models">["minimum_plan"];
@@ -37,9 +38,15 @@ export type CatalogModel = Pick<
   | "slug"
   | "title_en"
   | "title_ua"
-> & {
-  creator?: Pick<Tables<"profiles">, "avatar_path" | "username"> | null;
-};
+>;
+
+/** What the model's own page shows. */
+export type ModelDetails = CatalogModel &
+  Pick<Tables<"models">, "file_size_bytes" | "polygon_count"> & {
+    category: Category;
+    /** Null once the designer's account is gone. */
+    creator: Pick<Tables<"profiles">, "avatar_path" | "id" | "username"> | null;
+  };
 
 export type CatalogModelsResult = {
   models: CatalogModel[];
