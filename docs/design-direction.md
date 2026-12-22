@@ -45,6 +45,8 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Rollout
 
+The whole redesign ships as one pull request. Each phase is its own commit (or a few) on that branch, and the pull request stays a draft until the last one is in.
+
 1. Foundation: tokens, fonts, shadows and the shared primitives in `src/shared/components`. Page layouts stay as they are.
 2. Header, footer, mobile menu and the error pages.
 3. Catalog and the model card.
