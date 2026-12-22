@@ -4,7 +4,7 @@ In December 2026 the owner approved «Глина» as Threedly's visual directio
 
 ## Character
 
-A model-maker's workshop: cream drafting paper, navy ink and four buckets of coloured clay (red, blue, yellow, green). Surfaces are soft and tactile. Controls puff up, press in and spring back. Colour comes from flat clay tones, never from gradients or glows.
+A model-maker's workshop: cream drafting paper, navy ink and four buckets of coloured clay (red, blue, yellow, green). Surfaces are soft and tactile. Controls puff up, press in and spring back. Colour comes from flat clay tones, never from colour gradients or glows; only living clay is shaded, within its own tone.
 
 ## Reference
 
@@ -75,6 +75,17 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.
 - A missing model has its own 404, which leads to the catalog first. A failed read shows the error page instead, so an outage never looks like a removed model.
 - The preview in the publication editor is built from the same parts, so creators see the page as it will be.
+
+## Home Page
+
+- Living clay takes the place of the WebGL colour bends. A mass of it breathes behind the turntable, leans towards the mouse and gives under every new figure, and pebbles float around it. The pointer moves the clay only here. The workshop in the call to creators is a plain loop, by the owner's choice: a heap of pebbles builds a sofa, a chair, a table and a lamp in turn.
+- The turntable shows a figure of the category picked under it. The page opens with a picture of the figure (`public/clay`), and the live one takes over unnoticed once it is on the screen and the browser has a moment. Without WebGL and under reduced motion the picture stays.
+- The figures are sculpted in code (`src/business/utils/clay/figures.ts`), so there are no model files to load. After a change there or in the light of `turntable.ts`, run `npm run clay:render` and commit the new pictures. `CATEGORY_CLAYS` gives a category its clay and its figures; the tile of a category without them shows a heap of pebbles.
+- Every number, category, model and designer on the page is real. A section with nothing to show, or whose data cannot be read, is not there; the search, the plans and the call to creators always are.
+- The plans tell how many models each of them opens and how many a member can download in a month. Prices stay on the pricing page.
+- Clay that never stops by itself has a pause button on it. Off the screen it stands still, and under reduced motion every pebble is in its place and the workshop shows a finished figure.
+- Sections land softly as they scroll into view. Until then they stand a little lower but in full sight, so nothing waits for its animation.
+- The breathing repaints large soft shadows. Keep it in steps (`--animate-clay-breathe`): a smooth one repaints them on every frame.
 
 ## Rollout
 

@@ -183,6 +183,18 @@ export function NothingFoundArt() {
   );
 }
 
+/** A few lumps, for a category without a figure of its own. */
+export function ClayHeapArt({ className }: ClayProps) {
+  return (
+    <svg viewBox="0 0 200 206" aria-hidden className="size-full">
+      <GroundShadow cx={104} rx={60} />
+      <Pebble className={className} cx={114} cy={106} r={26} />
+      <Pebble className={className} cx={76} cy={148} r={38} />
+      <Pebble className={className} cx={140} cy={158} r={29} />
+    </svg>
+  );
+}
+
 /** A clay exclamation mark that rocks on its dot, with two crumbs beside it. */
 export function UnexpectedArt() {
   return (

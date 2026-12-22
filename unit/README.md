@@ -39,9 +39,8 @@ Seventeen added checks cover:
 - `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, reset and unmount without a late navigation.
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 - Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
-- `carousel.spec.tsx`: real Embla initialization, empty/single/multiple slides, button/keyboard navigation and reInit that changes scroll limits while retaining the same selected index.
 
-`unit/mocks/url-filters.ts` controls the Next routing boundary. `unit/mocks/carousel.ts` supplies jsdom's missing layout/observer boundaries; the Embla API, React and shared controls remain real. Carousel and Waves are used by the public/auth UI, while SidebarMenuSkeleton has no current caller. These unit tests do not establish browser swiping, CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check.
+`unit/mocks/url-filters.ts` controls the Next routing boundary. Waves is used by the auth UI, while SidebarMenuSkeleton has no current caller. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The rest of the seventeen covered the carousel, which left together with the old home page in December 2026.
 
 ## Publication Navigation Guard — 26 October 2026
 
@@ -171,10 +170,36 @@ The real page, messages and query client; only routing, the catalog's two action
 
 - [x] Ukrainian featured models heading uses recommendation-oriented wording
 
-## Featured Model Card (`featured-model-card.spec.tsx`)
+## Home Page (`home-page.spec.tsx`)
 
-- [x] Featured home-page model cards reuse catalog card actions and favorite control
-- [x] Download is enabled and separate from the localized full-card link (no button nested in an anchor)
+The real sections, queries and messages over an in-memory database (`unit/mocks/home-data.ts`). Only the Supabase clients, the download action and Next's routing are controlled.
+
+- [x] The first screen counts the models and the designers, and its search and quick filters lead into the catalog in the page's language
+- [x] Only categories with published models are offered, the fullest first, and the turntable takes only those that have a clay figure
+- [x] Featured models come in whole rows, and no section is longer than two rows
+- [x] Model cards keep the catalog's link and its separate download button
+- [x] Designers go by their downloads, with the covers of their best published models, and nobody is offered to follow themselves
+- [x] Every plan says its monthly limit and how many models it opens, the reader's own is marked, and only guests are told to sign in
+- [x] The call to publish leads guests to signup and creators to the editor, and tells everybody without access how it is given
+- [x] There are no empty sections in a new marketplace, nor when the database does not answer
+
+## Living Clay (`living-clay.spec.tsx`, `clay-workshop.spec.ts`, `clay-figures.spec.ts`)
+
+- [x] The figure on the turntable is a picture until it is seen, and also without WebGL, after a lost context and under reduced motion
+- [x] It follows the picked category and the theme, turns under a sideways drag and flies on when it is let go in motion
+- [x] One button stops everything that JavaScript moves on the stage, another does so in the workshop, and both go on from there
+- [x] Nothing is drawn off the screen, after the page is left or when there is nothing left to move
+- [x] The clay leans to a mouse, but not to a finger that scrolls the page
+- [x] Pebbles fall, flatten and rest without sinking into each other, or float in their places and shy away from the pointer
+- [x] The workshop builds its four figures in turn, keeps every pebble in the box and goes on from a finished figure in a box of a new size
+- [x] Sections land one after another as they come into view, and the first screen does not
+- [x] The figures stand in the middle of the floor, have a picture for each theme and the colours of the design tokens
+
+`unit/mocks/clay-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/turntable.ts` stands in for WebGL. CSS animations belong to `e2e/tests/home.spec.ts`, and how the clay looks to a check in the browser.
+
+## Missing Data (`load-or-null.spec.ts`)
+
+- [x] A part of a page can do without data that cannot be read: the reason is logged, and a redirect still goes through
 
 ## Model Page (`model-page.spec.tsx`)
 
@@ -385,7 +410,11 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`        | `[x] Covered` |
 | Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`        | `[x] Covered` |
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`    | `[x] Covered` |
-| Featured model card         | `src/business/components/FeaturedModelCard`                                     | `featured-model-card.spec.tsx`    | `[x] Covered` |
+| Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`              | `[x] Covered` |
+| Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
+| Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`           | `[x] Covered` |
+| Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
+| Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`           | `[x] Covered` |

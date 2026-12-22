@@ -1,12 +1,10 @@
 import { fetchCatalogModels } from "@/src/app/[locale]/(main-pages)/catalog/actions";
 import ModelCard from "@/src/business/components/ModelCard";
 import ModelCardSkeleton from "@/src/business/components/ModelCardSkeleton";
+import SectionHeading from "@/src/business/components/SectionHeading";
 import { LocaleCode } from "@/src/business/constants/localization";
 import type { CatalogModel, ModelDetails } from "@/src/business/types/catalog";
 import { localizedName } from "@/src/business/utils/categories";
-import { Link } from "@/src/i18n/routing";
-import { Button } from "@/src/shared/components/Button";
-import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -79,17 +77,15 @@ function RelatedModelsSection({
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="text-2xl sm:text-4xl">{t("title")}</h2>
-        {category && (
-          <Button asChild variant="outline">
-            <Link href={`/catalog?category=${category.slug}`}>
-              {t("viewAll", { category: category.name })}
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        )}
-      </div>
+      <SectionHeading
+        title={t("title")}
+        link={
+          category && {
+            href: `/catalog?category=${category.slug}`,
+            label: t("viewAll", { category: category.name }),
+          }
+        }
+      />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 xl:gap-6">
         {children}
       </div>

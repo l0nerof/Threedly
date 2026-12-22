@@ -2,7 +2,8 @@ import type { CatalogModel } from "@/src/business/types/catalog";
 import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/server";
 
-const FEATURED_LIMIT = 10;
+/** Two full rows of the home page's grid. */
+const FEATURED_LIMIT = 8;
 
 export async function fetchFeaturedModels(): Promise<CatalogModel[]> {
   const supabase = await createClient();

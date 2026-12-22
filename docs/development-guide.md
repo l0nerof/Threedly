@@ -24,6 +24,7 @@ npm run db:start
 npm run db:reset
 npm run db:seed
 npm run db:types
+npm run clay:render
 npm run build
 npm run start
 npm run e2e:install
@@ -76,6 +77,10 @@ Local DB command behavior:
 - `npm run db:seed` reapplies SQL seeds and demo-user post-seed against an already running local stack
 - `npm run db:seed` should fail fast if local Supabase is not running instead of starting Docker automatically
 - `npm run db:types` regenerates `src/business/types/database.generated.ts` from the running local Supabase schema
+
+Pictures of the clay figures:
+
+- `npm run clay:render` takes the pictures in `public/clay` again, in a headless Chromium (`npm run e2e:install`) with the code that draws the figures live. Run it after a change in `src/business/utils/clay/figures.ts`, in the light of `turntable.ts` or in the figures' colours, and commit the result. No server or database is needed.
 
 ### Isolated legacy-schema upgrade rehearsal
 

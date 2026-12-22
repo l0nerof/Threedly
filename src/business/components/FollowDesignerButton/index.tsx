@@ -10,13 +10,16 @@ import type { MouseEvent } from "react";
 type FollowDesignerButtonProps = {
   className?: string;
   designerId: string;
-  /** Says what it does next to its icon, where the container has room for it. */
+  /** By default the label shows where the container has room for it. */
+  labelClassName?: string;
+  /** Says what it does next to its icon. */
   showLabel?: boolean;
 };
 
 function FollowDesignerButton({
   className,
   designerId,
+  labelClassName = "hidden @sm:inline",
   showLabel = false,
 }: FollowDesignerButtonProps) {
   const t = useTranslations("Designers.card");
@@ -75,7 +78,7 @@ function FollowDesignerButton({
       ) : showLabel ? (
         <>
           <PersonIcon className="size-4" aria-hidden />
-          <span className="hidden @sm:inline">
+          <span className={labelClassName}>
             {isFollowing ? t("unfollow") : t("follow")}
           </span>
         </>

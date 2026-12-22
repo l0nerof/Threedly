@@ -89,6 +89,17 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] The pricing page shows the plan cards to a visitor with reduced motion on
 - [x] The pricing page renders the FAQ accordion section
 
+## Home (`home.spec.ts`)
+
+- [x] The search on the first screen opens its results in the catalog
+- [x] A category picked for the turntable leads to its models
+- [x] A category tile, a featured model and a popular designer lead to their own pages
+- [x] The clay breathes until the reader stops it, and nothing on the page moves under reduced motion
+- [x] At 375 and 320 px nothing is wider than the screen in either language
+- [x] A member sees their own plan marked and a link to add a model (demo user session)
+
+The live figure needs WebGL, which a test browser may lack. The page works without it, so these tests do not ask for it; the unit tests cover both cases.
+
 ## Auth (`auth.spec.ts`)
 
 ### Login
@@ -283,7 +294,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 
 | Page / Area      | Route                                                | POM                   | Spec                       | Status                          |
 | ---------------- | ---------------------------------------------------- | --------------------- | -------------------------- | ------------------------------- |
-| Home             | `/`, `/ua`                                           | `HomePage`            | `smoke.spec.ts`            | `[x] Covered`                   |
+| Home             | `/`, `/ua`                                           | `HomePage`            | `home.spec.ts`             | `[x] Covered`                   |
 | Pricing          | `/ua/pricing`                                        | `PricingPage`         | `smoke.spec.ts`            | `[x] Covered`                   |
 | Login            | `/ua/login`                                          | `LoginPage`           | `auth.spec.ts`             | `[x] Covered`                   |
 | Signup           | `/ua/signup`                                         | `SignupPage`          | `auth.spec.ts`             | `[x] Covered`                   |

@@ -24,5 +24,3 @@ export const CATALOG_PAGE_SIZE = 12;
 
 /** With fewer categories the filters show no search field for them. */
 export const CATALOG_CATEGORY_SEARCH_MIN_COUNT = 12;
-
-export const FEATURED_MODELS_MIN_COUNT = 5;

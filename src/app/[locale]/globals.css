@@ -96,6 +96,9 @@
   --clay-lip-pressed:
     inset 0 3px 8px rgb(97 42 53 / 0.35), inset 0 -1px 0 #8f1617;
   --clay-glow: 0 10px 20px -10px rgb(143 22 23 / 0.75);
+  /* The light and the shade that model a lump of clay. */
+  --clay-light: rgb(253 251 237);
+  --clay-shade: rgb(21 39 77);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -167,6 +170,8 @@
   --clay-lip: inset 0 1.5px 0 rgb(253 251 237 / 0.12), inset 0 -3px 0 #8f1617;
   --clay-lip-pressed:
     inset 0 3px 8px rgb(95 30 25 / 0.35), inset 0 -1px 0 #8f1617;
+  --clay-light: rgb(253 251 237 / 0.3);
+  --clay-shade: rgb(10 9 7);
 
   /* Plan badge colors */
   --plan-free-text: #f4edd7;
@@ -215,6 +220,8 @@
   --color-tone-yellow: var(--tone-yellow);
   --color-tone-green: var(--tone-green);
   --color-logo-tile: var(--logo-tile);
+  --color-clay-light: var(--clay-light);
+  --color-clay-shade: var(--clay-shade);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -295,6 +302,46 @@
   --animate-clay-rock: clay-rock 4s ease-in-out infinite;
   /* The light on the floor of a model's stage, slower than a breath. */
   --animate-clay-light: clay-light 5s ease-in-out infinite alternate;
+  /* The home page's living clay: its outline drifts between three shapes while
+     it swells on a shorter rhythm, so the two never line up. A new outline
+     repaints the big soft shadows, so there are 20 a second and not one for
+     each frame: a step moves the edge by less than half a pixel. */
+  --animate-clay-breathe:
+    clay-breathe 11s steps(72) infinite,
+    clay-swell 5.2s ease-in-out infinite alternate;
+  /* Squash and stretch once, like soft clay touched. */
+  --animate-clay-squish: clay-squish 520ms ease-out;
+
+  @keyframes clay-breathe {
+    0%,
+    100% {
+      border-radius: 46% 54% 43% 57% / 54% 44% 56% 46%;
+    }
+    33% {
+      border-radius: 53% 47% 52% 48% / 46% 55% 45% 54%;
+    }
+    66% {
+      border-radius: 42% 58% 49% 51% / 57% 47% 53% 43%;
+    }
+  }
+
+  @keyframes clay-swell {
+    to {
+      scale: 1.022 0.982;
+    }
+  }
+
+  @keyframes clay-squish {
+    26% {
+      scale: 1.035 0.955;
+    }
+    56% {
+      scale: 0.985 1.022;
+    }
+    80% {
+      scale: 1.006 0.996;
+    }
+  }
 
   @keyframes clay-light {
     from {
@@ -438,6 +485,72 @@
     html:has(a[href^="#"]:not([href="#"]):is(:hover, :focus)) {
       scroll-behavior: smooth;
     }
+  }
+}
+
+/*
+ * A big soft mass of the element's own colour, lit from the upper left. On
+ * pause and off the screen (see utils/clay/frameLoop.ts) it holds its breath.
+ */
+@utility clay-mass {
+  border-radius: 46% 54% 43% 57% / 54% 44% 56% 46%;
+  background-image: radial-gradient(
+    125% 95% at 30% 20%,
+    color-mix(in srgb, var(--clay-light) 55%, transparent),
+    transparent 52%,
+    color-mix(in srgb, var(--clay-shade) 16%, transparent)
+  );
+  box-shadow:
+    inset 0 -26px 54px color-mix(in srgb, var(--clay-shade) 14%, transparent),
+    inset 0 20px 40px color-mix(in srgb, var(--clay-light) 45%, transparent),
+    var(--shadow-lg);
+
+  :is([data-offscreen], [data-paused]) & {
+    animation-play-state: paused;
+  }
+}
+
+/*
+ * A pebble in the element's text colour. utils/clay sizes and moves it, and
+ * sets its font size to its height: the shading is in em. `data-shape` is its
+ * outline, `data-form` the part of a figure it is moulded into.
+ */
+@utility clay-pebble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50% 50% 46% 54% / 58% 62% 38% 42%;
+  background-color: currentColor;
+  box-shadow:
+    inset 0 -0.12em 0.2em color-mix(in srgb, var(--clay-shade) 18%, transparent),
+    inset 0 0.09em 0.15em color-mix(in srgb, var(--clay-light) 55%, transparent),
+    0 0.12em 0.26em -0.1em
+      var(
+        --clay-pebble-shadow,
+        color-mix(in srgb, var(--clay-shade) 42%, transparent)
+      );
+  will-change: transform;
+
+  &[data-shape="1"] {
+    border-radius: 54% 46% 50% 50% / 60% 56% 44% 40%;
+  }
+  &[data-shape="2"] {
+    border-radius: 50% 50% 44% 56% / 62% 58% 42% 38%;
+  }
+  &[data-shape="3"] {
+    border-radius: 58% 42% 52% 48% / 56% 50% 50% 44%;
+  }
+  &[data-form="cushion"] {
+    border-radius: 43% 41% 38% 40% / 50% 52% 45% 43%;
+  }
+  &[data-form="back"] {
+    border-radius: 48% 46% 40% 42% / 34% 32% 26% 28%;
+  }
+  &[data-form="slab"] {
+    border-radius: 9% 8% 7% 9% / 62% 54% 46% 52%;
+  }
+  &[data-form="dome"] {
+    border-radius: 47% 45% 13% 15% / 86% 82% 16% 18%;
   }
 }
 

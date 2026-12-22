@@ -31,19 +31,25 @@
     "allCategories": "All categories"
   },
   "Hero": {
-    "badge": "3D model platform",
-    "eyebrow": "For designers, visualizers, and studios",
-    "titleStart": "Find and save",
-    "titleAccent": "3D models",
-    "titleEnd": "for interior scenes",
-    "description": "Threedly is a bilingual platform where it feels easier to browse models, work with your profile, and build your own library.",
-    "type": {
-      "one": "Cleaner previews and clearer structure.",
-      "two": "Profile, library, and pricing inside one product.",
-      "three": "A more premium feel for the archviz audience."
-    },
-    "primaryCta": "Browse catalog",
-    "secondaryCta": "How it works"
+    "designers": "{form, select, one {{count} designer} other {{count} designers}}",
+    "title": "Shape your scene from <nobr>ready-made</nobr> <nobr>3D models</nobr>",
+    "description": "Furniture and lighting for interior renders, in GLB, FBX and 3ds\u00a0Max.",
+    "search": "Search",
+    "quickFilters": "Quick filters",
+    "freeModels": "Free models",
+    "stage": {
+      "label": "Category on the turntable",
+      "open": "{category} in the catalog"
+    }
+  },
+  "ClayMotion": {
+    "label": "Clay animation",
+    "pause": "Stop the animation",
+    "play": "Play the animation"
+  },
+  "CategoryTiles": {
+    "title": "Categories",
+    "viewAll": "Full catalog"
   },
   "Pricing": {
     "eyebrow": "Pricing",
@@ -297,98 +303,36 @@
     }
   },
   "FeaturedModels": {
-    "eyebrow": "Curated",
     "title": "Featured models",
-    "viewAll": "Browse catalog",
-    "previousSlide": "Previous slide",
-    "nextSlide": "Next slide"
+    "viewAll": "Full catalog"
   },
-  "HowItWorks": {
-    "eyebrow": "A simple start",
-    "title": "From sign-up to your first library workflow",
-    "subtitle": "Three clear steps to enter the product, choose the right setup, and move into the model workflow.",
-    "steps": {
-      "one": {
-        "tag": "Step 1",
-        "title": "Create account",
-        "description": "Sign up with email and move straight into a bilingual interface with access to the core product areas.",
-        "caption": "Your account is the entry point to the catalog, personal library, profile, and the next stages of the platform."
-      },
-      "two": {
-        "tag": "Step 2",
-        "title": "Choose your plan",
-        "description": "Start with Free or pick the level that matches your download pace and the needs of your team.",
-        "caption": "Your plan sets the way you work with the platform: for exploration, regular production, or studio use."
-      },
-      "three": {
-        "tag": "Step 3",
-        "title": "Download or publish",
-        "description": "Move into the catalog, collect references in your personal library, and grow your profile on the platform.",
-        "caption": "Threedly brings model discovery, account workflow, and the foundation for creator scenarios into one environment."
-      }
-    }
+  "PopularDesigners": {
+    "title": "Popular designers",
+    "viewAll": "All designers"
   },
-  "ForWho": {
-    "eyebrow": "Who it is for",
-    "title": "Two different ways of working with 3D models",
-    "subtitle": "Threedly should work equally well for people sourcing models fast and for people who want a stronger presentation for their own work.",
-    "pointLabel": "Point {number}",
-    "designers": {
-      "label": "Scenario 01",
-      "title": "Designers & Visualizers",
-      "headline": "Faster model selection for working scenes",
-      "description": "For people building interior scenes on deadlines and wanting to spend less time searching for the right asset.",
-      "meta": {
-        "one": {
-          "label": "Focus",
-          "value": "Find the right model for a specific space faster"
-        },
-        "two": {
-          "label": "Important",
-          "value": "Easy previewing, clear formats, and a direct path into the library"
-        }
-      },
-      "note": "Threedly should help narrow the search, surface the right model, and make it easy to return to it later in your library.",
-      "items": {
-        "one": "Narrow the search through categories, curated groupings, and a more readable page structure.",
-        "two": "Judge models through previews, basic specifications, and cleaner content presentation.",
-        "three": "Save selected items to the library so they are easier to revisit across new projects."
-      }
+  "PlanLimits": {
+    "title": "Plans and limits",
+    "comparePlans": "Compare plans",
+    "current": "Your plan",
+    "downloads": "{form, select, one {download a month} other {downloads a month}}",
+    "access": {
+      "free": "Free models",
+      "pro": "Free and Pro models",
+      "max": "All models"
     },
-    "creators": {
-      "label": "Scenario 02",
-      "title": "Creators",
-      "headline": "A stronger presentation for work and profile",
-      "description": "For people who want not only to upload models, but to build a more professional presence around their work.",
-      "meta": {
-        "one": {
-          "label": "Focus",
-          "value": "Present models, profile, and portfolio inside one environment"
-        },
-        "two": {
-          "label": "Important",
-          "value": "Content trust, polished presentation, and a foundation for future growth"
-        }
-      },
-      "note": "The platform should strengthen how the work is perceived: from the first impression to the profile where models and author details come together.",
-      "items": {
-        "one": "Show models in an environment where attention stays on the work instead of on random interface noise.",
-        "two": "Bring profile, models, and essential author details together in one professional space.",
-        "three": "Grow with creator scenarios that support presentation quality and trust around the content."
-      }
+    "available": "{available} of {total} catalog {form, select, one {model} other {models}}",
+    "notes": {
+      "account": "Sign in to download models. A new account starts on the Free plan.",
+      "limit": "The limit counts models, not files. The same model in another format, or again in the same month, does not use it up."
     }
   },
-  "FinalCta": {
-    "eyebrow": "Start with the foundation",
-    "title": "Try Threedly now",
-    "subtitle": "Browse the catalog or create an account and start working with the library inside a more composed, premium interface.",
-    "primaryCta": "Browse catalog",
-    "secondaryCta": "Create account",
-    "notes": {
-      "one": "The catalog helps move faster from search to a model selection for a specific project.",
-      "two": "Profile and library keep chosen models and the personal workspace together in one place.",
-      "three": "Free, Pro, and Max create the foundation for different working rhythms, from first use to studio workflows."
-    }
+  "CreatorsCall": {
+    "eyebrow": "For creators",
+    "title": "Publish your own model",
+    "description": "Add a file, a title in two languages, a category and a cover. You can save a draft and finish it later.",
+    "access": "We grant publishing access manually.",
+    "addModel": "Add a model",
+    "signUp": "Create an account"
   },
   "Designers": {
     "card": {

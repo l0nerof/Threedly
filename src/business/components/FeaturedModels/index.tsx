@@ -1,42 +1,47 @@
-import FeaturedCarousel from "@/src/business/components/FeaturedCarousel";
-import { FEATURED_MODELS_MIN_COUNT } from "@/src/business/constants/catalogConfig";
+import ModelCard from "@/src/business/components/ModelCard";
+import SectionHeading from "@/src/business/components/SectionHeading";
 import { fetchFeaturedModels } from "@/src/business/queries/featuredModels";
-import { Link } from "@/src/i18n/routing";
-import { Button } from "@/src/shared/components/Button";
+import { loadOrNull } from "@/src/business/utils/loadOrNull";
+import { cn } from "@/src/shared/utils/cn";
 import { getTranslations } from "next-intl/server";
 
-async function FeaturedModels() {
-  const [models, t] = await Promise.all([
-    fetchFeaturedModels(),
-    getTranslations("FeaturedModels"),
-  ]);
+/** Cards in a row on a wide screen. */
+const ROW_SIZE = 4;
 
-  if (models.length <= FEATURED_MODELS_MIN_COUNT) {
+/** Whole rows only: with fewer models than one there is no such section. */
+async function FeaturedModels() {
+  const [t, models] = await Promise.all([
+    getTranslations("FeaturedModels"),
+    loadOrNull("featured models", fetchFeaturedModels()),
+  ]);
+  const featured = models?.slice(0, models.length - (models.length % ROW_SIZE));
+
+  if (!featured?.length) {
     return null;
   }
 
   return (
-    <section className="relative overflow-hidden py-16 sm:py-24">
-      <div className="relative z-10 container flex flex-col gap-8">
-        <div className="flex items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <p className="text-primary text-xs font-medium tracking-[0.18em] uppercase">
-              {t("eyebrow")}
-            </p>
-            <h2 className="text-3xl sm:text-4xl">{t("title")}</h2>
-          </div>
-          <Button variant="outline" asChild className="shrink-0">
-            <Link href="/catalog">{t("viewAll")}</Link>
-          </Button>
-        </div>
-
-        <FeaturedCarousel
-          models={models}
-          prevLabel={t("previousSlide")}
-          nextLabel={t("nextSlide")}
-          sectionLabel={t("title")}
-        />
-      </div>
+    <section aria-labelledby="featured-title" className="flex flex-col gap-5">
+      <SectionHeading
+        id="featured-title"
+        title={t("title")}
+        link={{ href: "/catalog", label: t("viewAll") }}
+      />
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 xl:gap-6">
+        {featured.map((model, index) => (
+          <li
+            key={model.id}
+            data-land
+            // On a phone one row of the wide screen is two already.
+            className={cn(index >= ROW_SIZE && "max-md:hidden")}
+          >
+            <ModelCard
+              model={model}
+              imageSizes="(min-width: 1400px) 330px, (min-width: 768px) 25vw, 50vw"
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
