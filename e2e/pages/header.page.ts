@@ -12,6 +12,10 @@ export class HeaderNav extends BasePage {
     this.mobileMenu = page.getByRole("dialog", { name: "Меню", exact: true });
   }
 
+  async openLink(name: string) {
+    await this.bar.getByRole("link", { name, exact: true }).click();
+  }
+
   async openCategoryGroup(name: string) {
     await this.openCategoryGroupIn(this.bar, name);
   }

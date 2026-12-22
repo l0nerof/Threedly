@@ -447,6 +447,13 @@
   :is(h1, h2) .font-serif {
     word-spacing: normal;
   }
+  /* Only a link to a place on the same page scrolls smoothly. Always on, it
+     would also glide through every page that opens, and on Back. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(a[href^="#"]:not([href="#"]):is(:hover, :focus)) {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
 @utility container {

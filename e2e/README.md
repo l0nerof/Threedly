@@ -186,6 +186,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 - [x] The categories menu opens the catalog filtered by the chosen group
 - [x] At 390 px the mobile menu does the same and closes
+- [x] A page opens at its top and Back returns to the old place, both without a glide
 
 ## Locale (`locale.spec.ts`)
 

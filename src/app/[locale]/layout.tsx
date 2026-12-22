@@ -75,7 +75,7 @@ export default async function RootLayout({ children, params }: Props) {
     <html
       lang={locale}
       // The padding keeps anchors and focused elements clear of the fixed header.
-      className={`${snPro.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} scroll-pt-24 scroll-smooth`}
+      className={`${snPro.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} scroll-pt-24`}
       suppressHydrationWarning
     >
       <body className="relative w-full antialiased">

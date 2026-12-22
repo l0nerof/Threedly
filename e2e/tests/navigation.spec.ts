@@ -25,4 +25,36 @@ test.describe("header navigation", () => {
     await catalogPage.expectLoaded();
     await catalogPage.expectActiveCategoryChip("Меблі");
   });
+
+  test("a page opens at its top and Back returns to the old place, both without a glide", async ({
+    catalogPage,
+    headerNav,
+    page,
+    pricingPage,
+  }) => {
+    await catalogPage.open();
+    await catalogPage.expectLoaded();
+    const seen = await page.evaluateHandle(async () => {
+      const positions: number[] = [];
+      window.scrollTo({ top: 600, behavior: "instant" });
+      await new Promise((resolve) => {
+        window.addEventListener("scrollend", resolve, { once: true });
+      });
+      window.addEventListener("scroll", () => positions.push(window.scrollY));
+      return positions;
+    });
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    const takePositions = () =>
+      seen.evaluate((positions) => positions.splice(0));
+
+    await headerNav.openLink("Ціни");
+    await pricingPage.expectLoaded();
+    await expect.poll(scrollY).toBe(0);
+    expect(await takePositions()).toEqual([0]);
+
+    await page.goBack();
+    await catalogPage.expectLoaded();
+    await expect.poll(scrollY).toBe(600);
+    expect(await takePositions()).toEqual([600]);
+  });
 });
