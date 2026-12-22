@@ -73,7 +73,8 @@ export default async function RootLayout({ children, params }: Props) {
 
   return (
     <html
-      lang={locale}
+      // The locale is "ua", while the language's code is "uk".
+      lang={locale === LocaleCode.Ukrainian ? "uk" : locale}
       // The padding keeps anchors and focused elements clear of the fixed header.
       className={`${snPro.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} scroll-pt-24`}
       suppressHydrationWarning

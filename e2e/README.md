@@ -190,6 +190,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Locale (`locale.spec.ts`)
 
+- [x] Pages name their language for screen readers: `uk` under `/ua`, `en` under `/en`
 - [x] `/en` renders home page in English
 - [x] `/en/pricing` renders pricing page in English with 3 plan cards
 - [x] `/en/login` renders login form in English
