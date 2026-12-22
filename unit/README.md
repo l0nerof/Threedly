@@ -316,6 +316,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | --------------------------- | ------------------------------------------------------------------------------- | ---------------------------------- | ------------- |
 | Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`               | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`           | `[x] Covered` |
+| Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                       | `[x] Covered` |
 | Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`         | `[x] Covered` |
 | Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`         | `[x] Covered` |
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
