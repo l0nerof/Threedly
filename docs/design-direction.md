@@ -1,0 +1,109 @@
+# Design Direction: «Глина» (Clay)
+
+In December 2026 the owner approved «Глина» as Threedly's visual direction and asked for the site to be redesigned in it. This is the requested redesign that `AGENTS.md` refers to: it moves the existing UI to «Глина» page by page. Everything else in `AGENTS.md` still applies.
+
+## Character
+
+A model-maker's workshop: cream drafting paper, navy ink and four buckets of coloured clay (red, blue, yellow, green). Surfaces are soft and tactile. Controls puff up, press in and spring back. Colour comes from flat clay tones, never from colour gradients or glows; only living clay is shaded, within its own tone.
+
+## Reference
+
+The approved prototype lives on the `prototype/redesign` branch, not on `main`. Run that branch and open `/ua/prototype?v=2` to see it. Its theme is under `src/app/[locale]/prototype/_proto/themes/clay/`. The second direction there, «Вʼюпорт» (`?v=1`), is kept as a fallback in case «Глина» does not work out.
+
+## Palettes
+
+Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретро» palette, the dark theme (`.dark`) is «Кольорова».
+
+| Token                      | Ретро (light) | Кольорова (dark) |
+| -------------------------- | ------------- | ---------------- |
+| `background`               | `#f7efd7`     | `#25221f`        |
+| `surface`, `card`          | `#fcf8e9`     | `#312e29`        |
+| `foreground` (ink)         | `#15274d`     | `#f4edd7`        |
+| `muted-foreground`         | `#46587a`     | `#bfbab1`        |
+| `primary` (clay red fill)  | `#c93126`     | `#c93126`        |
+| `text-primary` (red text)  | `#ba2c22`     | `#f18a76`        |
+| `muted` (pressed-in wells) | `#eee1c3`     | `#1a1815`        |
+
+- `bg-primary` is the same clay red in both themes, with cream text on it. `text-primary` resolves to `--primary-text` instead (through `--text-color-primary`), a red that keeps WCAG AA contrast on the page in both themes.
+- Borders and input outlines are translucent ink, so they sit right on any surface.
+- Focus rings use the ink colour, not the red.
+- Plan badges use the clay tones with ink text (cream text in dark). A card's format badge is a quiet `muted` one, so that only the plans are told apart by colour.
+- `tone-red`, `tone-blue`, `tone-yellow` and `tone-green` are pale clays (deep ones in dark) that take the same text. Avatars without a picture show initials on one of them, picked by the username. `logo-tile` is the navy tile behind the logo's pyramid.
+
+## Type
+
+- SN Pro (`font-sans`) sets all text. The owner chose it for its plain, restrained look; Unbounded, tried first for headings, felt futuristic.
+- Headings are SN Pro at weight 800. `h1` and `h2` get the weight, tracking and word spacing from the base layer in `globals.css`, so a page sets only their size. Card, dialog and sheet titles are `font-extrabold` too.
+- SN Pro loads through `next/font/google` with the `cyrillic` subset. Next has no fallback metrics for it, so `globals.css` sizes an Arial stand-in (`SN Pro Fallback`) by hand.
+
+## Shape, Depth and Motion
+
+- Buttons, chips and segmented controls are pills. Fields and menus use `rounded-2xl`, cards `rounded-3xl` (model cards `rounded-4xl` from `sm`). A person's avatar is a hand-rolled pebble (`rounded-blob`).
+- Shadows are soft and tinted with the ink colour (`shadow-sm` to `shadow-2xl`).
+- Clay relief comes from inset shadows: `inset-shadow-puff` (raised), `inset-shadow-pressed` (pressed in), `inset-shadow-lip` with `shadow-glow` for the red button.
+- `ease-spring` is the spring for presses and lifts. Motion follows `prefers-reduced-motion`.
+- Touch targets are at least 44px. Compact `sm` controls grow to 44px on coarse pointers.
+
+## Header, Menus and Footer
+
+- The header is one clay bar that floats over every main page. `<html>` has a matching scroll padding, so anchors and focused fields stop below it.
+- From `lg` the bar holds the navigation, and «Категорії» opens a panel as wide as the bar with every category group and its featured categories. Below `lg` a burger opens one card over its corner with the account, the same links, the theme and the language.
+- A category group keeps the same clay ball in both menus and in the catalog (`CATEGORY_GROUP_CLAYS`, `CLAY_TONES`).
+- Guests see login and signup, creators «Додати модель», and members their avatar, with the username and plan from `xl`.
+- The footer is a quiet slab: logo, copyright, legal links. The theme and language switches live only in the header.
+
+## Error Pages
+
+- An unknown address shows "404" rolled out of clay coils, whose ring hops. A page that failed shows a clay exclamation mark that rocks, says that it did not load and offers to try again.
+- Both keep the header and the footer. The figures are SVG and CSS, hidden from screen readers, and stand still under reduced motion.
+
+## Catalog and Model Card
+
+- A model card is one clay slab and one link: the link in its title covers the card, and the heart and the buttons lie above it. The plan is a slightly turned sticker on the picture.
+- The picture stands in a well. The well is neutral in the light theme. In the dark one it takes a clay tone picked by the model's slug (`pickClay`), so a model keeps its colour on every page.
+- The catalog has no sidebar at any width: a title, the search, the category groups as chips, the filters that are on, then the models. A single picked group or category names the page.
+- Chips act at once. The drawer behind «Фільтри» waits for its red button, which says how many models the picks leave.
+- Groups and categories without published models are not offered, unless the address already picks them.
+- An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
+
+## Model Page
+
+- The breadcrumbs lead to the whole catalog and to the model's category. The picture stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
+- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note above it says which plans include the model. The disabled «Прев'ю» stays until there is a 3D viewer.
+- The facts are clay labels stuck on a little crooked, in one tone per model. What is not known has no label.
+- Nothing hides behind tabs: every file is listed, with a button of its own.
+- Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.
+- A missing model has its own 404, which leads to the catalog first. A failed read shows the error page instead, so an outage never looks like a removed model.
+- The preview in the publication editor is built from the same parts, so creators see the page as it will be.
+
+## Home Page
+
+- Living clay takes the place of the WebGL colour bends. A mass of it breathes behind the turntable, leans towards the mouse and gives under every new figure, and pebbles float around it. The pointer moves the clay only here. The workshop in the call to creators is a plain loop, by the owner's choice: a heap of pebbles builds a sofa, a chair, a table and a lamp in turn.
+- The turntable shows a figure of the category picked under it. The page opens with a picture of the figure (`public/clay`), and the live one takes over unnoticed once it is on the screen and the browser has a moment. Without WebGL and under reduced motion the picture stays.
+- The figures are sculpted in code (`src/business/utils/clay/figures.ts`), so there are no model files to load. After a change there or in the light of `turntable.ts`, run `npm run clay:render` and commit the new pictures. `CATEGORY_CLAYS` gives a category its clay and its figures; the tile of a category without them shows a heap of pebbles.
+- Every number, category, model and designer on the page is real. A section with nothing to show, or whose data cannot be read, is not there; the search, the plans and the call to creators always are.
+- The plans tell how many models each of them opens and how many a member can download in a month. Prices stay on the pricing page.
+- Clay that never stops by itself has a pause button on it. Off the screen it stands still, and under reduced motion every pebble is in its place and the workshop shows a finished figure.
+- Sections land softly as they scroll into view. Until then they stand a little lower but in full sight, so nothing waits for its animation.
+- The breathing repaints large soft shadows. Keep it in steps (`--animate-clay-breathe`): a smooth one repaints them on every frame.
+
+## Rollout
+
+The whole redesign ships as one pull request. Each phase is its own commit (or a few) on that branch, and the pull request stays a draft until the last one is in.
+
+1. Foundation: tokens, fonts, shadows and the shared primitives in `src/shared/components`. Page layouts stay as they are.
+2. Header, footer, mobile menu and the error pages.
+3. Catalog and the model card.
+4. Model page.
+5. Home page, with living clay backgrounds instead of the WebGL colour bends.
+6. Designers and pricing. Designers get the shared avatar with its initials and tone.
+7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
+
+Separate features come later: a 3D viewer with clay, material and wireframe modes, search and favorites in the header, the download quota display and model dimensions.
+
+## Owner Decisions That Stay
+
+The redesign changes how pages look, not these decisions from `docs/mvp-status.md`:
+
+- Pricing and payment texts and CTAs stay unchanged.
+- One cover per model for the beta. The interactive 3D viewer is future work, and the disabled public Preview buttons stay.

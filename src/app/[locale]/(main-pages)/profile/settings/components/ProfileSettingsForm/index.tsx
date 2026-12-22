@@ -1,6 +1,10 @@
 "use client";
 
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
+import {
+  PROFILE_UPDATED_EVENT,
+  type ProfileUpdatedDetail,
+} from "@/src/business/constants/profileEvents";
 import { designersQueryKeys } from "@/src/business/queries/designers";
 import { createClient } from "@/src/business/utils/supabase/client";
 import { Button } from "@/src/shared/components/Button";
@@ -40,13 +44,15 @@ import type {
   UpdateProfileActionResult,
 } from "../../actions";
 
-const PROFILE_AVATAR_UPDATED_EVENT = "profile-avatar-updated";
-
 type ProfileSettingsFormProps = {
   onSubmitAction: (formData: FormData) => Promise<UpdateProfileActionResult>;
   onUploadAvatarAction: (formData: FormData) => Promise<AvatarActionResult>;
   onRemoveAvatarAction: () => Promise<AvatarActionResult>;
 };
+
+function announceProfileUpdate(detail: ProfileUpdatedDetail) {
+  window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT, { detail }));
+}
 
 function ProfileSettingsForm({
   onSubmitAction,
@@ -146,8 +152,11 @@ function ProfileSettingsForm({
         return;
       }
 
-      setSavedUsername(username);
+      // As the action saves it.
+      const nextUsername = username.trim().toLowerCase();
+      setSavedUsername(nextUsername);
       setSavedBio(bio);
+      announceProfileUpdate({ username: nextUsername });
       toast.success(t("settings.profile.saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
@@ -176,11 +185,7 @@ function ProfileSettingsForm({
 
       const nextAvatarPath = result.avatarPath ?? null;
       setAvatarPath(nextAvatarPath);
-      window.dispatchEvent(
-        new CustomEvent(PROFILE_AVATAR_UPDATED_EVENT, {
-          detail: { avatarPath: nextAvatarPath },
-        }),
-      );
+      announceProfileUpdate({ avatarPath: nextAvatarPath });
       toast.success(t("settings.profile.saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
@@ -210,11 +215,7 @@ function ProfileSettingsForm({
       }
 
       setAvatarPath(null);
-      window.dispatchEvent(
-        new CustomEvent(PROFILE_AVATAR_UPDATED_EVENT, {
-          detail: { avatarPath: null },
-        }),
-      );
+      announceProfileUpdate({ avatarPath: null });
       toast.success(t("settings.profile.saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
@@ -235,11 +236,15 @@ function ProfileSettingsForm({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="group relative cursor-pointer rounded-full"
+              className="group rounded-blob relative cursor-pointer"
               aria-label={t("settings.profile.avatarMenuAriaLabel")}
             >
-              <ProfileAvatar avatarPath={avatarPath} className="size-20" />
-              <span className="absolute inset-0 rounded-full bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
+              <ProfileAvatar
+                avatarPath={avatarPath}
+                username={savedUsername}
+                className="size-20"
+              />
+              <span className="rounded-blob absolute inset-0 bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
               <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                 <PencilIcon className="size-4 text-white" />
               </span>

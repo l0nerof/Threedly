@@ -3,162 +3,183 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Stands in until SN Pro loads: Arial with SN Pro's width and line height, so
+ * the text does not move. next/font makes this itself for the fonts it has
+ * metrics for, and SN Pro is not one of them.
+ */
+@font-face {
+  font-family: "SN Pro Fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+  ascent-override: 96.6%;
+  descent-override: 30.9%;
+  line-gap-override: 0%;
+}
+
+/*
+ * «Глина» (clay), the approved design direction: see docs/design-direction.md.
+ * Light theme: the «Ретро» palette. Dark theme (.dark): «Кольорова».
+ */
 :root {
-  --background: oklch(0.9383 0.0042 236.4993);
-  --foreground: oklch(0.3211 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.3211 0 0);
-  --surface: oklch(0.995 0.001 247.8389);
-  --surface-foreground: oklch(0.3211 0 0);
-  --surface-elevated: oklch(1 0 0);
-  --surface-muted: oklch(0.952 0.005 247.8389);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.3211 0 0);
-  --primary: oklch(0.6397 0.172 36.4421);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.918 0.006 258.3257);
-  --secondary-foreground: oklch(0.3211 0 0);
-  --muted: oklch(0.9846 0.0017 247.8389);
-  --muted-foreground: oklch(0.551 0.0234 264.3637);
-  --accent: oklch(0.9119 0.0222 243.8174);
-  --accent-foreground: oklch(0.3791 0.1378 265.5222);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.855 0.006 247.8822);
-  --input: oklch(0.91 0.005 264.542);
-  --ring: oklch(0.6397 0.172 36.4421);
-  --chart-1: oklch(0.7156 0.0605 248.6845);
-  --chart-2: oklch(0.7875 0.0917 35.9616);
-  --chart-3: oklch(0.5778 0.0759 254.1573);
-  --chart-4: oklch(0.5016 0.0849 259.4902);
-  --chart-5: oklch(0.4241 0.0952 264.0306);
-  --sidebar: oklch(0.903 0.0046 258.3257);
-  --sidebar-foreground: oklch(0.3211 0 0);
-  --sidebar-primary: oklch(0.6397 0.172 36.4421);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.9119 0.0222 243.8174);
-  --sidebar-accent-foreground: oklch(0.3791 0.1378 265.5222);
-  --sidebar-border: oklch(0.9276 0.0058 264.5313);
-  --sidebar-ring: oklch(0.6397 0.172 36.4421);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
+  --background: #f7efd7;
+  --foreground: #15274d;
+  --card: #fcf8e9;
+  --card-foreground: #15274d;
+  --surface: #fcf8e9;
+  --surface-foreground: #15274d;
+  --surface-elevated: #fdfbed;
+  --surface-muted: #f2e6cb;
+  --popover: #fcf8e9;
+  --popover-foreground: #15274d;
+  /* The clay red fills buttons and checked controls in both themes. Text
+     takes --primary-text, which keeps AA contrast (see text-primary). */
+  --primary: #c93126;
+  --primary-hover: #ba271d;
+  --primary-foreground: #fdfbed;
+  --primary-text: #ba2c22;
+  --secondary: #f2e6cb;
+  --secondary-foreground: #15274d;
+  --muted: #eee1c3;
+  --muted-foreground: #46587a;
+  --accent: #eee1c3;
+  --accent-foreground: #15274d;
+  --destructive: #b02b27;
+  --destructive-foreground: #fdfbed;
+  --border: rgb(21 39 77 / 0.14);
+  --input: rgb(21 39 77 / 0.18);
+  --ring: #15274d;
+  --overlay: rgb(21 39 77 / 0.34);
+  --chart-1: #d24e3e;
+  --chart-2: #3664be;
+  --chart-3: #eab532;
+  --chart-4: #389560;
+  --chart-5: #15274d;
+  /* Pale clay that takes ink text, as avatars do. */
+  --tone-red: #fcc5bd;
+  --tone-blue: #c3d5f6;
+  --tone-yellow: #f5e198;
+  --tone-green: #bae4c1;
+  --logo-tile: #15274d;
+  --sidebar: #f2e6cb;
+  --sidebar-foreground: #15274d;
+  --sidebar-primary: #c93126;
+  --sidebar-primary-foreground: #fdfbed;
+  --sidebar-accent: #eee1c3;
+  --sidebar-accent-foreground: #15274d;
+  --sidebar-border: rgb(21 39 77 / 0.14);
+  --sidebar-ring: #15274d;
   --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
+  /* Soft clay shadows, tinted with the ink colour. */
+  --shadow-2xs: 0 1px 1px rgb(21 39 77 / 0.05);
+  --shadow-xs:
+    0 1px 1px rgb(21 39 77 / 0.05), 0 4px 10px -4px rgb(21 39 77 / 0.16);
   --shadow-sm:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+    0 1px 1px rgb(21 39 77 / 0.05), 0 4px 10px -4px rgb(21 39 77 / 0.16);
   --shadow:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+    0 1px 2px rgb(21 39 77 / 0.05), 0 12px 26px -12px rgb(21 39 77 / 0.26);
   --shadow-md:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.1);
+    0 1px 2px rgb(21 39 77 / 0.05), 0 12px 26px -12px rgb(21 39 77 / 0.26);
   --shadow-lg:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 4px 6px -1px hsl(0 0% 0% / 0.1);
+    0 2px 4px rgb(21 39 77 / 0.06), 0 24px 44px -18px rgb(21 39 77 / 0.34);
   --shadow-xl:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+    0 4px 12px rgb(21 39 77 / 0.08), 0 36px 80px -24px rgb(21 39 77 / 0.42);
+  --shadow-2xl:
+    0 4px 12px rgb(21 39 77 / 0.08), 0 36px 80px -24px rgb(21 39 77 / 0.42);
+  /* Clay relief: a raised "puff", a pressed-in well, and the lip and glow
+     under the red button. */
+  --clay-puff:
+    inset 0 1.5px 0 rgb(253 251 237 / 0.9), inset 0 -2px 0 rgb(21 39 77 / 0.07);
+  --clay-pressed:
+    inset 0 2px 6px rgb(21 39 77 / 0.14), inset 0 -1px 0 rgb(253 251 237 / 0.6);
+  --clay-lip: inset 0 1.5px 0 rgb(253 251 237 / 0.4), inset 0 -3px 0 #8f1617;
+  --clay-lip-pressed:
+    inset 0 3px 8px rgb(97 42 53 / 0.35), inset 0 -1px 0 #8f1617;
+  --clay-glow: 0 10px 20px -10px rgb(143 22 23 / 0.75);
+  /* The light and the shade that model a lump of clay. */
+  --clay-light: rgb(253 251 237);
+  --clay-shade: rgb(21 39 77);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
   /* Plan badge colors */
-  --plan-free-text: #2e7d32;
-  --plan-free-bg: #e8f5e9;
-  --plan-pro-text: #e65100;
-  --plan-pro-bg: #fff3e0;
-  --plan-max-text: #6a1b9a;
-  --plan-max-bg: #f3e5f5;
-
-  /* Format badge colors */
-  --format-glb-text: #1565c0;
-  --format-glb-bg: #e3f2fd;
-  --format-fbx-text: #880e4f;
-  --format-fbx-bg: #fce4ec;
-  --format-obj-text: #283593;
-  --format-obj-bg: #e8eaf6;
+  --plan-free-text: #15274d;
+  --plan-free-bg: #bae4c1;
+  --plan-pro-text: #15274d;
+  --plan-pro-bg: #fcc5bd;
+  --plan-max-text: #15274d;
+  --plan-max-bg: #c3d5f6;
 }
 
 .dark {
-  --background: oklch(0.12 0 0);
-  --foreground: oklch(0.9219 0 0);
-  --card: oklch(0.18 0 0);
-  --card-foreground: oklch(0.9219 0 0);
-  --surface: oklch(0.18 0 0);
-  --surface-foreground: oklch(0.9219 0 0);
-  --surface-elevated: oklch(0.22 0 0);
-  --surface-muted: oklch(0.24 0 0);
-  --popover: oklch(0.2 0 0);
-  --popover-foreground: oklch(0.9219 0 0);
-  --primary: oklch(0.62 0.16 36.4421);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.22 0 0);
-  --secondary-foreground: oklch(0.9219 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.7155 0 0);
-  --accent: oklch(0.26 0 0);
-  --accent-foreground: oklch(0.9219 0 0);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.28 0 0);
-  --input: oklch(0.28 0 0);
-  --ring: oklch(0.62 0.16 36.4421);
-  --chart-1: oklch(0.72 0 0);
-  --chart-2: oklch(0.7 0.12 36.4421);
-  --chart-3: oklch(0.6 0 0);
-  --chart-4: oklch(0.5 0 0);
-  --chart-5: oklch(0.4 0 0);
-  --sidebar: oklch(0.18 0 0);
-  --sidebar-foreground: oklch(0.9219 0 0);
-  --sidebar-primary: oklch(0.62 0.16 36.4421);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.24 0 0);
-  --sidebar-accent-foreground: oklch(0.9219 0 0);
-  --sidebar-border: oklch(0.28 0 0);
-  --sidebar-ring: oklch(0.62 0.16 36.4421);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --background: #25221f;
+  --foreground: #f4edd7;
+  --card: #312e29;
+  --card-foreground: #f4edd7;
+  --surface: #312e29;
+  --surface-foreground: #f4edd7;
+  --surface-elevated: #383531;
+  --surface-muted: #2b2824;
+  --popover: #312e29;
+  --popover-foreground: #f4edd7;
+  --primary: #c93126;
+  --primary-hover: #bc291f;
+  --primary-foreground: #fdfbed;
+  --primary-text: #f18a76;
+  --secondary: #383531;
+  --secondary-foreground: #f4edd7;
+  --muted: #1a1815;
+  --muted-foreground: #bfbab1;
+  --accent: #383531;
+  --accent-foreground: #f4edd7;
+  --destructive: #f8a59b;
+  --destructive-foreground: #25221f;
+  --border: rgb(244 237 215 / 0.12);
+  --input: rgb(244 237 215 / 0.18);
+  --ring: #f4edd7;
+  --overlay: rgb(26 24 21 / 0.72);
+  --tone-red: #a8372e;
+  --tone-blue: #2f59ab;
+  --tone-yellow: #7e5904;
+  --tone-green: #1f6f3d;
+  --logo-tile: #273b67;
+  --sidebar: #2b2824;
+  --sidebar-foreground: #f4edd7;
+  --sidebar-primary: #c93126;
+  --sidebar-primary-foreground: #fdfbed;
+  --sidebar-accent: #383531;
+  --sidebar-accent-foreground: #f4edd7;
+  --sidebar-border: rgb(244 237 215 / 0.12);
+  --sidebar-ring: #f4edd7;
+  --shadow-2xs: 0 1px 1px rgb(10 9 7 / 0.35);
+  --shadow-xs: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
+  --shadow-sm: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
+  --shadow: 0 1px 2px rgb(10 9 7 / 0.35), 0 14px 30px -12px rgb(10 9 7 / 0.65);
   --shadow-md:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.1);
+    0 1px 2px rgb(10 9 7 / 0.35), 0 14px 30px -12px rgb(10 9 7 / 0.65);
   --shadow-lg:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 4px 6px -1px hsl(0 0% 0% / 0.1);
+    0 2px 6px rgb(10 9 7 / 0.4), 0 26px 50px -18px rgb(10 9 7 / 0.75);
   --shadow-xl:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+    0 4px 14px rgb(10 9 7 / 0.45), 0 40px 90px -24px rgb(10 9 7 / 0.85);
+  --shadow-2xl:
+    0 4px 14px rgb(10 9 7 / 0.45), 0 40px 90px -24px rgb(10 9 7 / 0.85);
+  --clay-puff:
+    inset 0 1.5px 0 rgb(253 251 237 / 0.07), inset 0 -2px 0 rgb(10 9 7 / 0.35);
+  --clay-pressed:
+    inset 0 2px 8px rgb(10 9 7 / 0.5), inset 0 -1px 0 rgb(253 251 237 / 0.05);
+  --clay-lip: inset 0 1.5px 0 rgb(253 251 237 / 0.12), inset 0 -3px 0 #8f1617;
+  --clay-lip-pressed:
+    inset 0 3px 8px rgb(95 30 25 / 0.35), inset 0 -1px 0 #8f1617;
+  --clay-light: rgb(253 251 237 / 0.3);
+  --clay-shade: rgb(10 9 7);
 
   /* Plan badge colors */
-  --plan-free-text: #4caf50;
-  --plan-free-bg: #1b2e1c;
-  --plan-pro-text: #ff8a50;
-  --plan-pro-bg: #2e1a0e;
-  --plan-max-text: #ce93d8;
-  --plan-max-bg: #2a1230;
-
-  /* Format badge colors */
-  --format-glb-text: #64b5f6;
-  --format-glb-bg: #0d2137;
-  --format-fbx-text: #f48fb1;
-  --format-fbx-bg: #2a0d1a;
-  --format-obj-text: #9fa8da;
-  --format-obj-bg: #111827;
+  --plan-free-text: #f4edd7;
+  --plan-free-bg: #1f6f3d;
+  --plan-pro-text: #f4edd7;
+  --plan-pro-bg: #a8372e;
+  --plan-max-text: #f4edd7;
+  --plan-max-bg: #2f59ab;
 }
 
 @theme inline {
@@ -173,7 +194,10 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  /* text-primary only: red text that keeps AA contrast in both themes. */
+  --text-color-primary: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -185,11 +209,19 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-tone-red: var(--tone-red);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-green: var(--tone-green);
+  --color-logo-tile: var(--logo-tile);
+  --color-clay-light: var(--clay-light);
+  --color-clay-shade: var(--clay-shade);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -207,14 +239,6 @@
   --color-plan-max-text: var(--plan-max-text);
   --color-plan-max-bg: var(--plan-max-bg);
 
-  /* Format badge tokens */
-  --color-format-glb-text: var(--format-glb-text);
-  --color-format-glb-bg: var(--format-glb-bg);
-  --color-format-fbx-text: var(--format-fbx-text);
-  --color-format-fbx-bg: var(--format-fbx-bg);
-  --color-format-obj-text: var(--format-obj-text);
-  --color-format-obj-bg: var(--format-obj-bg);
-
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
@@ -223,6 +247,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* A pebble rolled by hand: an avatar's outline. */
+  --radius-blob: 58% 42% 52% 48% / 50% 46% 54% 50%;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -232,6 +258,208 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --shadow-glow: var(--clay-glow);
+
+  --inset-shadow-puff: var(--clay-puff);
+  --inset-shadow-pressed: var(--clay-pressed);
+  --inset-shadow-lip: var(--clay-lip);
+  --inset-shadow-lip-pressed: var(--clay-lip-pressed);
+
+  /* A soft spring for presses and lifts. */
+  --ease-spring: linear(
+    0,
+    0.0621,
+    0.2028,
+    0.3716,
+    0.5369,
+    0.6815,
+    0.7983,
+    0.8862,
+    0.9482,
+    0.9886,
+    1.0125,
+    1.0244,
+    1.0283,
+    1.0272,
+    1.0236,
+    1.0189,
+    1.0141,
+    1.0099,
+    1.0064,
+    1.0037,
+    1.0018,
+    1.0005,
+    0.9998,
+    0.9994,
+    1
+  );
+
+  /* The error pages' clay figures: a ring that hops, a pebble that its landing
+     bumps, and a mark that rocks like a tumbler toy. */
+  --animate-clay-hop: clay-hop 3.2s infinite;
+  --animate-clay-hop-shadow: clay-hop-shadow 3.2s infinite;
+  --animate-clay-bump: clay-bump 3.2s infinite;
+  --animate-clay-rock: clay-rock 4s ease-in-out infinite;
+  /* The light on the floor of a model's stage, slower than a breath. */
+  --animate-clay-light: clay-light 5s ease-in-out infinite alternate;
+  /* The home page's living clay: its outline drifts between three shapes while
+     it swells on a shorter rhythm, so the two never line up. A new outline
+     repaints the big soft shadows, so there are 20 a second and not one for
+     each frame: a step moves the edge by less than half a pixel. */
+  --animate-clay-breathe:
+    clay-breathe 11s steps(72) infinite,
+    clay-swell 5.2s ease-in-out infinite alternate;
+  /* Squash and stretch once, like soft clay touched. */
+  --animate-clay-squish: clay-squish 520ms ease-out;
+
+  @keyframes clay-breathe {
+    0%,
+    100% {
+      border-radius: 46% 54% 43% 57% / 54% 44% 56% 46%;
+    }
+    33% {
+      border-radius: 53% 47% 52% 48% / 46% 55% 45% 54%;
+    }
+    66% {
+      border-radius: 42% 58% 49% 51% / 57% 47% 53% 43%;
+    }
+  }
+
+  @keyframes clay-swell {
+    to {
+      scale: 1.022 0.982;
+    }
+  }
+
+  @keyframes clay-squish {
+    26% {
+      scale: 1.035 0.955;
+    }
+    56% {
+      scale: 0.985 1.022;
+    }
+    80% {
+      scale: 1.006 0.996;
+    }
+  }
+
+  @keyframes clay-light {
+    from {
+      scale: 0.9 0.85;
+      opacity: 0.6;
+    }
+  }
+
+  @keyframes clay-hop {
+    0% {
+      translate: 0 0;
+      scale: 1 1;
+      animation-timing-function: ease-out;
+    }
+    9% {
+      translate: 0 0;
+      scale: 1.06 0.9;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    25% {
+      translate: 0 -36px;
+      scale: 0.97 1.04;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    40% {
+      translate: 0 0;
+      scale: 0.98 1.03;
+      animation-timing-function: ease-out;
+    }
+    45% {
+      translate: 0 0;
+      scale: 1.1 0.87;
+      animation-timing-function: ease-out;
+    }
+    53% {
+      translate: 0 -5px;
+      scale: 0.98 1.03;
+      animation-timing-function: ease-in;
+    }
+    60% {
+      translate: 0 0;
+      scale: 1.03 0.97;
+      animation-timing-function: ease-out;
+    }
+    67%,
+    100% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes clay-hop-shadow {
+    0%,
+    9% {
+      scale: 1;
+      opacity: 1;
+    }
+    25% {
+      scale: 0.7;
+      opacity: 0.6;
+    }
+    45% {
+      scale: 1.08;
+      opacity: 1;
+    }
+    60%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  @keyframes clay-bump {
+    0%,
+    42% {
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+    50% {
+      translate: 0 -12px;
+      animation-timing-function: ease-in;
+    }
+    58% {
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+    63% {
+      translate: 0 -3px;
+      animation-timing-function: ease-in;
+    }
+    68%,
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes clay-rock {
+    12% {
+      rotate: -9deg;
+    }
+    26% {
+      rotate: 7deg;
+    }
+    40% {
+      rotate: -5deg;
+    }
+    54% {
+      rotate: 3deg;
+    }
+    68% {
+      rotate: -1.5deg;
+    }
+    0%,
+    80%,
+    100% {
+      rotate: 0deg;
+    }
+  }
 }
 
 @layer base {
@@ -240,6 +468,89 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Pages set only a heading's size. SN Pro's word spaces are wide for it. */
+  h1,
+  h2 {
+    @apply font-extrabold tracking-tight;
+    word-spacing: -0.07em;
+  }
+  /* The serif accent in a heading keeps its own word spaces. */
+  :is(h1, h2) .font-serif {
+    word-spacing: normal;
+  }
+  /* Only a link to a place on the same page scrolls smoothly. Always on, it
+     would also glide through every page that opens, and on Back. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(a[href^="#"]:not([href="#"]):is(:hover, :focus)) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/*
+ * A big soft mass of the element's own colour, lit from the upper left. On
+ * pause and off the screen (see utils/clay/frameLoop.ts) it holds its breath.
+ */
+@utility clay-mass {
+  border-radius: 46% 54% 43% 57% / 54% 44% 56% 46%;
+  background-image: radial-gradient(
+    125% 95% at 30% 20%,
+    color-mix(in srgb, var(--clay-light) 55%, transparent),
+    transparent 52%,
+    color-mix(in srgb, var(--clay-shade) 16%, transparent)
+  );
+  box-shadow:
+    inset 0 -26px 54px color-mix(in srgb, var(--clay-shade) 14%, transparent),
+    inset 0 20px 40px color-mix(in srgb, var(--clay-light) 45%, transparent),
+    var(--shadow-lg);
+
+  :is([data-offscreen], [data-paused]) & {
+    animation-play-state: paused;
+  }
+}
+
+/*
+ * A pebble in the element's text colour. utils/clay sizes and moves it, and
+ * sets its font size to its height: the shading is in em. `data-shape` is its
+ * outline, `data-form` the part of a figure it is moulded into.
+ */
+@utility clay-pebble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50% 50% 46% 54% / 58% 62% 38% 42%;
+  background-color: currentColor;
+  box-shadow:
+    inset 0 -0.12em 0.2em color-mix(in srgb, var(--clay-shade) 18%, transparent),
+    inset 0 0.09em 0.15em color-mix(in srgb, var(--clay-light) 55%, transparent),
+    0 0.12em 0.26em -0.1em
+      var(
+        --clay-pebble-shadow,
+        color-mix(in srgb, var(--clay-shade) 42%, transparent)
+      );
+  will-change: transform;
+
+  &[data-shape="1"] {
+    border-radius: 54% 46% 50% 50% / 60% 56% 44% 40%;
+  }
+  &[data-shape="2"] {
+    border-radius: 50% 50% 44% 56% / 62% 58% 42% 38%;
+  }
+  &[data-shape="3"] {
+    border-radius: 58% 42% 52% 48% / 56% 50% 50% 44%;
+  }
+  &[data-form="cushion"] {
+    border-radius: 43% 41% 38% 40% / 50% 52% 45% 43%;
+  }
+  &[data-form="back"] {
+    border-radius: 48% 46% 40% 42% / 34% 32% 26% 28%;
+  }
+  &[data-form="slab"] {
+    border-radius: 9% 8% 7% 9% / 62% 54% 46% 52%;
+  }
+  &[data-form="dome"] {
+    border-radius: 47% 45% 13% 15% / 86% 82% 16% 18%;
   }
 }
 

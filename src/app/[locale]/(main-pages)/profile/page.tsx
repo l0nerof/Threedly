@@ -37,9 +37,7 @@ export default async function ProfilePage({ params }: Props) {
     if (result.error === "unauthorized") redirect(`/${locale}/login`);
     return (
       <section className="flex flex-col gap-6">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {t("overview.title")}
-        </h1>
+        <h1 className="text-3xl">{t("overview.title")}</h1>
         <p role="alert" className="text-destructive text-sm">
           {t(
             result.error === "timeout"
@@ -72,9 +70,7 @@ export default async function ProfilePage({ params }: Props) {
           <Badge variant="outline" className="rounded-full px-3 py-1">
             {t("overview.planBadge", { plan: PLAN_LABELS[overview.plan_key] })}
           </Badge>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {t("overview.title")}
-          </h1>
+          <h1 className="text-3xl">{t("overview.title")}</h1>
         </div>
 
         <Button asChild>

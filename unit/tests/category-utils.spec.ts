@@ -57,4 +57,57 @@ describe("category utils", () => {
       },
     ]);
   });
+
+  it("tells which categories have models, where the models were asked for", () => {
+    const category = (slug: string, models?: { id: string }[]) => ({
+      id: slug,
+      slug,
+      name_ua: slug,
+      name_en: slug,
+      sort_order: 10,
+      is_featured: false,
+      models,
+    });
+    const [group] = mapCategoryGroupRowsToOptions(
+      [
+        {
+          id: "group-furniture",
+          slug: "furniture",
+          name_ua: "Меблі",
+          name_en: "Furniture",
+          sort_order: 10,
+          categories: [
+            category("chairs", [{ id: "model-1" }]),
+            category("beds", []),
+            category("sofas"),
+          ],
+        },
+      ],
+      LocaleCode.Ukrainian,
+    );
+
+    expect(
+      Object.fromEntries(
+        group.categories.map(({ hasModels, value }) => [value, hasModels]),
+      ),
+    ).toEqual({ beds: false, chairs: true, sofas: undefined });
+  });
+
+  it("writes Ukrainian names with the apostrophe that the font draws right", () => {
+    const [group] = mapCategoryGroupRowsToOptions(
+      [
+        {
+          id: "group-soft",
+          slug: "soft",
+          name_ua: "М\u02BCякі меблі",
+          name_en: "Soft furniture",
+          sort_order: 10,
+          categories: [],
+        },
+      ],
+      LocaleCode.Ukrainian,
+    );
+
+    expect(group.label).toBe("М\u2019які меблі");
+  });
 });

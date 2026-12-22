@@ -5,14 +5,24 @@ import { Button } from "@/src/shared/components/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/src/shared/components/DropdownMenu";
 import { Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { localeOptions } from "../../constants/localeOptions";
 
-export function LanguageToggle() {
+type LanguageToggleProps = {
+  /** Shows the current language beside the icon. */
+  isLabelled?: boolean;
+  className?: string;
+};
+
+export function LanguageToggle({
+  isLabelled = false,
+  className,
+}: LanguageToggleProps) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -21,25 +31,34 @@ export function LanguageToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" className="relative">
-          <Globe className="text-foreground size-5" />
+        <Button
+          variant={isLabelled ? "outline" : "ghost"}
+          size={isLabelled ? "default" : "icon"}
+          className={className}
+        >
+          <Globe aria-hidden className="size-5" />
           <span className="sr-only">{t("language.toggle")}</span>
+          {isLabelled && t(`language.${locale}`)}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {localeOptions.map(({ value, label }) => (
-          <DropdownMenuItem
-            key={value}
-            className="text-foreground focus:text-primary flex cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-base font-medium transition-colors duration-300 focus:bg-black/5 dark:focus:bg-white/5"
-            onClick={() => {
-              if (locale !== value) {
-                router.replace(pathname, { locale: value });
-              }
-            }}
-          >
-            {t(label)}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup
+          value={locale}
+          onValueChange={(value) => {
+            if (value !== locale) {
+              // The query holds the catalog's filters.
+              router.replace(pathname + window.location.search, {
+                locale: value,
+              });
+            }
+          }}
+        >
+          {localeOptions.map(({ value, label }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              {t(label)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

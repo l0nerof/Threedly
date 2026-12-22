@@ -2,6 +2,7 @@ import {
   catalogFormatValues,
   catalogSortValues,
 } from "../constants/catalogConfig";
+import type { Category } from "./category";
 import type { Tables } from "./database.generated";
 
 export type CatalogPlanKey = Tables<"models">["minimum_plan"];
@@ -10,13 +11,18 @@ export type CatalogFormatValue = (typeof catalogFormatValues)[number];
 
 export type CatalogSortValue = (typeof catalogSortValues)[number];
 
-export type CatalogFilterOption<TValue extends string = string> = {
-  value: TValue;
+export type CatalogFilterOption = {
+  value: string;
   label: string;
-  description?: string;
 };
 
-export type CatalogFilterSection = "category" | "plan" | "format";
+/** What the list is narrowed to. Whole groups and single categories never mix. */
+export type CatalogFilterValues = {
+  groups: string[];
+  categories: string[];
+  plans: CatalogPlanKey[];
+  formats: CatalogFormatValue[];
+};
 
 export type CatalogModel = Pick<
   Tables<"models">,
@@ -32,11 +38,19 @@ export type CatalogModel = Pick<
   | "slug"
   | "title_en"
   | "title_ua"
-> & {
-  creator?: Pick<Tables<"profiles">, "avatar_path" | "username"> | null;
-};
+>;
+
+/** What the model's own page shows. */
+export type ModelDetails = CatalogModel &
+  Pick<Tables<"models">, "file_size_bytes" | "polygon_count"> & {
+    category: Category;
+    /** Null once the designer's account is gone. */
+    creator: Pick<Tables<"profiles">, "avatar_path" | "id" | "username"> | null;
+  };
 
 export type CatalogModelsResult = {
   models: CatalogModel[];
+  /** The page these models are from: the first one when the asked one is past the end. */
+  page: number;
   totalCount: number;
 };

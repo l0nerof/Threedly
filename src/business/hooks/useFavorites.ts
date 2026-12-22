@@ -13,6 +13,7 @@ import type {
   FavoriteMutation,
   FavoriteResourceKind,
 } from "@/src/business/types/favorites";
+import { useIsHydrated } from "@/src/shared/hooks/use-is-hydrated";
 import {
   useIsMutating,
   useMutation,
@@ -28,6 +29,9 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const t = useTranslations("Favorites");
+  // What streams in late hydrates after the session is read, but its HTML was
+  // made without one.
+  const isHydrated = useIsHydrated();
   const currentUser = useFavoritesUser();
   const userId = currentUser.data;
   const isSelf = kind === "designer" && userId === targetId;
@@ -134,6 +138,7 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
   });
 
   const isReadError =
+    isHydrated &&
     !isSelf &&
     !currentUser.isFetching &&
     (currentUser.isError || resource.isError);
@@ -155,7 +160,9 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
   }
 
   return {
-    isAuthenticated: Boolean(userId && !isSelf && !currentUser.isFetching),
+    isAuthenticated: Boolean(
+      isHydrated && userId && !isSelf && !currentUser.isFetching,
+    ),
     isSelected: resource.data?.includes(targetId) ?? false,
     isPending,
     isReadError,

@@ -91,9 +91,7 @@ export default async function ProfileUploadsPage({
               {t("uploads.form.studioBadge")}
             </Badge>
             <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {t("uploads.title")}
-              </h1>
+              <h1 className="text-3xl sm:text-4xl">{t("uploads.title")}</h1>
               <p className="text-muted-foreground text-sm leading-6 sm:text-base">
                 {t("uploads.subtitle")}
               </p>

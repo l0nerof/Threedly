@@ -56,6 +56,9 @@ test.describe("publication editor — local demo", () => {
     await publicationPage.fillContent();
     await publicationPage.expectTextPadding();
     await publicationPage.expectReadiness(2);
+    await publicationPage.chooseFiles();
+    await publicationPage.expectReadiness(4);
+    await publicationPage.expectNoSideScroll();
     await publicationPage.readiness.scrollIntoViewIfNeeded();
     await page.screenshot({
       path: testInfo.outputPath("mobile-publication-readiness.png"),
@@ -64,6 +67,7 @@ test.describe("publication editor — local demo", () => {
     });
     await publicationPage.previewButton.click();
     await publicationPage.expectPreviewReturnOnLeft();
+    await publicationPage.expectNoSideScroll(publicationPage.preview);
     await expect(
       publicationPage.preview.getByRole("heading", {
         name: publicationFixture.titleUa,
@@ -341,9 +345,6 @@ test.describe("publication editor — local demo", () => {
           .click();
         await publicationPage.chooseFiles();
         await publicationPage.previewButton.click();
-        await publicationPage.preview
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
         await expect(
           publicationPage.preview.getByText(publicationFixture.source.name, {
             exact: true,
@@ -383,7 +384,7 @@ test.describe("publication editor — local demo", () => {
         });
         await page.goto("/ua/catalog");
         await page
-          .getByRole("textbox", { name: "Пошук у каталозі" })
+          .getByRole("searchbox", { name: "Пошук у каталозі" })
           .fill(publicationFixture.titleUa);
         const model = page.getByRole("article").filter({
           has: page.getByRole("heading", {
@@ -401,9 +402,6 @@ test.describe("publication editor — local demo", () => {
           }),
         ).toBeVisible();
         const modelPath = new URL(page.url()).pathname;
-        await page
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
         const downloadButton = page.getByRole("button", {
           name: `Завантажити ${publicationFixture.source.name}`,
           exact: true,

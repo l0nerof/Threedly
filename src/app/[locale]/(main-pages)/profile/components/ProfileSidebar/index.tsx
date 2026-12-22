@@ -1,6 +1,10 @@
 "use client";
 
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
+import {
+  PROFILE_UPDATED_EVENT,
+  type ProfileUpdatedDetail,
+} from "@/src/business/constants/profileEvents";
 import { sidebarItems } from "@/src/business/constants/sidebarItems";
 import { createClient } from "@/src/business/utils/supabase/client";
 import { Link, usePathname } from "@/src/i18n/routing";
@@ -20,8 +24,6 @@ import { LogOutIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { signOutAction } from "../../settings/actions";
-
-const PROFILE_AVATAR_UPDATED_EVENT = "profile-avatar-updated";
 
 export function ProfileSidebar() {
   const t = useTranslations("Profile");
@@ -67,18 +69,16 @@ export function ProfileSidebar() {
 
     void loadProfile();
 
-    const handleAvatarUpdated = (event: Event) => {
-      const customEvent = event as CustomEvent<{ avatarPath: string | null }>;
-      setAvatarPath(customEvent.detail.avatarPath);
+    const handleProfileUpdated = (event: Event) => {
+      const { detail } = event as CustomEvent<ProfileUpdatedDetail>;
+      if (detail.avatarPath !== undefined) setAvatarPath(detail.avatarPath);
+      if (detail.username !== undefined) setUsername(detail.username);
     };
-    window.addEventListener(PROFILE_AVATAR_UPDATED_EVENT, handleAvatarUpdated);
+    window.addEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
 
     return () => {
       isCancelled = true;
-      window.removeEventListener(
-        PROFILE_AVATAR_UPDATED_EVENT,
-        handleAvatarUpdated,
-      );
+      window.removeEventListener(PROFILE_UPDATED_EVENT, handleProfileUpdated);
     };
   }, []);
 
@@ -92,7 +92,11 @@ export function ProfileSidebar() {
           <SidebarGroupContent>
             <div className="flex flex-col items-center gap-3">
               <div className="flex flex-col items-center gap-3 text-center">
-                <ProfileAvatar avatarPath={avatarPath} className="size-20" />
+                <ProfileAvatar
+                  avatarPath={avatarPath}
+                  username={username}
+                  className="size-20"
+                />
                 {isLoadingProfile ? (
                   <div className="flex flex-col items-center gap-2">
                     <Skeleton className="h-5 w-28" />

@@ -7,20 +7,22 @@ import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
+import { JetBrains_Mono, SN_Pro, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
 import { ReactNode } from "react";
 import "./globals.css";
 
-const inter = Inter({
+const snPro = SN_Pro({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
+  adjustFontFallback: false,
+  fallback: ["SN Pro Fallback", "sans-serif"],
 });
 
 const sourceSerif = Source_Serif_4({
   variable: "--font-serif",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -70,10 +72,14 @@ export default async function RootLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} relative w-full antialiased`}
-      >
+    <html
+      // The locale is "ua", while the language's code is "uk".
+      lang={locale === LocaleCode.Ukrainian ? "uk" : locale}
+      // The padding keeps anchors and focused elements clear of the fixed header.
+      className={`${snPro.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} scroll-pt-24`}
+      suppressHydrationWarning
+    >
+      <body className="relative w-full antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

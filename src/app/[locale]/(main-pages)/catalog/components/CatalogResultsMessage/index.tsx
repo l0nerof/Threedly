@@ -1,19 +1,33 @@
+import type { ReactNode } from "react";
+
 type CatalogResultsMessageProps = {
-  ariaLabel: string;
-  message: string;
+  art: ReactNode;
+  title: string;
+  description: string;
+  role?: "alert";
+  children?: ReactNode;
 };
 
+/** Stands where the models would be: a clay figure, what happened, a way on. */
 function CatalogResultsMessage({
-  ariaLabel,
-  message,
+  art,
+  title,
+  description,
+  role,
+  children,
 }: CatalogResultsMessageProps) {
   return (
-    <section
-      aria-label={ariaLabel}
-      className="border-border/60 bg-surface/95 flex flex-col items-center justify-center gap-4 rounded-4xl border p-12 text-center shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] backdrop-blur-xl"
+    <div
+      role={role}
+      className="bg-surface inset-shadow-puff flex flex-col items-center gap-3 rounded-4xl border px-5 py-12 text-center"
     >
-      <p className="text-muted-foreground text-sm">{message}</p>
-    </section>
+      {art}
+      <h2 className="mt-4 text-2xl text-balance sm:text-4xl">{title}</h2>
+      <p className="text-muted-foreground max-w-md text-balance wrap-anywhere">
+        {description}
+      </p>
+      {children && <div className="mt-3">{children}</div>}
+    </div>
   );
 }
 

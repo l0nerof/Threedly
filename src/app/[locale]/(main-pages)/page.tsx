@@ -1,11 +1,14 @@
+import CategoryTiles from "@/src/business/components/CategoryTiles";
+import CreatorsCall from "@/src/business/components/CreatorsCall";
 import FeaturedModels from "@/src/business/components/FeaturedModels";
-import FinalCta from "@/src/business/components/FinalCta";
-import ForWho from "@/src/business/components/ForWho";
 import Hero from "@/src/business/components/Hero";
-import HowItWorks from "@/src/business/components/HowItWorks";
+import Landings from "@/src/business/components/Landings";
+import PlanLimits from "@/src/business/components/PlanLimits";
+import PopularDesigners from "@/src/business/components/PopularDesigners";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -22,11 +25,17 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
-      <Hero />
-      <ForWho />
-      <FeaturedModels />
-      <HowItWorks />
-      <FinalCta />
+      <Hero locale={locale} />
+      {/* The first screen does not wait for the rest of the page. */}
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <Landings className="container flex flex-col gap-16 pb-16 sm:gap-24 sm:pb-24">
+          <CategoryTiles locale={locale} />
+          <FeaturedModels />
+          <PopularDesigners locale={locale} />
+          <PlanLimits locale={locale} />
+          <CreatorsCall />
+        </Landings>
+      </Suspense>
     </>
   );
 }

@@ -37,11 +37,10 @@ The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16
 Seventeen added checks cover:
 
 - `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, reset and unmount without a late navigation.
-- Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections.
+- Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 - Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
-- `carousel.spec.tsx`: real Embla initialization, empty/single/multiple slides, button/keyboard navigation and reInit that changes scroll limits while retaining the same selected index.
 
-`unit/mocks/url-filters.ts` controls the Next routing boundary. `unit/mocks/carousel.ts` supplies jsdom's missing layout/observer boundaries; the Embla API, React and shared controls remain real. Carousel and Waves are used by the public/auth UI, while SidebarMenuSkeleton has no current caller. These unit tests do not establish browser swiping, CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check.
+`unit/mocks/url-filters.ts` controls the Next routing boundary. Waves is used by the auth UI, while SidebarMenuSkeleton has no current caller. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The rest of the seventeen covered the carousel, which left together with the old home page in December 2026.
 
 ## Publication Navigation Guard — 26 October 2026
 
@@ -59,7 +58,7 @@ Actual sidebar/header/history transitions, clean-page navigation, Escape/focus a
 Three specs add 42 deterministic checks using the real editor, Sheet/Dialog, shared model-detail views, React Query, translations and read actions/helpers, with only existing SDK/Next boundaries and missing jsdom APIs controlled. Full suite after this stage: 664/664 in 46 files.
 
 - [x] Unsaved titles/descriptions, access plan, bilingual content switching and explicit incomplete-draft placeholders.
-- [x] Current local source/cover selection, independent blob URLs and cleanup on close/unmount without losing the editor's selected files.
+- [x] Current local source with its format and size, current cover, independent blob URLs and cleanup on close/unmount without losing the editor's selected files.
 - [x] No save, upload, publication, cleanup, real download or route change while previewing; no invented identity, dates, statistics or author.
 - [x] Real owner-scoped author fields, avatar resolution, missing/malformed/error responses, explicit retry and shared server deadline.
 - [x] Fresh private cover reads, image-error retry, safe signed URLs and rejection of an asset changed on another device without changing local text.
@@ -117,14 +116,42 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 
 ## Catalog UI Shell (`catalog-shell.spec.tsx`)
 
-- [x] Mobile filter sheet opens from the catalog toolbar
-- [x] Local filter state updates without any real data filtering
-- [x] Category groups can be selected and pushed to the URL
-- [x] Reset returns the shell to its default local state
-- [x] Initial category from route state appears in the active filter UI
-- [x] Initial group from route state appears in the active filter UI
-- [x] Catalog query keys include group filters
-- [x] Catalog filter helpers flatten grouped category options
+The real page, messages and query client; only routing, the catalog's two actions and the signed-in user are controlled.
+
+- [x] A single picked group or category names the page
+- [x] Group chips keep the search and the other filters, leave the page number behind and mark what is picked
+- [x] Groups and categories without models are left out, unless the address picks them
+- [x] The filters drawer applies its picks together, opens with the applied ones and forgets the rest
+- [x] The drawer counts what the picks would leave, and still applies them when they cannot be counted
+- [x] Whole groups and single categories replace each other
+- [x] The drawer's Reset clears the picks without applying them
+- [x] The search through categories appears from 12 of them and matches the names of categories and groups
+- [x] Applied filters come off one by one or together, without the search, the order and a single group
+- [x] Clearing the search keeps the focus in its field, and Enter leads to the models
+- [x] The sort menu marks the current order and keeps the usual one out of the address
+- [x] The list is busy until its models arrive and starts each page from its top
+- [x] The page number in the address is checked, and one past the end shows the first page
+- [x] An empty list says why and can be reset, and a failed one can be asked for again
+- [x] The focus moves to the list when the pressed control goes away
+
+## Catalog Data (`catalog-actions.spec.ts`)
+
+- [x] Category groups resolve to their categories before the models are filtered
+- [x] Every order ends with the model's ID, so models that are equal otherwise never change pages
+- [x] A page past the end answers with the first one and the same filters, and other database errors are not hidden
+- [x] A single model comes with its designer, its category, the facts about its file and public picture addresses
+- [x] A model that cannot be read is an error, not a missing model
+
+## Catalog Filters and Categories (`catalog-filters-utils.spec.ts`, `category-utils.spec.ts`)
+
+- [x] Single categories in the address win over whole groups, and unknown plans and formats are dropped
+- [x] A group keeps its place, and with it its clay, when others are left out
+- [x] Unknown slugs become readable labels
+- [x] Categories say whether they have models, and Ukrainian names use the apostrophe that the font draws right
+
+## Plural Forms (`plural-form.spec.ts`)
+
+- [x] Counts take the right Ukrainian and English forms of the noun
 
 ## Designers Actions (`designers-action.spec.ts`)
 
@@ -143,15 +170,52 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 
 - [x] Ukrainian featured models heading uses recommendation-oriented wording
 
-## Featured Model Card (`featured-model-card.spec.tsx`)
+## Home Page (`home-page.spec.tsx`)
 
-- [x] Featured home-page model cards reuse catalog card actions and favorite control
-- [x] Download is enabled and separate from the localized full-card link (no button nested in an anchor)
+The real sections, queries and messages over an in-memory database (`unit/mocks/home-data.ts`). Only the Supabase clients, the download action and Next's routing are controlled.
 
-## Model Detail Components (`model-detail-components.spec.tsx`)
+- [x] The first screen counts the models and the designers, and its search and quick filters lead into the catalog in the page's language
+- [x] Only categories with published models are offered, the fullest first, and the turntable takes only those that have a clay figure
+- [x] Featured models come in whole rows, and no section is longer than two rows
+- [x] Model cards keep the catalog's link and its separate download button
+- [x] Designers go by their downloads, with the covers of their best published models, and nobody is offered to follow themselves
+- [x] Every plan says its monthly limit and how many models it opens, the reader's own is marked, and only guests are told to sign in
+- [x] The call to publish leads guests to signup and creators to the editor, and tells everybody without access how it is given
+- [x] There are no empty sections in a new marketplace, nor when the database does not answer
 
-- [x] Model hero updated date follows the active locale
-- [x] Model overview renders the real creator profile with initials fallback
+## Living Clay (`living-clay.spec.tsx`, `clay-workshop.spec.ts`, `clay-figures.spec.ts`)
+
+- [x] The figure on the turntable is a picture until it is seen, and also without WebGL, after a lost context and under reduced motion
+- [x] It follows the picked category and the theme, turns under a sideways drag and flies on when it is let go in motion
+- [x] One button stops everything that JavaScript moves on the stage, another does so in the workshop, and both go on from there
+- [x] Nothing is drawn off the screen, after the page is left or when there is nothing left to move
+- [x] The clay leans to a mouse, but not to a finger that scrolls the page
+- [x] Pebbles fall, flatten and rest without sinking into each other, or float in their places and shy away from the pointer
+- [x] The workshop builds its four figures in turn, keeps every pebble in the box and goes on from a finished figure in a box of a new size
+- [x] Sections land one after another as they come into view, and the first screen does not
+- [x] The figures stand in the middle of the floor, have a picture for each theme and the colours of the design tokens
+
+`unit/mocks/clay-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/turntable.ts` stands in for WebGL. CSS animations belong to `e2e/tests/home.spec.ts`, and how the clay looks to a check in the browser.
+
+## Missing Data (`load-or-null.spec.ts`)
+
+- [x] A part of a page can do without data that cannot be read: the reason is logged, and a redirect still goes through
+
+## Model Page (`model-page.spec.tsx`)
+
+- [x] The model and its facts read in the page's language, without the facts that are not known
+- [x] The download button names the format and the size, and the 3D preview stays disabled
+- [x] The designer's page gets the way back, and the breadcrumbs lead to the catalog and to the category
+- [x] Up to four other models of the category follow; there is no section without them or when they cannot be read
+- [x] Browsers and search engines get the model's own title and description
+- [x] A missing model is a 404, and one that cannot be read is an error
+
+`unit/mocks/intl-server.ts` gives server components called directly the real messages.
+
+## Model Texts (`model-text.spec.ts`)
+
+- [x] File sizes follow the language, in whole kilobytes below a megabyte
+- [x] Titles and descriptions follow the language and use the apostrophe that the font draws right
 
 ## Designer Seed Data (`designer-seed.spec.ts`)
 
@@ -160,6 +224,24 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 ## Main Pages Layout (`main-pages-layout.spec.tsx`)
 
 - [x] Short main pages stretch to the viewport height so the footer stays at the bottom
+
+## Header (`header.spec.tsx`)
+
+- [x] Guests are offered login and signup, creators a link to add a model, other members neither
+- [x] A username saved in the settings form shows in the header at once, in lower case as the action saves it
+- [x] The catalog link is marked on the catalog and on the pages under it
+- [x] Another language keeps the catalog's filters, and choosing the current one does not navigate
+- [x] The mobile menu lists category groups without their categories
+- [x] The mobile menu closes when the page changes without a click on its links, as with browser Back or the editor's leave dialog
+
+## Error Page (`error-page.spec.tsx`)
+
+- [x] A failed page says that it failed, logs the error and loads again on request
+- [x] A missing model leads to the catalog first
+
+## Avatar Initials (`avatar.spec.ts`)
+
+- [x] Come from the first two parts of a username, and are empty for underscores only
 
 ## Models Pagination (`models-pagination.spec.tsx`)
 
@@ -230,7 +312,8 @@ The live Storage/RPC diagnostic is separate from these unit tests. Next.js cooki
 - [x] Starts the attachment only after action success and removes the temporary link
 - [x] Invalidates the existing catalog/designer caches and refreshes server data without touching unrelated query data
 - [x] Prevents duplicate pending requests and allows another attempt afterward
-- [x] Passes explicit file IDs and labels compact controls with the actual filename
+- [x] Passes explicit file IDs and names the file even when the label is hidden
+- [x] Says on the button itself what will be downloaded, where it is given the details
 - [x] Shows every typed action error and rejected-action failures without downloading or refreshing
 - [x] Renders real EN/UA messages using the actual toast UI and query client
 
@@ -241,9 +324,10 @@ The live Storage/RPC diagnostic is separate from these unit tests. Next.js cooki
 - [x] Uses stable ordering and a bounded file list; malformed, oversized and failed reads return a recoverable failure
 - [x] Aborts slow metadata reads after ten seconds
 - [x] Renders actual filenames, formats, localized sizes, primary flags and specific-file download controls
+- [x] Says that several formats count as one download, and only when there are several
 - [x] Separates empty and error states without fictional formats or raw database errors
 
-The metadata reader and async `FilesTab` are invoked directly in these tests with controlled Supabase and Next.js runtime boundaries. This does not verify streaming, hydration or real browser file transfer.
+The metadata reader and async `ModelFiles` are invoked directly in these tests with controlled Supabase and Next.js runtime boundaries. This does not verify streaming, hydration or real browser file transfer.
 
 ## Profile Overview (`profile-overview.spec.tsx`)
 
@@ -287,6 +371,8 @@ These specs use shared Supabase/Next boundary fixtures in `unit/mocks/profile-li
 ### Controls (`favorite-buttons.spec.tsx`)
 
 - [x] Hides confirmed guests/self-follow and renders actual saved states
+- [x] Appears only after hydration, so that a page streamed in late has no mismatch
+- [x] Says in words what a click will do where a label is asked for, and is a bare icon elsewhere
 - [x] Adds/removes favorites and follows, refreshes server data and preserves unrelated caches
 - [x] Prevents duplicate writes across two cards and waits for confirmation before changing selection
 - [x] Renders real UA/EN toast failures, safe timeout copy and recoverable read-error controls
@@ -312,36 +398,49 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 
 ## Coverage Map
 
-| Area                        | Source                                                                          | Spec                               | Status        |
-| --------------------------- | ------------------------------------------------------------------------------- | ---------------------------------- | ------------- |
-| Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`               | `[x] Covered` |
-| Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`           | `[x] Covered` |
-| Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`         | `[x] Covered` |
-| Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`         | `[x] Covered` |
-| Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
-| Featured model card         | `src/business/components/FeaturedModelCard`                                     | `featured-model-card.spec.tsx`     | `[x] Covered` |
-| Model detail UI             | `src/app/[locale]/(main-pages)/catalog/[slug]/components`                       | `model-detail-components.spec.tsx` | `[x] Covered` |
-| Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`            | `[x] Covered` |
-| Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`       | `[x] Covered` |
-| Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`       | `[x] Covered` |
-| Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`           | `[x] Covered` |
-| Model upload helpers        | `src/business/utils/modelUpload.ts`                                             | `model-upload-utils.spec.ts`       | `[x] Covered` |
-| Model upload schema         | `src/business/schemas/modelUpload.ts`                                           | `model-upload-schema.spec.ts`      | `[x] Covered` |
-| Model upload action         | `src/app/[locale]/(main-pages)/profile/uploads/actions.ts`                      | `model-upload-action.spec.ts`      | `[x] Covered` |
-| Model management actions    | `src/app/[locale]/(main-pages)/profile/uploads/management-actions.ts`           | `model-management-action.spec.ts`  | `[x] Covered` |
-| Model management boundaries | `src/business/schemas/modelManagement.ts` and `utils/modelManagement.ts`        | `model-management-utils.spec.ts`   | `[x] Covered` |
-| Model management UI         | `src/business/hooks/useModelManagement.ts` and uploads controls                 | `model-management-ui.spec.tsx`     | `[x] Covered` |
-| Profile uploads page        | `src/app/[locale]/(main-pages)/profile/uploads/page.tsx`                        | `profile-uploads.spec.tsx`         | `[x] Covered` |
-| Model download action       | `src/app/[locale]/(main-pages)/catalog/download-actions.ts`                     | `model-download-action.spec.ts`    | `[x] Covered` |
-| Model download UI           | `src/business/components/DownloadModelButton`                                   | `model-download-button.spec.tsx`   | `[x] Covered` |
-| Public model files          | `src/business/utils/supabase/modelFiles.ts` and model-detail `FilesTab`         | `model-files.spec.tsx`             | `[x] Covered` |
-| Profile settings form       | `src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm` | `profile-settings-form.spec.tsx`   | `[x] Covered` |
-| Profile overview            | `src/app/[locale]/(main-pages)/profile/actions.ts` and `page.tsx`               | `profile-overview.spec.tsx`        | `[x] Covered` |
-| Profile library action      | `src/app/[locale]/(main-pages)/profile/library/actions.ts`                      | `profile-library-action.spec.ts`   | `[x] Covered` |
-| Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`         | `[x] Covered` |
-| Favorite/follow queries     | `src/business/queries/favorites.ts`                                             | `favorites-queries.spec.ts`        | `[x] Covered` |
-| Favorite/follow controls    | `src/business/hooks/useFavorites.ts` and shared buttons                         | `favorite-buttons.spec.tsx`        | `[x] Covered` |
-| Favorite session sync       | `src/business/hooks/useFavoritesSession.ts` and `QueryProvider`                 | `favorites-session.spec.tsx`       | `[x] Covered` |
+| Area                        | Source                                                                          | Spec                              | Status        |
+| --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
+| Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`              | `[x] Covered` |
+| Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
+| Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
+| Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |
+| Category names              | `src/business/utils/categories.ts`                                              | `category-utils.spec.ts`          | `[x] Covered` |
+| Plural forms                | `src/business/utils/pluralForm.ts`                                              | `plural-form.spec.ts`             | `[x] Covered` |
+| Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                      | `[x] Covered` |
+| Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`        | `[x] Covered` |
+| Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`        | `[x] Covered` |
+| Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`    | `[x] Covered` |
+| Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`              | `[x] Covered` |
+| Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
+| Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`           | `[x] Covered` |
+| Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
+| Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
+| Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
+| Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |
+| Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`           | `[x] Covered` |
+| Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`      | `[x] Covered` |
+| Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                 | `[x] Covered` |
+| Error pages                 | `src/app/[locale]/(main-pages)/error.tsx` and the model's `not-found.tsx`       | `error-page.spec.tsx`             | `[x] Covered` |
+| Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                  | `[x] Covered` |
+| Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`      | `[x] Covered` |
+| Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`          | `[x] Covered` |
+| Model upload helpers        | `src/business/utils/modelUpload.ts`                                             | `model-upload-utils.spec.ts`      | `[x] Covered` |
+| Model upload schema         | `src/business/schemas/modelUpload.ts`                                           | `model-upload-schema.spec.ts`     | `[x] Covered` |
+| Model upload action         | `src/app/[locale]/(main-pages)/profile/uploads/actions.ts`                      | `model-upload-action.spec.ts`     | `[x] Covered` |
+| Model management actions    | `src/app/[locale]/(main-pages)/profile/uploads/management-actions.ts`           | `model-management-action.spec.ts` | `[x] Covered` |
+| Model management boundaries | `src/business/schemas/modelManagement.ts` and `utils/modelManagement.ts`        | `model-management-utils.spec.ts`  | `[x] Covered` |
+| Model management UI         | `src/business/hooks/useModelManagement.ts` and uploads controls                 | `model-management-ui.spec.tsx`    | `[x] Covered` |
+| Profile uploads page        | `src/app/[locale]/(main-pages)/profile/uploads/page.tsx`                        | `profile-uploads.spec.tsx`        | `[x] Covered` |
+| Model download action       | `src/app/[locale]/(main-pages)/catalog/download-actions.ts`                     | `model-download-action.spec.ts`   | `[x] Covered` |
+| Model download UI           | `src/business/components/DownloadModelButton`                                   | `model-download-button.spec.tsx`  | `[x] Covered` |
+| Public model files          | `src/business/utils/supabase/modelFiles.ts` and the model page's `ModelFiles`   | `model-files.spec.tsx`            | `[x] Covered` |
+| Profile settings form       | `src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm` | `profile-settings-form.spec.tsx`  | `[x] Covered` |
+| Profile overview            | `src/app/[locale]/(main-pages)/profile/actions.ts` and `page.tsx`               | `profile-overview.spec.tsx`       | `[x] Covered` |
+| Profile library action      | `src/app/[locale]/(main-pages)/profile/library/actions.ts`                      | `profile-library-action.spec.ts`  | `[x] Covered` |
+| Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`        | `[x] Covered` |
+| Favorite/follow queries     | `src/business/queries/favorites.ts`                                             | `favorites-queries.spec.ts`       | `[x] Covered` |
+| Favorite/follow controls    | `src/business/hooks/useFavorites.ts` and shared buttons                         | `favorite-buttons.spec.tsx`       | `[x] Covered` |
+| Favorite session sync       | `src/business/hooks/useFavoritesSession.ts` and `QueryProvider`                 | `favorites-session.spec.tsx`      | `[x] Covered` |
 
 ## Known Gaps
 

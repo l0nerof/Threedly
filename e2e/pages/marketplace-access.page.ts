@@ -4,6 +4,7 @@ import type { AccessModel } from "../fixtures/local-marketplace";
 import { publicationFixture } from "../fixtures/model-publication";
 import { LoginPage } from "./auth.page";
 import { BasePage } from "./base.page";
+import { ModelPage } from "./model.page";
 
 export class MarketplaceAccessPage extends BasePage {
   constructor(page: Page) {
@@ -19,14 +20,9 @@ export class MarketplaceAccessPage extends BasePage {
   }
 
   async openModel(model: AccessModel) {
-    await this.goto(`/ua/catalog/${model.slug}`);
-    await expect(
-      this.page.getByRole("heading", {
-        level: 1,
-        name: model.title_ua,
-        exact: true,
-      }),
-    ).toBeVisible();
+    const modelPage = new ModelPage(this.page);
+    await modelPage.open(model.slug);
+    await modelPage.expectLoaded(model.title_ua);
   }
 
   async expectDownloadDenied(message: string) {
@@ -34,9 +30,7 @@ export class MarketplaceAccessPage extends BasePage {
     const onDownload = () => downloads.push("unexpected download");
     this.page.on("download", onDownload);
     try {
-      const button = this.page
-        .getByRole("button", { name: "Завантажити", exact: true })
-        .first();
+      const button = new ModelPage(this.page).downloadButton;
       await button.click();
       await expect(this.page.getByText(message, { exact: true })).toBeVisible();
       await expect(button).toBeEnabled();
@@ -48,9 +42,7 @@ export class MarketplaceAccessPage extends BasePage {
 
   async download() {
     const downloaded = this.page.waitForEvent("download");
-    const button = this.page
-      .getByRole("button", { name: "Завантажити", exact: true })
-      .first();
+    const button = new ModelPage(this.page).downloadButton;
     await button.click();
     const file = await downloaded;
     expect(file.suggestedFilename()).toBe(publicationFixture.source.name);

@@ -1,122 +1,152 @@
-"use client";
-
+import {
+  NothingFoundArt,
+  UnexpectedArt,
+} from "@/src/business/components/ClayArt";
+import ModelCard from "@/src/business/components/ModelCard";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
-import { CATALOG_PAGE_SIZE } from "@/src/business/constants/catalogConfig";
-import { useCatalogModels } from "@/src/business/hooks/useCatalogModels";
-import type {
-  CatalogFormatValue,
-  CatalogPlanKey,
-  CatalogSortValue,
-} from "@/src/business/types/catalog";
-import { Separator } from "@/src/shared/components/Separator";
+import {
+  CATALOG_GRID_CLASS,
+  CATALOG_PAGE_SIZE,
+} from "@/src/business/constants/catalogConfig";
+import type { useCatalogModels } from "@/src/business/hooks/useCatalogModels";
+import { pluralForm } from "@/src/business/utils/pluralForm";
+import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
 import { useLocale, useTranslations } from "next-intl";
-import CatalogModelCard from "../CatalogModelCard";
+import type { Ref } from "react";
 import CatalogResultsMessage from "../CatalogResultsMessage";
 import CatalogResultsSkeleton from "../CatalogResultsSkeleton";
 
+const CARD_IMAGE_SIZES =
+  "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px";
+/** The first row at its widest: these covers do not wait to be scrolled to. */
+const EAGER_CARDS_COUNT = 4;
+
 type CatalogResultsProps = {
-  page: number;
-  sort: CatalogSortValue;
+  ref: Ref<HTMLElement>;
+  result: ReturnType<typeof useCatalogModels>;
   search?: string;
-  groups?: string[];
-  categories?: string[];
-  plans?: CatalogPlanKey[];
-  formats?: CatalogFormatValue[];
+  hasFilters: boolean;
   onPageChange: (page: number) => void;
+  onRetry: () => void;
+  onResetAll: () => void;
 };
 
+/** The models, or what stands in their place. The section takes the focus. */
 function CatalogResults({
-  page,
-  sort,
+  ref,
+  result,
   search,
-  groups,
-  categories,
-  plans,
-  formats,
+  hasFilters,
   onPageChange,
+  onRetry,
+  onResetAll,
 }: CatalogResultsProps) {
   const t = useTranslations("Catalog.resultsArea");
   const locale = useLocale();
+  const { data, isError, isPlaceholderData } = result;
+  const hasPages = !!data && data.totalCount > CATALOG_PAGE_SIZE;
 
-  const { data, isLoading, isError, isFetching } = useCatalogModels({
+  const renderEmpty = () => {
+    const reason = search
+      ? hasFilters
+        ? "searchAndFilters"
+        : "search"
+      : hasFilters
+        ? "filters"
+        : "catalog";
+
+    return (
+      <CatalogResultsMessage
+        art={<NothingFoundArt />}
+        title={t("empty.title")}
+        description={t(`empty.${reason}`, { search: search ?? "" })}
+      >
+        {reason !== "catalog" && (
+          <Button size="lg" onClick={onResetAll}>
+            {t("empty.reset")}
+          </Button>
+        )}
+      </CatalogResultsMessage>
+    );
+  };
+
+  const renderModels = ({
+    models,
     page,
-    sort,
-    search,
-    groups,
-    categories,
-    plans,
-    formats,
-  });
-
-  if (isLoading) {
-    return <CatalogResultsSkeleton />;
-  }
-
-  if (isError) {
-    return (
-      <CatalogResultsMessage ariaLabel={t("ariaLabel")} message={t("error")} />
-    );
-  }
-
-  const models = data?.models ?? [];
-  const totalCount = data?.totalCount ?? 0;
-  const totalPages = Math.ceil(totalCount / CATALOG_PAGE_SIZE);
-  const pageFrom = (page - 1) * CATALOG_PAGE_SIZE + 1;
-  const pageTo = Math.min(page * CATALOG_PAGE_SIZE, totalCount);
-  const pageOfLabel = t("pageOf", {
-    from: pageFrom,
-    to: pageTo,
-    total: totalCount,
-  });
-
-  if (models.length === 0) {
-    return (
-      <CatalogResultsMessage ariaLabel={t("ariaLabel")} message={t("empty")} />
-    );
-  }
-
-  return (
-    <section
-      aria-label={t("ariaLabel")}
-      className="border-border/60 bg-surface/95 flex flex-col gap-6 rounded-4xl border p-5 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] backdrop-blur-xl sm:p-6"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex max-w-2xl flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t("title")}
-          </h2>
-          <p className="text-muted-foreground text-sm leading-6 sm:text-base">
-            {t("description")}
-          </p>
-        </div>
-
-        <div className="border-border/60 text-muted-foreground inline-flex shrink-0 items-center rounded-full border px-3 py-1.5 text-xs tracking-[0.12em] uppercase">
-          {t("count", { count: totalCount })}
-        </div>
-      </div>
-
+    totalCount,
+  }: NonNullable<typeof data>) => (
+    <>
       <div
         className={cn(
-          "grid gap-4 md:grid-cols-2 2xl:grid-cols-3",
-          isFetching && "opacity-60 transition-opacity duration-200",
+          CATALOG_GRID_CLASS,
+          "transition-opacity duration-200",
+          isPlaceholderData && "opacity-60",
         )}
       >
-        {models.map((model) => (
-          <CatalogModelCard key={model.id} model={model} locale={locale} />
+        {models.map((model, index) => (
+          <ModelCard
+            key={model.id}
+            model={model}
+            titleHeadingLevel={2}
+            imageLoading={index < EAGER_CARDS_COUNT ? "eager" : "lazy"}
+            imageSizes={CARD_IMAGE_SIZES}
+            className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 fill-mode-backwards duration-400 ease-out"
+            style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+          />
         ))}
       </div>
 
-      <Separator />
-
       <ModelsPagination
         currentPage={page}
-        totalPages={totalPages}
-        pageOfLabel={pageOfLabel}
+        totalPages={Math.ceil(totalCount / CATALOG_PAGE_SIZE)}
+        pageOfLabel={t("pageOf", {
+          from: (page - 1) * CATALOG_PAGE_SIZE + 1,
+          to: (page - 1) * CATALOG_PAGE_SIZE + models.length,
+          total: totalCount,
+          form: pluralForm(totalCount, locale),
+        })}
         previousPageLabel={t("previousPage")}
         nextPageLabel={t("nextPage")}
         onPageChange={onPageChange}
       />
+    </>
+  );
+
+  return (
+    <section
+      ref={ref}
+      aria-label={t("ariaLabel")}
+      aria-busy={!data ? !isError : isPlaceholderData}
+      tabIndex={-1}
+      className={cn(
+        "flex flex-col gap-8 outline-none",
+        // Safari measures the page between the old cards and the new ones. If the
+        // list could shrink then, paging would throw the reader to the page's top.
+        // 18rem: the room for the header, the space under the list and the footer.
+        hasPages && "min-h-[calc(100vh-18rem)]",
+      )}
+    >
+      {data ? (
+        data.models.length > 0 ? (
+          renderModels(data)
+        ) : (
+          renderEmpty()
+        )
+      ) : isError ? (
+        <CatalogResultsMessage
+          role="alert"
+          art={<UnexpectedArt />}
+          title={t("error.title")}
+          description={t("error.description")}
+        >
+          <Button size="lg" onClick={onRetry}>
+            {t("error.retry")}
+          </Button>
+        </CatalogResultsMessage>
+      ) : (
+        <CatalogResultsSkeleton />
+      )}
     </section>
   );
 }

@@ -80,9 +80,7 @@ export default async function ProfileLibraryPage({
               {t("library.badge")}
             </Badge>
             <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {t("library.title")}
-              </h1>
+              <h1 className="text-3xl sm:text-4xl">{t("library.title")}</h1>
               <p className="text-muted-foreground text-sm leading-6 sm:text-base">
                 {t("library.subtitle")}
               </p>

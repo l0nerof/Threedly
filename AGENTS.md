@@ -71,7 +71,7 @@ The audience is visually demanding. Avoid generic SaaS-looking output.
 - If logic, data shape, or presentation structure is likely to be reused across routes or components, extract it instead of duplicating or embedding it deeply in one file.
 - Prefer standard Tailwind scale values and existing utilities before using arbitrary values like `[]`.
 - Use arbitrary values only when the design clearly requires a non-standard value and the existing Tailwind scale or tokens do not cover the need well.
-- Do not redesign existing UI or change global styles unless requested.
+- Do not redesign existing UI or change global styles unless requested. The «Глина» redesign is requested: follow `docs/design-direction.md` when moving a page to it.
 - Maintain baseline accessibility: semantic markup, labels for icon-only controls, keyboard support, and visible focus behavior.
 - Prefer semantic HTML that supports both accessibility and SEO.
 - Ensure pages have a clear heading hierarchy and meaningful landmarks.
@@ -130,6 +130,7 @@ For more context, read:
 - `README.md`
 - `docs/project-context.md`
 - `docs/development-guide.md`
+- `docs/design-direction.md`
 - `unit/README.md`
 - `e2e/README.md`
 

@@ -5,12 +5,16 @@ import type {
   CategoryOption,
   CategoryRow,
 } from "@/src/business/types/category";
+import { fixApostrophes } from "@/src/business/utils/fixApostrophes";
 
-function localizedName(
+/** The name of a category or of a group of them. */
+export function localizedName(
   row: Pick<CategoryGroupRow | CategoryRow, "name_en" | "name_ua">,
   locale: LocaleCode,
 ): string {
-  return locale === LocaleCode.Ukrainian ? row.name_ua : row.name_en;
+  return fixApostrophes(
+    locale === LocaleCode.Ukrainian ? row.name_ua : row.name_en,
+  );
 }
 
 function compareByOrderThenLabel(
@@ -33,6 +37,7 @@ export function mapCategoryRowToOption(
     value: row.slug,
     label: localizedName(row, locale),
     isFeatured: Boolean(row.is_featured),
+    hasModels: row.models && row.models.length > 0,
     sortOrder: row.sort_order ?? 0,
   };
 }
@@ -51,6 +56,7 @@ export function mapCategoryGroupRowsToOptions(
           value: category.value,
           label: category.label,
           isFeatured: category.isFeatured,
+          hasModels: category.hasModels,
         }));
 
       return {

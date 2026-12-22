@@ -343,6 +343,7 @@ test.describe("publication recovery — isolated local accounts", () => {
   });
 
   test("mobile header keeps edits on cancellation and closes its menu after confirmed navigation", async ({
+    headerNav,
     localMarketplace,
     publicationRecoveryPage: editor,
     page,
@@ -350,11 +351,11 @@ test.describe("publication recovery — isolated local accounts", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await editor.open();
     await editor.titleUa.fill(recoveryFixture.localTitle);
-    const menu = page.getByRole("button", { name: "Toggle menu", exact: true });
-    await menu.click();
-    const catalog = page
-      .getByRole("link", { name: "Каталог", exact: true })
-      .first();
+    await headerNav.openMobileMenu();
+    const catalog = headerNav.mobileMenu.getByRole("link", {
+      name: "Каталог",
+      exact: true,
+    });
     await catalog.click();
     await editor.stayInEditor();
     await expect(editor.titleUa).toHaveValue(recoveryFixture.localTitle);
@@ -362,18 +363,12 @@ test.describe("publication recovery — isolated local accounts", () => {
     await catalog.click();
     await editor.discardAndLeave();
     await expect(page).toHaveURL(/\/ua\/catalog$/);
-    await expect(
-      page.getByRole("link", { name: "Профіль", exact: true }),
-    ).toBeHidden();
-    await menu.click();
-    await expect(
-      page.getByRole("link", { name: "Профіль", exact: true }),
-    ).toBeVisible();
+    await expect(headerNav.mobileMenu).toBeHidden();
+    await headerNav.openMobileMenu();
+    await expect(headerNav.mobileMenu).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/ua\/profile\/uploads\/new$/);
-    await expect(
-      page.getByRole("link", { name: "Профіль", exact: true }),
-    ).toBeHidden();
+    await expect(headerNav.mobileMenu).toBeHidden();
     expect(await localMarketplace.ownedDraftStates()).toHaveLength(0);
     await page.screenshot({
       path: "output/playwright/mobile-navigation-fixed.png",

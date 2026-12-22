@@ -86,7 +86,19 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] Navigating from home reaches `/ua/pricing`
 - [x] The pricing page renders its primary heading
 - [x] The pricing page renders the three plan cards
+- [x] The pricing page shows the plan cards to a visitor with reduced motion on
 - [x] The pricing page renders the FAQ accordion section
+
+## Home (`home.spec.ts`)
+
+- [x] The search on the first screen opens its results in the catalog
+- [x] A category picked for the turntable leads to its models
+- [x] A category tile, a featured model and a popular designer lead to their own pages
+- [x] The clay breathes until the reader stops it, and nothing on the page moves under reduced motion
+- [x] At 375 and 320 px nothing is wider than the screen in either language
+- [x] A member sees their own plan marked and a link to add a model (demo user session)
+
+The live figure needs WebGL, which a test browser may lack. The page works without it, so these tests do not ask for it; the unit tests cover both cases.
 
 ## Auth (`auth.spec.ts`)
 
@@ -177,27 +189,42 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Not Found (`not-found.spec.ts`)
 
-- [x] Unknown UA route renders 404 page
+- [x] Unknown UA route renders 404 page between the header and the footer
 - [x] Deeply nested unknown route renders 404 page
 - [x] Home link is visible and has a valid href
 
+## Header Navigation (`navigation.spec.ts`)
+
+- [x] The categories menu opens the catalog filtered by the chosen group
+- [x] At 390 px the mobile menu does the same and closes
+- [x] A page opens at its top and Back returns to the old place, both without a glide
+
 ## Locale (`locale.spec.ts`)
 
+- [x] Pages name their language for screen readers: `uk` under `/ua`, `en` under `/en`
 - [x] `/en` renders home page in English
 - [x] `/en/pricing` renders pricing page in English with 3 plan cards
 - [x] `/en/login` renders login form in English
 
 ## Catalog (`catalog.spec.ts`)
 
-- [x] `/ua/catalog` renders the catalog heading and search input
-- [x] Desktop viewport shows the filter sidebar shell
-- [x] Mobile viewport opens the filter sheet from the toolbar
-- [x] `/ua/catalog?category=chairs` preselects the matching category chip
-- [x] `/ua/catalog?group=furniture` preselects the matching group chip
+- [x] At 390 px the filters drawer narrows the list, and the filters come off one by one or together
+- [x] A category group keeps the search, and Back returns to all the groups
+- [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
+- [x] Paging shows every model once
+- [x] Every page opens from the top of the list, a short last one too
+- [x] An empty list leads back to the whole catalog
+
+## Model Page (`model.spec.ts`)
+
+- [x] The page shows a model with its facts and its file, and the breadcrumbs open its category
+- [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
+- [x] A related model opens its own page
+- [x] A guest is asked to sign in instead of downloading
+- [x] A missing model answers 404 and leads to the catalog
 
 ## Known Gaps
 
-- [ ] No catalog result-card filtering assertions yet
 - [ ] No external SMTP delivery, full-hour email-token expiry or cross-device recovery coverage
 - [ ] No avatar transport-failure or partial-operation recovery coverage
 - [ ] No browser coverage for interruption after measured upload bytes, lost Storage copy responses, cancellation races or expired cover URLs
@@ -226,6 +253,7 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left
 - [x] Mobile bilingual preview uses unsaved text, disables downloads and restores focus/content on Escape
+- [x] At 390 px neither the editor nor the preview is wider than the screen once the files are chosen
 - [x] Preview does not create a visible draft in another real browser page
 - [x] Leaving with changes prompts for confirmation; staying preserves input
 - [x] Explicit partial save survives reload, reopens from My Models and supports confirmed deletion
@@ -266,7 +294,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 
 | Page / Area      | Route                                                | POM                   | Spec                       | Status                          |
 | ---------------- | ---------------------------------------------------- | --------------------- | -------------------------- | ------------------------------- |
-| Home             | `/`, `/ua`                                           | `HomePage`            | `smoke.spec.ts`            | `[x] Covered`                   |
+| Home             | `/`, `/ua`                                           | `HomePage`            | `home.spec.ts`             | `[x] Covered`                   |
 | Pricing          | `/ua/pricing`                                        | `PricingPage`         | `smoke.spec.ts`            | `[x] Covered`                   |
 | Login            | `/ua/login`                                          | `LoginPage`           | `auth.spec.ts`             | `[x] Covered`                   |
 | Signup           | `/ua/signup`                                         | `SignupPage`          | `auth.spec.ts`             | `[x] Covered`                   |
@@ -278,10 +306,12 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | Profile Library  | `/ua/profile/library`                                | `ProfileLibraryPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Profile Uploads  | `/ua/profile/uploads`                                | `ProfileUploadsPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Not Found        | `/ua/*`                                              | `NotFoundPage`        | `not-found.spec.ts`        | `[x] Covered`                   |
+| Header           | every main page                                      | `HeaderNav`           | `navigation.spec.ts`       | `[x] Covered`                   |
 | EN Home          | `/en`                                                | `EnHomePage`          | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Pricing       | `/en/pricing`                                        | `EnPricingPage`       | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Login         | `/en/login`                                          | `EnLoginPage`         | `locale.spec.ts`           | `[x] Covered`                   |
 | Catalog          | `/ua/catalog`                                        | `CatalogPage`         | `catalog.spec.ts`          | `[x] Covered`                   |
+| Model            | `/ua/catalog/:slug`                                  | `ModelPage`           | `model.spec.ts`            | `[x] Covered`                   |
 | Publication      | `/ua/profile/uploads/new`, `/ua/profile/uploads/:id` | `PublicationPage`     | `publication.spec.ts`      | `[x] Added; local-write opt-in` |
 
 ## Authoring Notes

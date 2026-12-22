@@ -1,48 +1,102 @@
-import { test } from "../fixtures";
+import { expect, test } from "../fixtures";
 
 test.describe("catalog", () => {
-  test("desktop catalog shell renders the search surface and sidebar", async ({
-    page,
+  test("on a phone the drawer narrows the list, and its filters come off one by one", async ({
     catalogPage,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 1200 });
-
-    await catalogPage.open();
-    await catalogPage.expectLoaded();
-    await catalogPage.expectDesktopSidebarVisible();
-  });
-
-  test("mobile catalog shell opens the filters sheet", async ({
     page,
-    catalogPage,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-
     await catalogPage.open();
     await catalogPage.expectLoaded();
-    await catalogPage.openMobileFilters();
-    await catalogPage.expectMobileFiltersOpen();
+
+    await catalogPage.filterBy("GLB", "Pro");
+    await expect(page).toHaveURL(/\/ua\/catalog\?plans=pro&formats=glb$/);
+    await catalogPage.expectEveryModelToHave("GLB", "Pro");
+
+    await catalogPage.removeFilter("Pro");
+    await expect(page).toHaveURL(/\/ua\/catalog\?formats=glb$/);
+    await catalogPage.expectEveryModelToHave("GLB");
+
+    await catalogPage.resetFilters();
+    await expect(page).toHaveURL(/\/ua\/catalog$/);
+    await expect(catalogPage.appliedFilters).toBeHidden();
   });
 
-  test("category query preselects the matching filter chip", async ({
+  test("a group keeps the search, and Back returns to all the groups", async ({
+    catalogPage,
     page,
+  }) => {
+    await catalogPage.open();
+    await catalogPage.expectLoaded();
+    await catalogPage.searchInput.fill("lamp");
+    await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp$/);
+
+    await catalogPage.openGroup("Освітлення");
+    await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp&group=lighting$/);
+    await catalogPage.expectLoaded("Освітлення");
+    await catalogPage.expectEveryModelToHave("Lamp");
+
+    await page.goBack();
+    await catalogPage.expectLoaded();
+    await catalogPage.expectCurrentGroup("Усі");
+    await expect(catalogPage.searchInput).toHaveValue("lamp");
+  });
+
+  test("a category from a link names the page until it is taken off", async ({
     catalogPage,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 1200 });
-
     await catalogPage.open("/ua/catalog?category=chairs");
+    await catalogPage.expectLoaded("Стільці");
+    await catalogPage.expectCurrentGroup("Меблі");
+
+    await catalogPage.removeFilter("Стільці");
     await catalogPage.expectLoaded();
-    await catalogPage.expectActiveCategoryChip(/Стільці|Chairs/i);
+    await catalogPage.expectCurrentGroup("Усі");
   });
 
-  test("group query preselects the matching filter chip", async ({
-    page,
-    catalogPage,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 1200 });
-
-    await catalogPage.open("/ua/catalog?group=furniture");
+  // Not the chairs: the tests that write to the database publish theirs there.
+  test("paging shows every model once", async ({ catalogPage, page }) => {
+    await catalogPage.open("/ua/catalog?category=sofas,tables");
     await catalogPage.expectLoaded();
-    await catalogPage.expectActiveCategoryChip(/Меблі|Furniture/i);
+
+    const names = await catalogPage.readAllPages();
+
+    expect(names.length).toBeGreaterThan(12);
+    expect(
+      names.filter((name, index) => names.indexOf(name) !== index),
+    ).toEqual([]);
+    await expect(page.getByText(`із ${names.length}`)).toBeVisible();
+  });
+
+  test("every page opens from the top of the list, a short last one too", async ({
+    catalogPage,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await catalogPage.open("/ua/catalog?category=sofas,tables");
+    await catalogPage.expectLoaded();
+
+    await catalogPage.openPage(2);
+    await catalogPage.expectListFromItsTop();
+
+    await catalogPage.openPage(3);
+    await expect(catalogPage.models).toHaveCount(4);
+    await catalogPage.expectListFromItsTop();
+  });
+
+  test("a list with nothing in it leads back to the whole catalog", async ({
+    catalogPage,
+    page,
+  }) => {
+    await catalogPage.open("/ua/catalog?q=nothing-like-this&plans=pro");
+    await expect(
+      page.getByRole("heading", { name: "Нічого не знайшли" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Скинути все" }).click();
+
+    await expect(page).toHaveURL(/\/ua\/catalog$/);
+    await expect(catalogPage.searchInput).toHaveValue("");
+    await expect(catalogPage.models).not.toHaveCount(0);
   });
 });

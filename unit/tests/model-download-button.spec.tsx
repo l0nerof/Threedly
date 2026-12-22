@@ -61,9 +61,10 @@ function captureDownload(event: MouseEvent) {
 
 function renderButton(
   options: {
+    details?: string;
     fileId?: string;
     fileName?: string;
-    compact?: boolean;
+    labelClassName?: string;
     locale?: "ua" | "en";
   } = {},
 ) {
@@ -160,11 +161,11 @@ describe("DownloadModelButton", () => {
     expect(downloadActionMock).toHaveBeenCalledTimes(2);
   });
 
-  it("sends an explicit file ID and names the compact control for assistive technology", async () => {
+  it("sends an explicit file ID and names the file even without a visible label", async () => {
     renderButton({
       fileId: downloadUiFixture.file.id,
       fileName: downloadUiFixture.file.file_name,
-      compact: true,
+      labelClassName: "hidden",
     });
     fireEvent.click(screen.getByRole("button", { name: "Download chair.obj" }));
     await waitFor(() => expect(downloads).toHaveLength(1));
@@ -172,6 +173,14 @@ describe("DownloadModelButton", () => {
       modelId: downloadUiFixture.modelId,
       fileId: downloadUiFixture.file.id,
     });
+  });
+
+  it("says on the button itself what will be downloaded", () => {
+    renderButton({ details: "GLB · 1.8 MB" });
+
+    expect(
+      screen.getByRole("button", { name: "Download GLB · 1.8 MB" }).textContent,
+    ).toBe("Download GLB · 1.8 MB");
   });
 
   it.each(Object.entries(modelDownloadErrorKeys))(

@@ -1,4 +1,4 @@
-import CatalogModelCard from "@/src/app/[locale]/(main-pages)/catalog/components/CatalogModelCard";
+import ModelCard from "@/src/business/components/ModelCard";
 import { DESIGNER_PLAN_BADGE } from "@/src/business/constants/designersConfig";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { Link } from "@/src/i18n/routing";
@@ -74,11 +74,11 @@ export default async function DesignerPage({ params, searchParams }: Props) {
             </Link>
           </Button>
 
-          <div className="bg-surface/90 border-border/60 flex w-full flex-col gap-5 rounded-[2rem] border p-6 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] sm:p-8">
+          <div className="bg-surface/90 border-border/60 flex w-full flex-col gap-5 rounded-[2rem] border p-6 shadow-md sm:p-8">
             <p className="text-muted-foreground text-sm font-medium">
               @{username}
             </p>
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-5xl">
+            <h1 className="text-3xl leading-tight [overflow-wrap:anywhere] break-words sm:text-5xl">
               {t("notFound.title", { username })}
             </h1>
             <p className="text-muted-foreground max-w-2xl text-base leading-7">
@@ -110,7 +110,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
         <section
           aria-labelledby="designer-profile-title"
-          className="border-border/60 bg-surface/90 grid gap-6 overflow-hidden rounded-[2rem] border p-5 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]"
+          className="border-border/60 bg-surface/90 grid gap-6 overflow-hidden rounded-[2rem] border p-5 shadow-md sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]"
         >
           <div className="flex min-w-0 flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
@@ -149,7 +149,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
                 <h1
                   id="designer-profile-title"
-                  className="max-w-full text-4xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-5xl lg:text-6xl"
+                  className="max-w-full text-4xl leading-tight [overflow-wrap:anywhere] break-words sm:text-5xl lg:text-6xl"
                 >
                   {t("hero.title", { username: designer.username })}
                 </h1>
@@ -175,9 +175,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
           <aside className="border-border/60 bg-surface-elevated/75 flex flex-col justify-between gap-6 rounded-[1.5rem] border p-5">
             <div className="flex flex-col gap-2">
-              <h2 className="text-xl font-semibold tracking-tight">
-                {t("panel.title")}
-              </h2>
+              <h2 className="text-xl">{t("panel.title")}</h2>
               <p className="text-muted-foreground text-sm leading-6">
                 {models.length > 0
                   ? t("panel.withModels")
@@ -211,10 +209,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex max-w-3xl flex-col gap-2">
-              <h2
-                id="designer-models-title"
-                className="text-2xl font-semibold tracking-tight sm:text-3xl"
-              >
+              <h2 id="designer-models-title" className="text-2xl sm:text-3xl">
                 {t("models.title")}
               </h2>
               <p className="text-muted-foreground text-base leading-7">
@@ -229,11 +224,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
           {models.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {models.map((model) => (
-                <CatalogModelCard
-                  key={model.id}
-                  model={model}
-                  locale={locale}
-                />
+                <ModelCard key={model.id} model={model} />
               ))}
             </div>
           ) : (

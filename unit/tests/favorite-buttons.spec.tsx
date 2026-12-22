@@ -6,6 +6,7 @@ import { favoritesQueryKeys } from "@/src/business/queries/favorites";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
+import { renderToString } from "react-dom/server";
 import { Toaster, toast } from "sonner";
 import { vi } from "vitest";
 import {
@@ -98,6 +99,50 @@ describe("favorite and follow controls", () => {
     expect(mocks.request).not.toHaveBeenCalled();
   });
 
+  it("hydrates late without a mismatch and only then shows the buttons", async () => {
+    const page = (
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="en" messages={en}>
+          <FavoriteModelButton modelId={fixture.modelId} />
+          <FollowDesignerButton designerId={fixture.designerId} />
+        </NextIntlClientProvider>
+      </QueryClientProvider>
+    );
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(page);
+    expect(container.innerHTML).toBe("");
+
+    // The rest of the page was ready first and has already read the session.
+    client.setQueryData(favoritesQueryKeys.currentUser(), fixture.user.id);
+    const onRecoverableError = vi.fn();
+    render(page, { container, hydrate: true, onRecoverableError });
+
+    await ready("Add to favorites");
+    await ready("Follow designer");
+    expect(onRecoverableError).not.toHaveBeenCalled();
+  });
+
+  it("says in words what a click will do, where there is room for a label", async () => {
+    renderButtons(
+      <>
+        <FavoriteModelButton modelId={fixture.modelId} showLabel />
+        <FollowDesignerButton designerId={fixture.designerId} showLabel />
+      </>,
+    );
+
+    const favorite = await ready("Add to favorites");
+    const follow = await ready("Follow designer");
+    expect(favorite.textContent).toBe("Add to favorites");
+    expect(follow.textContent).toBe("Follow");
+
+    fireEvent.click(favorite);
+    fireEvent.click(follow);
+    expect((await ready("Remove from favorites")).textContent).toBe(
+      "Remove from favorites",
+    );
+    expect((await ready("Unfollow designer")).textContent).toBe("Unfollow");
+  });
+
   it("keeps self-follow hidden", async () => {
     renderButtons(<FollowDesignerButton designerId={fixture.user.id} />);
     await waitFor(() =>
@@ -123,6 +168,7 @@ describe("favorite and follow controls", () => {
       const add = kind === "model" ? "Add to favorites" : "Follow designer";
       const remove =
         kind === "model" ? "Remove from favorites" : "Unfollow designer";
+      expect((await ready(add)).textContent).toBe("");
       fireEvent.click(await ready(add));
       expect((await ready(remove)).getAttribute("aria-pressed")).toBe("true");
       await waitFor(() =>

@@ -1,23 +1,9 @@
-import { FORMAT_BADGE_COLORS } from "@/src/business/constants/catalogConfig";
 import { Badge } from "@/src/shared/components/Badge/index";
-import { cn } from "@/src/shared/utils/cn";
 
-type FormatBadgeProps = {
-  format: string;
-  className?: string;
-};
-
-function FormatBadge({ format, className }: FormatBadgeProps) {
+/** A file format. Quiet, so that only the plans are told apart by colour. */
+function FormatBadge({ format }: { format: string }) {
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "rounded-md uppercase",
-        FORMAT_BADGE_COLORS[format.toUpperCase()] ??
-          "text-muted-foreground bg-muted",
-        className,
-      )}
-    >
+    <Badge className="bg-muted text-foreground h-6 rounded-lg px-2 font-extrabold uppercase">
       {format}
     </Badge>
   );

@@ -35,7 +35,7 @@ export default async function PricingPage({ params }: Props) {
           </Badge>
 
           <div className="space-y-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            <h1 className="text-4xl text-balance sm:text-6xl">
               {t("titleStart")}{" "}
               <span className="font-serif italic">{t("titleAccent")}</span>{" "}
               {t("titleEnd")}
@@ -49,7 +49,7 @@ export default async function PricingPage({ params }: Props) {
             {["one", "two", "three"].map((itemKey) => (
               <div
                 key={itemKey}
-                className="border-border/60 bg-surface/90 rounded-[1.4rem] border px-4 py-4 text-left shadow-[inset_0_1px_0_hsl(var(--foreground)/0.03)] backdrop-blur-sm"
+                className="border-border/60 bg-surface/90 inset-shadow-puff rounded-[1.4rem] border px-4 py-4 text-left backdrop-blur-sm"
               >
                 <p className="text-muted-foreground text-[0.72rem] font-medium tracking-[0.14em] uppercase">
                   {t(`highlights.${itemKey}.label`)}

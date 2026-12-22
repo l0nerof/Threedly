@@ -26,7 +26,7 @@ export default async function NewPublicationPage({
   if (!result.ok || !result.page.canUpload)
     return (
       <section className="space-y-4">
-        <h1 className="text-2xl font-semibold">{t("newTitle")}</h1>
+        <h1 className="text-2xl">{t("newTitle")}</h1>
         <p role="alert">
           {t(
             result.ok

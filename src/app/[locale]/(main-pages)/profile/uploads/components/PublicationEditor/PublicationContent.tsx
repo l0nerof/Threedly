@@ -123,7 +123,7 @@ export default function PublicationContent({ editor, categoryGroups }: Props) {
   });
   return (
     <>
-      <div className="grid items-start gap-8 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
         <div className="space-y-3">
           <div className="bg-surface-muted relative aspect-4/3 overflow-hidden rounded-2xl border">
             {coverSrc ? (
@@ -139,7 +139,7 @@ export default function PublicationContent({ editor, categoryGroups }: Props) {
                   className="text-muted-foreground size-10"
                   aria-hidden
                 />
-                <h2 className="text-lg font-medium">{t("coverTitle")}</h2>
+                <h2 className="text-lg">{t("coverTitle")}</h2>
                 <p className="text-muted-foreground max-w-xs text-sm">
                   {t("coverHint")}
                 </p>
@@ -387,9 +387,7 @@ export default function PublicationContent({ editor, categoryGroups }: Props) {
         aria-labelledby={`${id}-source-heading`}
         className="space-y-3 border-t pt-6"
       >
-        <h2 id={`${id}-source-heading`} className="font-medium">
-          {t("sourceTitle")}
-        </h2>
+        <h2 id={`${id}-source-heading`}>{t("sourceTitle")}</h2>
         <div className="bg-surface flex flex-wrap items-center gap-4 rounded-2xl border p-5">
           <FileBox
             className="text-muted-foreground size-8 shrink-0"

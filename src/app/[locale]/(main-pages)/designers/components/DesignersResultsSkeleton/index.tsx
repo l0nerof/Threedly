@@ -4,7 +4,7 @@ function DesignersResultsSkeleton() {
   return (
     <section
       aria-label="Designers"
-      className="border-border/60 bg-surface/95 flex flex-col gap-6 rounded-4xl border p-5 shadow-[0_28px_100px_hsl(var(--foreground)/0.08)] backdrop-blur-xl sm:p-6"
+      className="border-border/60 bg-surface/95 flex flex-col gap-6 rounded-4xl border p-5 shadow-md backdrop-blur-xl sm:p-6"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">

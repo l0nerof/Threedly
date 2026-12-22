@@ -103,10 +103,6 @@ function open() {
   fireEvent.click(screen.getByRole("button", { name: t.open }));
   return within(screen.getByRole("dialog", { name: t.title }));
 }
-function tab(element: HTMLElement) {
-  fireEvent.mouseDown(element, { button: 0, ctrlKey: false });
-  fireEvent.click(element);
-}
 function assertReadOnly() {
   expect(mocks.rpc).not.toHaveBeenCalled();
   expect(mocks.upload).not.toHaveBeenCalled();
@@ -158,7 +154,7 @@ describe("publication page preview in the real editor", () => {
     ).not.toBeNull();
     expect(view.getByText("Unsaved description")).not.toBeNull();
     await waitFor(() => expect(view.getByText("@creator_test")).not.toBeNull());
-    expect(view.getByText("CR")).not.toBeNull();
+    expect(view.getByText("CT")).not.toBeNull();
     expect(view.queryByRole("link")).toBeNull();
     expect(view.getByText(t.unpublished)).not.toBeNull();
     expect(
@@ -207,13 +203,9 @@ describe("publication page preview in the real editor", () => {
       ).not.toBeNull();
       expect(view.getByText(labels.emptyDescription)).not.toBeNull();
       expect(view.getByText(labels.emptyCover)).not.toBeNull();
-      tab(
-        view.getByRole("tab", {
-          name: (locale === "ua" ? ua : en).ModelPage.tabs.filesAndFormats,
-        }),
-      );
       expect(view.getByText(labels.emptySource)).not.toBeNull();
       expect(view.queryByRole("listitem")).toBeNull();
+      expect(view.queryByRole("term")).toBeNull();
       expect(mocks.createSignedUrl).not.toHaveBeenCalled();
       assertReadOnly();
     },
@@ -239,12 +231,18 @@ describe("publication page preview in the real editor", () => {
     expect(view.getByRole("img", { name: "Sofa" }).getAttribute("src")).toBe(
       "blob:http://localhost/page-cover",
     );
-    tab(view.getByRole("tab", { name: en.ModelPage.tabs.filesAndFormats }));
     expect(view.getByText("fresh.obj")).not.toBeNull();
-    for (const button of view.getAllByRole("button", {
-      name: t.downloadUnavailable,
-    }))
-      expect(button).toHaveProperty("disabled", true);
+    const facts = () =>
+      view
+        .getAllByRole("definition")
+        .map((fact) => fact.textContent?.replace(/\s/g, " "));
+    expect(facts()).toEqual(["OBJ", "1 kB"]);
+    fireEvent.click(view.getByRole("button", { name: "Українська" }));
+    expect(facts()).toEqual(["OBJ", "1 кБ"]);
+    expect(view.getByText(/^1\s+кБ · Primary file$/)).not.toBeNull();
+    expect(
+      view.getByRole("button", { name: t.downloadUnavailable }),
+    ).toHaveProperty("disabled", true);
     fireEvent.click(view.getByRole("button", { name: t.close }));
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(
@@ -405,7 +403,7 @@ describe("publication page preview in the real editor", () => {
     fireEvent.keyDown(select, { key: "ArrowDown" });
     fireEvent.click(screen.getByRole("option", { name: "Pro" }));
     const view = open();
-    expect(view.getByText("pro")).not.toBeNull();
+    expect(view.getByText("Pro")).not.toBeNull();
     fireEvent.click(view.getByRole("button", { name: t.close }));
     expect(select.textContent).toBe("Pro");
     expect(

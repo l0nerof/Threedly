@@ -1,0 +1,36 @@
+import type { Locator, Page } from "@playwright/test";
+import { BasePage } from "./base.page";
+
+/** The site header, on every main page. */
+export class HeaderNav extends BasePage {
+  readonly bar: Locator;
+  readonly mobileMenu: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    this.bar = page.getByRole("banner");
+    this.mobileMenu = page.getByRole("dialog", { name: "Меню", exact: true });
+  }
+
+  async openLink(name: string) {
+    await this.bar.getByRole("link", { name, exact: true }).click();
+  }
+
+  async openCategoryGroup(name: string) {
+    await this.openCategoryGroupIn(this.bar, name);
+  }
+
+  async openMobileMenu() {
+    await this.bar.getByRole("button", { name: "Меню", exact: true }).click();
+  }
+
+  async openMobileCategoryGroup(name: string) {
+    await this.openMobileMenu();
+    await this.openCategoryGroupIn(this.mobileMenu, name);
+  }
+
+  private async openCategoryGroupIn(menu: Locator, name: string) {
+    await menu.getByRole("button", { name: "Категорії", exact: true }).click();
+    await menu.getByRole("link", { name, exact: true }).click();
+  }
+}

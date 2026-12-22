@@ -1,14 +1,17 @@
 "use client";
 
-import ModelTabs from "@/src/app/[locale]/(main-pages)/catalog/[slug]/components/ModelTabs";
 import { fetchPublicationDraftAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/draft-actions";
 import { fetchPublicationPreviewAuthorAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/preview-actions";
+import ModelAuthor from "@/src/business/components/ModelAuthor";
 import ModelDetailHero from "@/src/business/components/ModelDetailHero";
-import ModelDetailOverview from "@/src/business/components/ModelDetailOverview";
+import ModelDownloadPanel from "@/src/business/components/ModelDownloadPanel";
 import ModelFileList from "@/src/business/components/ModelFileList";
+import ModelSpecs from "@/src/business/components/ModelSpecs";
+import { CLAY_TONES } from "@/src/business/constants/clay";
 import type { usePublicationEditor } from "@/src/business/hooks/usePublicationEditor";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
 import type { PublicationPreviewSnapshot } from "@/src/business/types/modelPublicationPreview";
+import { formatFileSize } from "@/src/business/utils/formatFileSize";
 import { PublicationEditorRequestError } from "@/src/business/utils/modelPublicationEditor";
 import {
   awaitPublicationPreview,
@@ -27,7 +30,7 @@ import {
   SheetTrigger,
 } from "@/src/shared/components/Sheet";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Eye, ImageOff, ScanEye } from "lucide-react";
+import { ArrowLeft, Download, Eye, ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
@@ -37,6 +40,9 @@ type Props = {
   editor: ReturnType<typeof usePublicationEditor>;
   ownerId: string;
 };
+
+const pressedClassName =
+  "aria-pressed:bg-muted aria-pressed:inset-shadow-pressed aria-pressed:shadow-none";
 
 export default function PublicationPreview({ editor, ownerId }: Props) {
   const t = useTranslations("Profile.uploads.editor.preview");
@@ -75,7 +81,7 @@ export default function PublicationPreview({ editor, ownerId }: Props) {
       </SheetTrigger>
       <SheetContent
         showCloseButton={false}
-        className="bg-background w-full gap-0 overflow-y-auto border-0 motion-reduce:animate-none motion-reduce:transition-none sm:max-w-none"
+        className="bg-background w-full gap-0 overflow-y-auto rounded-none border-0 motion-reduce:animate-none motion-reduce:transition-none sm:max-w-none"
       >
         <SheetHeader className="bg-background sticky top-0 z-10 gap-3 border-b p-4 sm:px-8">
           <div className="flex flex-wrap items-center gap-3">
@@ -103,8 +109,7 @@ function PreviewContent({
   ownerId: string;
 }) {
   const t = useTranslations("Profile.uploads.editor.preview");
-  const hero = useTranslations("ModelPage.hero");
-  const tabs = useTranslations("ModelPage.tabs");
+  const files = useTranslations("ModelPage.files");
   const locale = useLocale();
   const [language, setLanguage] = useState<"ua" | "en">(
     locale === "ua" ? "ua" : "en",
@@ -163,7 +168,7 @@ function PreviewContent({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  const metadata = snapshot.metadata;
+  const { metadata, source } = snapshot;
   const title =
     (language === "ua" ? metadata.titleUa : metadata.titleEn).trim() ||
     t("emptyTitle");
@@ -172,7 +177,7 @@ function PreviewContent({
   const imageUrl = snapshot.localCoverUrl ?? cover.data;
   const unavailable = cover.isError || imageFailed;
   return (
-    <div className="container flex flex-col gap-8 py-8 sm:gap-16">
+    <div className="container flex flex-col gap-6 py-8">
       <div
         role="group"
         aria-label={t("language")}
@@ -184,6 +189,7 @@ function PreviewContent({
         <Button
           type="button"
           variant="outline"
+          className={pressedClassName}
           aria-pressed={language === "ua"}
           onClick={() => setLanguage("ua")}
         >
@@ -192,6 +198,7 @@ function PreviewContent({
         <Button
           type="button"
           variant="outline"
+          className={pressedClassName}
           aria-pressed={language === "en"}
           onClick={() => setLanguage("en")}
         >
@@ -200,10 +207,8 @@ function PreviewContent({
       </div>
       <ModelDetailHero
         title={title}
+        description={description?.trim() || t("emptyDescription")}
         plan={metadata.minimumPlan}
-        format={snapshot.source?.format ?? null}
-        specificationsTitle={hero("specificationsTitle")}
-        planInfo={hero("planInfo", { plan: metadata.minimumPlan })}
         media={
           imageUrl && !unavailable ? (
             <Image
@@ -246,87 +251,69 @@ function PreviewContent({
             </div>
           )
         }
-        meta={
-          <p className="text-muted-foreground text-sm">{t("unpublished")}</p>
+        files={
+          source ? (
+            <ModelFileList
+              files={[source]}
+              locale={language}
+              primaryLabel={files("primary")}
+              getKey={(file) => file.file_name}
+              renderAction={() => null}
+            />
+          ) : (
+            <p className="text-muted-foreground">{t("emptySource")}</p>
+          )
         }
-        actions={
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="rounded-xl"
-              disabled
-            >
-              <ScanEye className="size-4" aria-hidden />
-              {hero("previewButton")}
-            </Button>
-            <Button type="button" disabled>
-              {t("downloadUnavailable")}
-            </Button>
-          </>
-        }
-      />
-      <ModelTabs
-        overviewContent={
-          <ModelDetailOverview
-            description={description?.trim() || null}
-            creator={author.isError ? null : author.data}
-            aboutTitle={tabs("aboutTitle")}
-            aboutEmpty={t("emptyDescription")}
-            designerTitle={tabs("designerTitle")}
-            creatorAction={
-              <span className="text-muted-foreground text-xs">
-                {t("profileUnavailable")}
-              </span>
-            }
-            creatorFallback={
-              <div className="space-y-2">
-                <p
-                  role={author.isError ? "alert" : "status"}
-                  className="text-muted-foreground text-sm"
-                >
-                  {t(author.isError ? "authorError" : "authorLoading")}
-                </p>
-                {author.isError && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={author.isFetching}
-                    onClick={() => void author.refetch()}
-                  >
-                    {t("retryAuthor")}
-                  </Button>
-                )}
-              </div>
-            }
+      >
+        {author.data && !author.isError ? (
+          <ModelAuthor
+            creator={author.data}
+            caption={t("profileUnavailable")}
           />
-        }
-        filesContent={
-          <div className="flex flex-col gap-4 p-6">
-            <p className="text-muted-foreground text-sm">
-              {tabs("filesAndFormatsDescription")}
+        ) : (
+          <div className="flex flex-col items-start gap-2">
+            <p
+              role={author.isError ? "alert" : "status"}
+              className="text-muted-foreground text-sm"
+            >
+              {t(author.isError ? "authorError" : "authorLoading")}
             </p>
-            {snapshot.source ? (
-              <ModelFileList
-                files={[snapshot.source]}
-                locale={language}
-                primaryLabel={tabs("filesPrimary")}
-                getKey={(file) => file.file_name}
-                renderAction={() => (
-                  <Button type="button" disabled className="shrink-0">
-                    {t("downloadUnavailable")}
-                  </Button>
-                )}
-              />
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                {t("emptySource")}
-              </p>
+            {author.isError && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={author.isFetching}
+                onClick={() => void author.refetch()}
+              >
+                {t("retryAuthor")}
+              </Button>
             )}
           </div>
-        }
-      />
+        )}
+
+        <ModelDownloadPanel plan={metadata.minimumPlan}>
+          <Button
+            type="button"
+            size="lg"
+            disabled
+            className="h-auto min-h-12 w-full py-2 text-balance whitespace-normal has-[>svg]:px-2"
+          >
+            <Download className="size-5" aria-hidden />
+            {t("downloadUnavailable")}
+          </Button>
+        </ModelDownloadPanel>
+
+        {source && (
+          <ModelSpecs
+            clay={CLAY_TONES[0]}
+            specs={{
+              format: source.format.toUpperCase(),
+              size: formatFileSize(source.file_size_bytes, language),
+            }}
+          />
+        )}
+        <p className="text-muted-foreground text-sm">{t("unpublished")}</p>
+      </ModelDetailHero>
     </div>
   );
 }

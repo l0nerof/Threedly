@@ -1,6 +1,6 @@
 import enMessages from "@/messages/en.json";
 import uaMessages from "@/messages/ua.json";
-import FilesTab from "@/src/app/[locale]/(main-pages)/catalog/[slug]/components/FilesTab";
+import ModelFiles from "@/src/app/[locale]/(main-pages)/catalog/[slug]/components/ModelFiles";
 import { MODEL_FILES_LIMIT } from "@/src/business/constants/modelDownload";
 import { fetchPublicModelFiles } from "@/src/business/utils/supabase/modelFiles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -44,19 +44,9 @@ vi.mock("next/navigation", async () => {
     await import("../mocks/model-download-ui");
   return createDownloadNavigationMock();
 });
-vi.mock("next-intl/server", async () => {
-  const { createTranslator } = await import("next-intl");
-  const { default: en } = await import("@/messages/en.json");
-  const { default: ua } = await import("@/messages/ua.json");
-  return {
-    getTranslations: async ({ locale }: { locale: string }) =>
-      createTranslator({
-        locale,
-        messages: locale === "ua" ? ua : en,
-        namespace: "ModelPage.tabs",
-      }),
-  };
-});
+vi.mock("next-intl/server", async () =>
+  (await import("../mocks/intl-server")).createIntlServerMock(),
+);
 
 beforeEach(() => {
   resetModelFilesMocks();
@@ -239,7 +229,7 @@ describe("public model file metadata", () => {
 });
 
 async function renderFiles(locale: "ua" | "en" = "en") {
-  const content = await FilesTab({ modelId: fixture.modelId, locale });
+  const content = await ModelFiles({ modelId: fixture.modelId, locale });
   render(
     <QueryClientProvider
       client={
@@ -256,13 +246,16 @@ async function renderFiles(locale: "ua" | "en" = "en") {
   );
 }
 
-describe("FilesTab", () => {
+describe("ModelFiles", () => {
   it("renders the actual filename, format, localized size and primary flag with an explicit download control", async () => {
     await renderFiles();
     expect(screen.getByText(fixture.file.file_name)).toBeTruthy();
     expect(screen.getByText("obj")).toBeTruthy();
     expect(screen.getByText("1.5 MB · Primary file")).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(
+      screen.queryByText(enMessages.ModelPage.files.description),
+    ).toBeNull();
     expect(
       screen.getByRole("button", { name: "Download chair.obj" }),
     ).toHaveProperty("disabled", false);
@@ -278,19 +271,33 @@ describe("FilesTab", () => {
 
   it("localizes the file size and primary-file label in Ukrainian", async () => {
     await renderFiles("ua");
-    const expectedSize = new Intl.NumberFormat("uk-UA", {
-      style: "unit",
-      unit: "megabyte",
-      maximumFractionDigits: 2,
-    }).format(1.5);
-    expect(
-      screen.getByText(
-        `${expectedSize} · ${uaMessages.ModelPage.tabs.filesPrimary}`,
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("1,5 МБ · Основний файл")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Завантажити chair.obj" }),
     ).toBeTruthy();
+  });
+
+  it("says that several formats count as one download", async () => {
+    mocks.filesQuery.abortSignal.mockResolvedValueOnce({
+      data: [
+        fixture.file,
+        {
+          ...fixture.file,
+          id: "00000000-0000-0000-0000-000000000777",
+          file_name: "chair.glb",
+          format: "glb",
+          is_primary: false,
+        },
+      ],
+      error: null,
+    });
+    await renderFiles();
+    expect(
+      screen.getByText(enMessages.ModelPage.files.description),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("button").map((button) => button.ariaLabel),
+    ).toEqual(["Download chair.obj", "Download chair.glb"]);
   });
 
   it("shows an empty state without fictional downloadable formats", async () => {
@@ -299,7 +306,7 @@ describe("FilesTab", () => {
       error: null,
     });
     await renderFiles();
-    expect(screen.getByText(enMessages.ModelPage.tabs.filesEmpty)).toBeTruthy();
+    expect(screen.getByText(enMessages.ModelPage.files.empty)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -310,7 +317,7 @@ describe("FilesTab", () => {
     });
     await renderFiles();
     expect(screen.getByRole("alert").textContent).toBe(
-      enMessages.ModelPage.tabs.filesError,
+      enMessages.ModelPage.files.error,
     );
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByText("private database error")).toBeNull();

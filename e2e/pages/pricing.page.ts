@@ -24,6 +24,15 @@ export class PricingPage extends BasePage {
     await expect(this.pricingCards).toHaveCount(3);
   }
 
+  async expectPricingCardsShown() {
+    for (const card of await this.pricingCards.all()) {
+      await card.scrollIntoViewIfNeeded();
+      // The entry animation fades the card's wrapper, and Playwright counts a
+      // transparent element as visible.
+      await expect(card.locator("..")).toHaveCSS("opacity", "1");
+    }
+  }
+
   async expectFaqVisible() {
     await expect(this.page.locator('[data-slot="accordion"]')).toBeVisible();
   }
