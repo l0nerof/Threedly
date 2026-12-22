@@ -123,7 +123,7 @@ export default function PublicationContent({ editor, categoryGroups }: Props) {
   });
   return (
     <>
-      <div className="grid items-start gap-8 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-2">
         <div className="space-y-3">
           <div className="bg-surface-muted relative aspect-4/3 overflow-hidden rounded-2xl border">
             {coverSrc ? (

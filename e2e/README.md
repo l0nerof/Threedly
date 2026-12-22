@@ -234,6 +234,7 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left
 - [x] Mobile bilingual preview uses unsaved text, disables downloads and restores focus/content on Escape
+- [x] At 390 px neither the editor nor the preview is wider than the screen once the files are chosen
 - [x] Preview does not create a visible draft in another real browser page
 - [x] Leaving with changes prompts for confirmation; staying preserves input
 - [x] Explicit partial save survives reload, reopens from My Models and supports confirmed deletion

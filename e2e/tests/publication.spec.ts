@@ -56,6 +56,9 @@ test.describe("publication editor — local demo", () => {
     await publicationPage.fillContent();
     await publicationPage.expectTextPadding();
     await publicationPage.expectReadiness(2);
+    await publicationPage.chooseFiles();
+    await publicationPage.expectReadiness(4);
+    await publicationPage.expectNoSideScroll();
     await publicationPage.readiness.scrollIntoViewIfNeeded();
     await page.screenshot({
       path: testInfo.outputPath("mobile-publication-readiness.png"),
@@ -64,6 +67,7 @@ test.describe("publication editor — local demo", () => {
     });
     await publicationPage.previewButton.click();
     await publicationPage.expectPreviewReturnOnLeft();
+    await publicationPage.expectNoSideScroll(publicationPage.preview);
     await expect(
       publicationPage.preview.getByRole("heading", {
         name: publicationFixture.titleUa,
