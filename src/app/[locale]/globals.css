@@ -55,6 +55,12 @@
   --chart-3: #eab532;
   --chart-4: #389560;
   --chart-5: #15274d;
+  /* Pale clay that takes ink text, as avatars do. */
+  --tone-red: #fcc5bd;
+  --tone-blue: #c3d5f6;
+  --tone-yellow: #f5e198;
+  --tone-green: #bae4c1;
+  --logo-tile: #15274d;
   --sidebar: #f2e6cb;
   --sidebar-foreground: #15274d;
   --sidebar-primary: #c93126;
@@ -137,6 +143,11 @@
   --input: rgb(244 237 215 / 0.18);
   --ring: #f4edd7;
   --overlay: rgb(26 24 21 / 0.72);
+  --tone-red: #a8372e;
+  --tone-blue: #2f59ab;
+  --tone-yellow: #7e5904;
+  --tone-green: #1f6f3d;
+  --logo-tile: #273b67;
   --sidebar: #2b2824;
   --sidebar-foreground: #f4edd7;
   --sidebar-primary: #c93126;
@@ -215,6 +226,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-tone-red: var(--tone-red);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-green: var(--tone-green);
+  --color-logo-tile: var(--logo-tile);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -248,6 +264,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* A pebble rolled by hand: an avatar's outline. */
+  --radius-blob: 58% 42% 52% 48% / 50% 46% 54% 50%;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -292,6 +310,124 @@
     0.9994,
     1
   );
+
+  /* The error pages' clay figures: a ring that hops, a pebble that its landing
+     bumps, and a mark that rocks like a tumbler toy. */
+  --animate-clay-hop: clay-hop 3.2s infinite;
+  --animate-clay-hop-shadow: clay-hop-shadow 3.2s infinite;
+  --animate-clay-bump: clay-bump 3.2s infinite;
+  --animate-clay-rock: clay-rock 4s ease-in-out infinite;
+
+  @keyframes clay-hop {
+    0% {
+      translate: 0 0;
+      scale: 1 1;
+      animation-timing-function: ease-out;
+    }
+    9% {
+      translate: 0 0;
+      scale: 1.06 0.9;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    25% {
+      translate: 0 -36px;
+      scale: 0.97 1.04;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    40% {
+      translate: 0 0;
+      scale: 0.98 1.03;
+      animation-timing-function: ease-out;
+    }
+    45% {
+      translate: 0 0;
+      scale: 1.1 0.87;
+      animation-timing-function: ease-out;
+    }
+    53% {
+      translate: 0 -5px;
+      scale: 0.98 1.03;
+      animation-timing-function: ease-in;
+    }
+    60% {
+      translate: 0 0;
+      scale: 1.03 0.97;
+      animation-timing-function: ease-out;
+    }
+    67%,
+    100% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes clay-hop-shadow {
+    0%,
+    9% {
+      scale: 1;
+      opacity: 1;
+    }
+    25% {
+      scale: 0.7;
+      opacity: 0.6;
+    }
+    45% {
+      scale: 1.08;
+      opacity: 1;
+    }
+    60%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  @keyframes clay-bump {
+    0%,
+    42% {
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+    50% {
+      translate: 0 -12px;
+      animation-timing-function: ease-in;
+    }
+    58% {
+      translate: 0 0;
+      animation-timing-function: ease-out;
+    }
+    63% {
+      translate: 0 -3px;
+      animation-timing-function: ease-in;
+    }
+    68%,
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes clay-rock {
+    12% {
+      rotate: -9deg;
+    }
+    26% {
+      rotate: 7deg;
+    }
+    40% {
+      rotate: -5deg;
+    }
+    54% {
+      rotate: 3deg;
+    }
+    68% {
+      rotate: -1.5deg;
+    }
+    0%,
+    80%,
+    100% {
+      rotate: 0deg;
+    }
+  }
 }
 
 @layer base {

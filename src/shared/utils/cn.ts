@@ -6,6 +6,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      radius: ["blob"],
       shadow: ["glow"],
       "inset-shadow": ["puff", "pressed", "lip", "lip-pressed"],
       ease: ["spring"],

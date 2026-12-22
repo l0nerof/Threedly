@@ -2,10 +2,16 @@
   "Header": {
     "logo": "Threedly",
     "nav": {
+      "label": "Main navigation",
+      "home": "Home",
       "catalog": "Catalog",
       "categories": "Categories",
       "designers": "Designers",
       "pricing": "Pricing"
+    },
+    "menu": {
+      "title": "Menu",
+      "close": "Close menu"
     },
     "theme": {
       "light": "Light",
@@ -21,6 +27,7 @@
     "login": "Login",
     "signup": "Sign up",
     "profile": "Profile",
+    "addModel": "Add a model",
     "allCategories": "All categories"
   },
   "Hero": {
@@ -1054,9 +1061,16 @@
     }
   },
   "Errors": {
-    "badge": "404",
-    "title": "Page not found",
-    "description": "The page you are looking for does not exist or has been moved.",
-    "backHome": "Back to home"
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved."
+    },
+    "unexpected": {
+      "title": "Something went wrong",
+      "description": "The page did not load. Try again, or come back a little later.",
+      "retry": "Try again"
+    },
+    "backHome": "Back to home",
+    "toCatalog": "Browse catalog"
   }
 }

@@ -28,6 +28,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Borders and input outlines are translucent ink, so they sit right on any surface.
 - Focus rings use the ink colour, not the red.
 - Plan and format badges use the clay tones with ink text (cream text in dark).
+- `tone-red`, `tone-blue`, `tone-yellow` and `tone-green` are pale clays (deep ones in dark) that take the same text. Avatars without a picture show initials on one of them, picked by the username. `logo-tile` is the navy tile behind the logo's pyramid.
 
 ## Type
 
@@ -37,11 +38,24 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Shape, Depth and Motion
 
-- Buttons, chips and segmented controls are pills. Fields and menus use `rounded-2xl`, cards `rounded-3xl`.
+- Buttons, chips and segmented controls are pills. Fields and menus use `rounded-2xl`, cards `rounded-3xl`. A person's avatar is a hand-rolled pebble (`rounded-blob`).
 - Shadows are soft and tinted with the ink colour (`shadow-sm` to `shadow-2xl`).
 - Clay relief comes from inset shadows: `inset-shadow-puff` (raised), `inset-shadow-pressed` (pressed in), `inset-shadow-lip` with `shadow-glow` for the red button.
 - `ease-spring` is the spring for presses and lifts. Motion follows `prefers-reduced-motion`.
 - Touch targets are at least 44px. Compact `sm` controls grow to 44px on coarse pointers.
+
+## Header, Menus and Footer
+
+- The header is one clay bar that floats over every main page. `<html>` has a matching scroll padding, so anchors and focused fields stop below it.
+- From `lg` the bar holds the navigation, and «Категорії» opens a panel as wide as the bar with every category group and its featured categories. Below `lg` a burger opens one card over its corner with the account, the same links, the theme and the language.
+- A category group keeps the same clay ball in both menus (`CATEGORY_GROUP_CLAYS`).
+- Guests see login and signup, creators «Додати модель», and members their avatar, with the username and plan from `xl`.
+- The footer is a quiet slab: logo, copyright, legal links. The theme and language switches live only in the header.
+
+## Error Pages
+
+- An unknown address shows "404" rolled out of clay coils, whose ring hops. A page that failed shows a clay exclamation mark that rocks, says that it did not load and offers to try again.
+- Both keep the header and the footer. The figures are SVG and CSS, hidden from screen readers, and stand still under reduced motion.
 
 ## Rollout
 
@@ -52,10 +66,10 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 3. Catalog and the model card.
 4. Model page.
 5. Home page, with living clay backgrounds instead of the WebGL colour bends.
-6. Designers and pricing.
-7. Auth and profile pages.
+6. Designers and pricing. Designers get the shared avatar with its initials and tone.
+7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
 
-Separate features come later: a 3D viewer with clay, material and wireframe modes, search in the header, the download quota display and model dimensions.
+Separate features come later: a 3D viewer with clay, material and wireframe modes, search and favorites in the header, the download quota display and model dimensions.
 
 ## Owner Decisions That Stay
 

@@ -1,5 +1,10 @@
-import ErrorPage from "../../business/components/ErrorPage";
+import { NotFoundPage } from "@/src/business/components/ErrorPage";
 
-export default function NotFound() {
-  return <ErrorPage />;
+/** Outside the main pages' layout, which has the header and `main`. */
+export default function LocaleNotFound() {
+  return (
+    <main>
+      <NotFoundPage />
+    </main>
+  );
 }

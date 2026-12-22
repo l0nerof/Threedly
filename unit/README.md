@@ -161,6 +161,23 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 
 - [x] Short main pages stretch to the viewport height so the footer stays at the bottom
 
+## Header (`header.spec.tsx`)
+
+- [x] Guests are offered login and signup, creators a link to add a model, other members neither
+- [x] A username saved in the settings form shows in the header at once, in lower case as the action saves it
+- [x] The catalog link is marked on the catalog and on the pages under it
+- [x] Choosing the current language does not navigate
+- [x] The mobile menu lists category groups without their categories
+- [x] The mobile menu closes when the page changes without a click on its links, as with browser Back or the editor's leave dialog
+
+## Error Page (`error-page.spec.tsx`)
+
+- [x] A failed page says that it failed, logs the error and loads again on request
+
+## Avatar Initials (`avatar.spec.ts`)
+
+- [x] Come from the first two parts of a username, and are empty for underscores only
+
 ## Models Pagination (`models-pagination.spec.tsx`)
 
 - [x] Previous and next pagination buttons render localized visible labels
@@ -324,6 +341,9 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Model detail UI             | `src/app/[locale]/(main-pages)/catalog/[slug]/components`                       | `model-detail-components.spec.tsx` | `[x] Covered` |
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`            | `[x] Covered` |
 | Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`       | `[x] Covered` |
+| Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                  | `[x] Covered` |
+| Error page                  | `src/app/[locale]/(main-pages)/error.tsx`                                       | `error-page.spec.tsx`              | `[x] Covered` |
+| Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                   | `[x] Covered` |
 | Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`       | `[x] Covered` |
 | Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`           | `[x] Covered` |
 | Model upload helpers        | `src/business/utils/modelUpload.ts`                                             | `model-upload-utils.spec.ts`       | `[x] Covered` |

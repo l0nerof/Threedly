@@ -178,9 +178,14 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Not Found (`not-found.spec.ts`)
 
-- [x] Unknown UA route renders 404 page
+- [x] Unknown UA route renders 404 page between the header and the footer
 - [x] Deeply nested unknown route renders 404 page
 - [x] Home link is visible and has a valid href
+
+## Header Navigation (`navigation.spec.ts`)
+
+- [x] The categories menu opens the catalog filtered by the chosen group
+- [x] At 390 px the mobile menu does the same and closes
 
 ## Locale (`locale.spec.ts`)
 
@@ -279,6 +284,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | Profile Library  | `/ua/profile/library`                                | `ProfileLibraryPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Profile Uploads  | `/ua/profile/uploads`                                | `ProfileUploadsPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Not Found        | `/ua/*`                                              | `NotFoundPage`        | `not-found.spec.ts`        | `[x] Covered`                   |
+| Header           | every main page                                      | `HeaderNav`           | `navigation.spec.ts`       | `[x] Covered`                   |
 | EN Home          | `/en`                                                | `EnHomePage`          | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Pricing       | `/en/pricing`                                        | `EnPricingPage`       | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Login         | `/en/login`                                          | `EnLoginPage`         | `locale.spec.ts`           | `[x] Covered`                   |

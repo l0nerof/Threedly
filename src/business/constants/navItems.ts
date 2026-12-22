@@ -1,11 +1,16 @@
-export const navItems = [
+type NavItem = {
+  name: string;
+  /** Left out for the categories, which open a menu instead. */
+  link?: string;
+};
+
+export const navItems: NavItem[] = [
   {
     name: "nav.catalog",
     link: "/catalog",
   },
   {
     name: "nav.categories",
-    link: "/categories",
   },
   {
     name: "nav.designers",
