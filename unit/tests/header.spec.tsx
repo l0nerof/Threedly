@@ -141,6 +141,7 @@ function hrefOf(name: string | RegExp) {
 
 describe("Header", () => {
   beforeEach(() => {
+    window.history.replaceState(null, "", "/en");
     mocks.pathname = "/";
     mocks.profile = null;
     mocks.routerReplaceMock.mockReset();
@@ -221,7 +222,9 @@ describe("Header", () => {
     ).toBe(current);
   });
 
-  it("changes the language only to another one", async () => {
+  it("keeps the catalog's filters in another language", async () => {
+    mocks.pathname = "/catalog";
+    window.history.replaceState(null, "", "/en/catalog?group=furniture");
     await renderHeader();
     const choose = async (name: string) => {
       fireEvent.keyDown(
@@ -235,9 +238,10 @@ describe("Header", () => {
     expect(mocks.routerReplaceMock).not.toHaveBeenCalled();
 
     await choose("Ukrainian");
-    expect(mocks.routerReplaceMock).toHaveBeenCalledExactlyOnceWith("/", {
-      locale: "ua",
-    });
+    expect(mocks.routerReplaceMock).toHaveBeenCalledExactlyOnceWith(
+      "/catalog?group=furniture",
+      { locale: "ua" },
+    );
   });
 
   describe("mobile menu", () => {

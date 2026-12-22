@@ -46,7 +46,10 @@ export function LanguageToggle({
           value={locale}
           onValueChange={(value) => {
             if (value !== locale) {
-              router.replace(pathname, { locale: value });
+              // The query holds the catalog's filters.
+              router.replace(pathname + window.location.search, {
+                locale: value,
+              });
             }
           }}
         >

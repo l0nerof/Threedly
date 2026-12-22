@@ -166,7 +166,7 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 - [x] Guests are offered login and signup, creators a link to add a model, other members neither
 - [x] A username saved in the settings form shows in the header at once, in lower case as the action saves it
 - [x] The catalog link is marked on the catalog and on the pages under it
-- [x] Choosing the current language does not navigate
+- [x] Another language keeps the catalog's filters, and choosing the current one does not navigate
 - [x] The mobile menu lists category groups without their categories
 - [x] The mobile menu closes when the page changes without a click on its links, as with browser Back or the editor's leave dialog
 
