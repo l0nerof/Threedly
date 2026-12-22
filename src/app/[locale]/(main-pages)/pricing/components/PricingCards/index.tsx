@@ -29,15 +29,19 @@ const cardIntroVariants: Variants = {
     y: 22,
     scale: 0.98,
   },
-  visible: (index: number) => ({
+  // No index with reduced motion on: the card appears at once.
+  visible: (index?: number) => ({
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: {
-      delay: index * 0.08,
-      duration: 0.52,
-      ease: [0.22, 1, 0.36, 1],
-    },
+    transition:
+      index === undefined
+        ? { duration: 0 }
+        : {
+            delay: index * 0.08,
+            duration: 0.52,
+            ease: [0.22, 1, 0.36, 1],
+          },
   }),
 };
 
@@ -58,9 +62,9 @@ function PricingCards() {
           <motion.div
             key={planKey}
             className="relative z-10 h-full"
-            custom={index}
-            initial={shouldReduceMotion ? false : "hidden"}
-            whileInView={shouldReduceMotion ? undefined : "visible"}
+            custom={shouldReduceMotion ? undefined : index}
+            initial="hidden"
+            whileInView="visible"
             viewport={{ once: true, amount: 0.35 }}
             variants={cardIntroVariants}
             whileHover={

@@ -18,6 +18,16 @@ test.describe("smoke", () => {
     await pricingPage.expectFaqVisible();
   });
 
+  test("pricing page shows the plan cards with reduced motion on", async ({
+    page,
+    pricingPage,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await pricingPage.open();
+    await pricingPage.expectLoaded();
+    await pricingPage.expectPricingCardsShown();
+  });
+
   test("root / redirects to /ua", async ({ homePage }) => {
     await homePage.open();
     await homePage.expectLoaded();

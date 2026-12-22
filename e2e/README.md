@@ -86,6 +86,7 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] Navigating from home reaches `/ua/pricing`
 - [x] The pricing page renders its primary heading
 - [x] The pricing page renders the three plan cards
+- [x] The pricing page shows the plan cards to a visitor with reduced motion on
 - [x] The pricing page renders the FAQ accordion section
 
 ## Auth (`auth.spec.ts`)
