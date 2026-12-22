@@ -10,7 +10,10 @@ function localizedName(
   row: Pick<CategoryGroupRow | CategoryRow, "name_en" | "name_ua">,
   locale: LocaleCode,
 ): string {
-  return locale === LocaleCode.Ukrainian ? row.name_ua : row.name_en;
+  // SN Pro draws the letter apostrophe (U+02BC) too high, and U+2019 right.
+  return locale === LocaleCode.Ukrainian
+    ? row.name_ua.replaceAll("\u02BC", "\u2019")
+    : row.name_en;
 }
 
 function compareByOrderThenLabel(
@@ -33,6 +36,7 @@ export function mapCategoryRowToOption(
     value: row.slug,
     label: localizedName(row, locale),
     isFeatured: Boolean(row.is_featured),
+    hasModels: row.models && row.models.length > 0,
     sortOrder: row.sort_order ?? 0,
   };
 }
@@ -51,6 +55,7 @@ export function mapCategoryGroupRowsToOptions(
           value: category.value,
           label: category.label,
           isFeatured: category.isFeatured,
+          hasModels: category.hasModels,
         }));
 
       return {

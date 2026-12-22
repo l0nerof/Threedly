@@ -10,13 +10,18 @@ export type CatalogFormatValue = (typeof catalogFormatValues)[number];
 
 export type CatalogSortValue = (typeof catalogSortValues)[number];
 
-export type CatalogFilterOption<TValue extends string = string> = {
-  value: TValue;
+export type CatalogFilterOption = {
+  value: string;
   label: string;
-  description?: string;
 };
 
-export type CatalogFilterSection = "category" | "plan" | "format";
+/** What the list is narrowed to. Whole groups and single categories never mix. */
+export type CatalogFilterValues = {
+  groups: string[];
+  categories: string[];
+  plans: CatalogPlanKey[];
+  formats: CatalogFormatValue[];
+};
 
 export type CatalogModel = Pick<
   Tables<"models">,
@@ -38,5 +43,7 @@ export type CatalogModel = Pick<
 
 export type CatalogModelsResult = {
   models: CatalogModel[];
+  /** The page these models are from: the first one when the asked one is past the end. */
+  page: number;
   totalCount: number;
 };

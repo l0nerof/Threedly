@@ -36,8 +36,7 @@ async function FilesTab({ modelId, locale }: FilesTabProps) {
               modelId={modelId}
               fileId={file.id}
               fileName={file.file_name}
-              className="shrink-0"
-              compact
+              labelClassName="hidden sm:inline"
             />
           )}
         />

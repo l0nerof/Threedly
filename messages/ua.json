@@ -142,67 +142,43 @@
       "title": "Каталог Threedly - 3D-моделі для дизайнерів",
       "description": "Шукайте 3D-моделі в каталозі Threedly за категоріями, форматом файлу та рівнем доступу."
     },
-    "title": "Швидше знаходьте 3D-моделі для робочих сцен",
+    "title": "Каталог",
+    "groupsLabel": "Групи категорій",
+    "allGroups": "Усі",
     "searchLabel": "Пошук у каталозі",
-    "searchPlaceholder": "Шукати модель, об’єкт, матеріал або сценарій використання",
-    "mobileFiltersButton": "Фільтри",
+    "searchPlaceholder": "Пошук за назвою",
+    "clearSearch": "Очистити пошук",
     "sortLabel": "Сортування",
-    "resetFilters": "Скинути",
+    "resetFilters": "Скинути фільтри",
     "activeFiltersLabel": "Активні фільтри",
-    "noActiveFilters": "Оберіть категорії, план або формат, щоб звузити вибір.",
-    "removeFilter": "Прибрати фільтр",
+    "removeFilter": "Прибрати фільтр {name}",
     "filtersPanel": {
       "title": "Фільтри",
-      "description": "Уточніть видачу під свій сценарій.",
-      "showCount": "Показати ({count})",
-      "countLoading": "..."
+      "close": "Закрити фільтри",
+      "clear": "Скинути",
+      "show": "Показати моделі",
+      "showCount": "Показати {form, select, one {{count} модель} few {{count} моделі} other {{count} моделей}}"
     },
     "filters": {
       "category": {
-        "title": "Категорія",
-        "description": "Можна вибрати кілька категорій.",
-        "empty": "Категорії зараз недоступні.",
-        "pickerButton": "Обрати категорії",
-        "pickerTitle": "Обрати категорії",
-        "pickerDescription": "Швидко знайдіть групу або категорію.",
+        "title": "Категорії",
         "searchPlaceholder": "Пошук категорій",
-        "emptySearch": "Категорій за цим запитом немає.",
-        "pickerDone": "Готово"
+        "emptySearch": "Категорій за цим запитом немає."
       },
       "plan": {
-        "title": "Мінімальний план",
-        "description": "Відсійте моделі за рівнем доступу.",
+        "title": "Доступ",
         "options": {
-          "free": {
-            "label": "Free",
-            "description": "Для старту і тестового використання."
-          },
-          "pro": {
-            "label": "Pro",
-            "description": "Для регулярної професійної роботи."
-          },
-          "max": {
-            "label": "Max",
-            "description": "Для інтенсивних студійних сценаріїв."
-          }
+          "free": "Free",
+          "pro": "Pro",
+          "max": "Max"
         }
       },
       "format": {
-        "title": "Формат файлу",
-        "description": "Швидкий відбір за потрібним форматом.",
+        "title": "Формат",
         "options": {
-          "glb": {
-            "label": "GLB",
-            "description": "Зручний для швидкого прев’ю."
-          },
-          "fbx": {
-            "label": "FBX",
-            "description": "Поширений формат для обміну між інструментами."
-          },
-          "max": {
-            "label": "MAX",
-            "description": "Формат для прямої роботи в 3ds Max."
-          }
+          "glb": "GLB",
+          "fbx": "FBX",
+          "max": "3ds Max"
         }
       }
     },
@@ -221,18 +197,26 @@
       }
     },
     "resultsArea": {
-      "ariaLabel": "Зона результатів каталогу",
-      "title": "Каталог моделей",
-      "description": "Перегляньте доступні 3D-моделі та завантажте потрібні для своїх проєктів.",
-      "count": "{count, plural, one {# модель} few {# моделі} many {# моделей} other {# моделей}}",
-      "pageOf": "Показано {from}–{to} із {total} моделей",
-      "empty": "За вашим запитом нічого не знайдено.",
-      "error": "Не вдалося завантажити моделі. Спробуйте ще раз.",
-      "paginationLabel": "Пагінація",
+      "ariaLabel": "Моделі каталогу",
+      "count": "{form, select, one {{count} модель} few {{count} моделі} other {{count} моделей}}",
+      "pageOf": "Показано {from}–{to} із {total} {form, select, one {моделі} other {моделей}}",
+      "empty": {
+        "title": "Нічого не знайшли",
+        "search": "За запитом «{search}» моделей немає. Спробуйте інше слово.",
+        "filters": "З цими фільтрами моделей немає. Приберіть частину з них.",
+        "searchAndFilters": "За запитом «{search}» з цими фільтрами моделей немає. Спробуйте інше слово або приберіть частину фільтрів.",
+        "catalog": "У каталозі поки що немає моделей.",
+        "reset": "Скинути все"
+      },
+      "error": {
+        "title": "Не вдалося завантажити моделі",
+        "description": "Перевірте інтернет і спробуйте ще раз.",
+        "retry": "Спробувати ще раз"
+      },
       "previousPage": "Попередня сторінка",
       "nextPage": "Наступна сторінка",
       "modelCard": {
-        "downloads": "{count} завантажень",
+        "downloads": "{form, select, one {{count} завантаження} few {{count} завантаження} other {{count} завантажень}}",
         "planBadge": {
           "free": "Free",
           "pro": "Pro",
@@ -240,8 +224,7 @@
         },
         "favoriteButton": "Додати в улюблені",
         "removeFavoriteButton": "Прибрати з улюблених",
-        "previewButton": "Прев'ю",
-        "downloadButton": "Завантажити"
+        "previewButton": "Прев'ю"
       }
     }
   },

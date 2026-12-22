@@ -5,7 +5,7 @@ import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
 import { CircleAlert, Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { MouseEvent } from "react";
+import { type MouseEvent, useState } from "react";
 
 type FavoriteModelButtonProps = {
   className?: string;
@@ -15,6 +15,8 @@ type FavoriteModelButtonProps = {
 function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
   const t = useTranslations("Catalog.resultsArea.modelCard");
   const feedback = useTranslations("Favorites");
+  // Only a heart that was just switched on pops, not every one on the page.
+  const [wasToggled, setWasToggled] = useState(false);
   const {
     isAuthenticated,
     isFavorite,
@@ -29,6 +31,7 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
     return null;
   }
 
+  const isOn = isFavorite && !isReadError;
   const label = isReadError
     ? feedback("retryModel")
     : isFavorite
@@ -38,8 +41,12 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    if (isReadError) void retry();
-    else toggle();
+    if (isReadError) {
+      void retry();
+      return;
+    }
+    setWasToggled(true);
+    toggle();
   };
 
   return (
@@ -50,19 +57,27 @@ function FavoriteModelButton({ className, modelId }: FavoriteModelButtonProps) {
       title={isReadError ? feedback(`errors.${readErrorCode}`) : undefined}
       disabled={isPending}
       onClick={handleClick}
-      variant="ghost"
-      size="icon-sm"
+      variant={isOn ? "default" : "outline"}
+      size="icon"
       className={cn(
-        "rounded-full bg-black/30 text-white backdrop-blur-sm hover:bg-black/50 hover:text-white",
-        isFavorite && "bg-primary text-primary-foreground hover:bg-primary/90",
+        // The colour stays while a change is being saved.
+        "disabled:opacity-100",
+        isOn &&
+          "disabled:bg-primary disabled:text-primary-foreground disabled:inset-shadow-lip",
         className,
       )}
     >
       {isReadError ? (
-        <CircleAlert className="size-4" aria-hidden />
+        <CircleAlert className="text-destructive size-5" aria-hidden />
       ) : (
         <Heart
-          className={cn("size-4", isFavorite && "fill-current")}
+          className={cn(
+            "size-5",
+            isOn && "fill-current",
+            isOn &&
+              wasToggled &&
+              "ease-spring motion-safe:animate-in motion-safe:zoom-in-50 duration-500",
+          )}
           aria-hidden
         />
       )}

@@ -8,8 +8,8 @@ test.describe("header navigation", () => {
   }) => {
     await homePage.open();
     await headerNav.openCategoryGroup("Меблі");
-    await catalogPage.expectLoaded();
-    await catalogPage.expectActiveCategoryChip("Меблі");
+    await catalogPage.expectLoaded("Меблі");
+    await catalogPage.expectCurrentGroup("Меблі");
   });
 
   test("the mobile menu opens a filtered catalog and closes", async ({
@@ -22,8 +22,8 @@ test.describe("header navigation", () => {
     await homePage.open();
     await headerNav.openMobileCategoryGroup("Меблі");
     await expect(headerNav.mobileMenu).toBeHidden();
-    await catalogPage.expectLoaded();
-    await catalogPage.expectActiveCategoryChip("Меблі");
+    await catalogPage.expectLoaded("Меблі");
+    await catalogPage.expectCurrentGroup("Меблі");
   });
 
   test("a page opens at its top and Back returns to the old place, both without a glide", async ({

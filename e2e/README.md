@@ -197,15 +197,15 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Catalog (`catalog.spec.ts`)
 
-- [x] `/ua/catalog` renders the catalog heading and search input
-- [x] Desktop viewport shows the filter sidebar shell
-- [x] Mobile viewport opens the filter sheet from the toolbar
-- [x] `/ua/catalog?category=chairs` preselects the matching category chip
-- [x] `/ua/catalog?group=furniture` preselects the matching group chip
+- [x] At 390 px the filters drawer narrows the list, and the filters come off one by one or together
+- [x] A category group keeps the search, and Back returns to all the groups
+- [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
+- [x] Paging shows every model once
+- [x] Every page opens from the top of the list, a short last one too
+- [x] An empty list leads back to the whole catalog
 
 ## Known Gaps
 
-- [ ] No catalog result-card filtering assertions yet
 - [ ] No external SMTP delivery, full-hour email-token expiry or cross-device recovery coverage
 - [ ] No avatar transport-failure or partial-operation recovery coverage
 - [ ] No browser coverage for interruption after measured upload bytes, lost Storage copy responses, cancellation races or expired cover URLs

@@ -64,7 +64,7 @@ function ModelsPagination({
   const showLastPage = pageWindow[pageWindow.length - 1] < totalPages;
 
   return (
-    <div className="flex flex-col items-center sm:flex-row sm:justify-between">
+    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
       <p className="text-muted-foreground shrink-0 text-sm">{pageOfLabel}</p>
 
       <Pagination className="sm:justify-end">

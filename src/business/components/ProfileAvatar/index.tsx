@@ -1,7 +1,9 @@
 import { UserIcon } from "lucide-react";
 import Image from "next/image";
 import { cn } from "../../../shared/utils/cn";
-import { avatarInitials, avatarTone } from "../../utils/avatar";
+import { CLAY_TONES } from "../../constants/clay";
+import { avatarInitials } from "../../utils/avatar";
+import { pickClay } from "../../utils/pickClay";
 import { resolveAvatarPublicUrl } from "../../utils/supabase/storage";
 
 type ProfileAvatarProps = {
@@ -31,7 +33,7 @@ function ProfileAvatar({
         "bg-muted text-muted-foreground rounded-blob @container relative flex size-20 shrink-0 items-center justify-center overflow-hidden",
         !avatarPublicUrl &&
           initials && [
-            avatarTone(username ?? ""),
+            pickClay(CLAY_TONES, username ?? ""),
             "text-foreground inset-shadow-puff",
           ],
         className,

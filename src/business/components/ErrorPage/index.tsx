@@ -1,10 +1,10 @@
 "use client";
 
+import { NotFoundArt, UnexpectedArt } from "@/src/business/components/ClayArt";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { NotFoundArt, UnexpectedArt } from "./ClayArt";
 
 type ErrorLayoutProps = {
   art: ReactNode;

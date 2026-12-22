@@ -27,7 +27,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - `bg-primary` is the same clay red in both themes, with cream text on it. `text-primary` resolves to `--primary-text` instead (through `--text-color-primary`), a red that keeps WCAG AA contrast on the page in both themes.
 - Borders and input outlines are translucent ink, so they sit right on any surface.
 - Focus rings use the ink colour, not the red.
-- Plan and format badges use the clay tones with ink text (cream text in dark).
+- Plan badges use the clay tones with ink text (cream text in dark). A card's format badge is a quiet `muted` one, so that only the plans are told apart by colour.
 - `tone-red`, `tone-blue`, `tone-yellow` and `tone-green` are pale clays (deep ones in dark) that take the same text. Avatars without a picture show initials on one of them, picked by the username. `logo-tile` is the navy tile behind the logo's pyramid.
 
 ## Type
@@ -38,7 +38,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Shape, Depth and Motion
 
-- Buttons, chips and segmented controls are pills. Fields and menus use `rounded-2xl`, cards `rounded-3xl`. A person's avatar is a hand-rolled pebble (`rounded-blob`).
+- Buttons, chips and segmented controls are pills. Fields and menus use `rounded-2xl`, cards `rounded-3xl` (model cards `rounded-4xl` from `sm`). A person's avatar is a hand-rolled pebble (`rounded-blob`).
 - Shadows are soft and tinted with the ink colour (`shadow-sm` to `shadow-2xl`).
 - Clay relief comes from inset shadows: `inset-shadow-puff` (raised), `inset-shadow-pressed` (pressed in), `inset-shadow-lip` with `shadow-glow` for the red button.
 - `ease-spring` is the spring for presses and lifts. Motion follows `prefers-reduced-motion`.
@@ -48,7 +48,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 - The header is one clay bar that floats over every main page. `<html>` has a matching scroll padding, so anchors and focused fields stop below it.
 - From `lg` the bar holds the navigation, and «Категорії» opens a panel as wide as the bar with every category group and its featured categories. Below `lg` a burger opens one card over its corner with the account, the same links, the theme and the language.
-- A category group keeps the same clay ball in both menus (`CATEGORY_GROUP_CLAYS`).
+- A category group keeps the same clay ball in both menus and in the catalog (`CATEGORY_GROUP_CLAYS`, `CLAY_TONES`).
 - Guests see login and signup, creators «Додати модель», and members their avatar, with the username and plan from `xl`.
 - The footer is a quiet slab: logo, copyright, legal links. The theme and language switches live only in the header.
 
@@ -56,6 +56,15 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 - An unknown address shows "404" rolled out of clay coils, whose ring hops. A page that failed shows a clay exclamation mark that rocks, says that it did not load and offers to try again.
 - Both keep the header and the footer. The figures are SVG and CSS, hidden from screen readers, and stand still under reduced motion.
+
+## Catalog and Model Card
+
+- A model card is one clay slab and one link: the link in its title covers the card, and the heart and the buttons lie above it. The plan is a slightly turned sticker on the picture.
+- The picture stands in a well. The well is neutral in the light theme. In the dark one it takes a clay tone picked by the model's slug (`pickClay`), so a model keeps its colour on every page.
+- The catalog has no sidebar at any width: a title, the search, the category groups as chips, the filters that are on, then the models. A single picked group or category names the page.
+- Chips act at once. The drawer behind «Фільтри» waits for its red button, which says how many models the picks leave.
+- Groups and categories without published models are not offered, unless the address already picks them.
+- An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
 
 ## Rollout
 

@@ -37,7 +37,7 @@ The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16
 Seventeen added checks cover:
 
 - `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, reset and unmount without a late navigation.
-- Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections.
+- Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 - Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
 - `carousel.spec.tsx`: real Embla initialization, empty/single/multiple slides, button/keyboard navigation and reInit that changes scroll limits while retaining the same selected index.
 
@@ -117,14 +117,41 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 
 ## Catalog UI Shell (`catalog-shell.spec.tsx`)
 
-- [x] Mobile filter sheet opens from the catalog toolbar
-- [x] Local filter state updates without any real data filtering
-- [x] Category groups can be selected and pushed to the URL
-- [x] Reset returns the shell to its default local state
-- [x] Initial category from route state appears in the active filter UI
-- [x] Initial group from route state appears in the active filter UI
-- [x] Catalog query keys include group filters
-- [x] Catalog filter helpers flatten grouped category options
+The real page, messages and query client; only routing, the catalog's two actions and the signed-in user are controlled.
+
+- [x] A single picked group or category names the page
+- [x] Group chips keep the search and the other filters, leave the page number behind and mark what is picked
+- [x] Groups and categories without models are left out, unless the address picks them
+- [x] The filters drawer applies its picks together, opens with the applied ones and forgets the rest
+- [x] The drawer counts what the picks would leave, and still applies them when they cannot be counted
+- [x] Whole groups and single categories replace each other
+- [x] The drawer's Reset clears the picks without applying them
+- [x] The search through categories appears from 12 of them and matches the names of categories and groups
+- [x] Applied filters come off one by one or together, without the search, the order and a single group
+- [x] Clearing the search keeps the focus in its field, and Enter leads to the models
+- [x] The sort menu marks the current order and keeps the usual one out of the address
+- [x] The list is busy until its models arrive and starts each page from its top
+- [x] The page number in the address is checked, and one past the end shows the first page
+- [x] An empty list says why and can be reset, and a failed one can be asked for again
+- [x] The focus moves to the list when the pressed control goes away
+
+## Catalog Data (`catalog-actions.spec.ts`)
+
+- [x] Category groups resolve to their categories before the models are filtered
+- [x] Every order ends with the model's ID, so models that are equal otherwise never change pages
+- [x] A page past the end answers with the first one and the same filters, and other database errors are not hidden
+- [x] Model details carry the creator's profile and public file addresses
+
+## Catalog Filters and Categories (`catalog-filters-utils.spec.ts`, `category-utils.spec.ts`)
+
+- [x] Single categories in the address win over whole groups, and unknown plans and formats are dropped
+- [x] A group keeps its place, and with it its clay, when others are left out
+- [x] Unknown slugs become readable labels
+- [x] Categories say whether they have models, and Ukrainian names use the apostrophe that the font draws right
+
+## Plural Forms (`plural-form.spec.ts`)
+
+- [x] Counts take the right Ukrainian and English forms of the noun
 
 ## Designers Actions (`designers-action.spec.ts`)
 
@@ -247,7 +274,7 @@ The live Storage/RPC diagnostic is separate from these unit tests. Next.js cooki
 - [x] Starts the attachment only after action success and removes the temporary link
 - [x] Invalidates the existing catalog/designer caches and refreshes server data without touching unrelated query data
 - [x] Prevents duplicate pending requests and allows another attempt afterward
-- [x] Passes explicit file IDs and labels compact controls with the actual filename
+- [x] Passes explicit file IDs and names the file even when the label is hidden
 - [x] Shows every typed action error and rejected-action failures without downloading or refreshing
 - [x] Renders real EN/UA messages using the actual toast UI and query client
 
@@ -333,6 +360,10 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | --------------------------- | ------------------------------------------------------------------------------- | ---------------------------------- | ------------- |
 | Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`               | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`           | `[x] Covered` |
+| Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`          | `[x] Covered` |
+| Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`    | `[x] Covered` |
+| Category names              | `src/business/utils/categories.ts`                                              | `category-utils.spec.ts`           | `[x] Covered` |
+| Plural forms                | `src/business/utils/pluralForm.ts`                                              | `plural-form.spec.ts`              | `[x] Covered` |
 | Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                       | `[x] Covered` |
 | Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`         | `[x] Covered` |
 | Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`         | `[x] Covered` |

@@ -26,6 +26,9 @@ const SORT_COLUMN: Record<
   downloads: [{ column: "download_count", ascending: false }],
 };
 
+/** PostgREST's answer to a page past the end. */
+const RANGE_NOT_SATISFIABLE = "PGRST103";
+
 const MODEL_LIST_SELECT =
   "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, minimum_plan, file_format, download_count, is_featured, published_at";
 
@@ -44,15 +47,18 @@ type FetchCatalogModelsParams = FilterParams & {
   sort?: CatalogSortValue;
 };
 
-export async function fetchCatalogModels({
-  page,
-  sort = catalogSortValues[0],
-  search,
-  groups,
-  categories,
-  plans,
-  formats,
-}: FetchCatalogModelsParams): Promise<CatalogModelsResult> {
+export async function fetchCatalogModels(
+  params: FetchCatalogModelsParams,
+): Promise<CatalogModelsResult> {
+  const {
+    page,
+    sort = catalogSortValues[0],
+    search,
+    groups,
+    categories,
+    plans,
+    formats,
+  } = params;
   const supabase = await createClient();
 
   const from = (page - 1) * CATALOG_PAGE_SIZE;
@@ -89,7 +95,7 @@ export async function fetchCatalogModels({
 
   if (categoryIds) {
     if (categoryIds.length === 0) {
-      return { models: [], totalCount: 0 };
+      return { models: [], page: 1, totalCount: 0 };
     }
 
     query = query.in("category_id", categoryIds);
@@ -103,6 +109,10 @@ export async function fetchCatalogModels({
   // would show twice and some never.
   const { data, count, error } = await query.order("id");
 
+  if (error?.code === RANGE_NOT_SATISFIABLE && page > 1) {
+    return fetchCatalogModels({ ...params, page: 1 });
+  }
+
   if (error) {
     throw new Error(error.message);
   }
@@ -113,6 +123,7 @@ export async function fetchCatalogModels({
         ...model,
         cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
       })) ?? [],
+    page,
     totalCount: count ?? 0,
   };
 }

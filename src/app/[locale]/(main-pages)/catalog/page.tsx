@@ -36,11 +36,14 @@ export default async function CatalogPage({ params }: Props) {
 
   const supabase = await createClient();
 
+  // One published model per category is enough to know it is not empty.
   const { data: categoryGroupsData } = await supabase
     .from("category_groups")
     .select(
-      "id, slug, name_ua, name_en, sort_order, categories(id, slug, name_ua, name_en, sort_order, is_featured)",
+      "id, slug, name_ua, name_en, sort_order, categories(id, slug, name_ua, name_en, sort_order, is_featured, models(id))",
     )
+    .eq("categories.models.status", "published")
+    .limit(1, { referencedTable: "categories.models" })
     .order("sort_order", { ascending: true });
 
   const categoryGroups = mapCategoryGroupRowsToOptions(

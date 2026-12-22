@@ -6,12 +6,11 @@ import {
   modelDownloadQueryKeys,
 } from "@/src/business/constants/modelDownload";
 import { Button } from "@/src/shared/components/Button";
-import { cn } from "@/src/shared/utils/cn";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useRef, useTransition } from "react";
+import { type ComponentProps, useRef, useTransition } from "react";
 import { toast } from "sonner";
 
 type DownloadModelButtonProps = {
@@ -19,7 +18,9 @@ type DownloadModelButtonProps = {
   fileId?: string;
   fileName?: string;
   className?: string;
-  compact?: boolean;
+  /** Where the button is narrow, it can hide its label and keep the icon. */
+  labelClassName?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
 };
 
 function DownloadModelButton({
@@ -27,7 +28,8 @@ function DownloadModelButton({
   fileId,
   fileName,
   className,
-  compact = false,
+  labelClassName,
+  variant,
 }: DownloadModelButtonProps) {
   const t = useTranslations("Downloads");
   const router = useRouter();
@@ -76,8 +78,9 @@ function DownloadModelButton({
   return (
     <Button
       type="button"
+      variant={variant}
       size="sm"
-      className={cn("rounded-xl", className)}
+      className={className}
       disabled={isPending}
       aria-busy={isPending}
       aria-label={
@@ -94,7 +97,7 @@ function DownloadModelButton({
       ) : (
         <Download className="size-4" aria-hidden />
       )}
-      <span className={compact ? "hidden sm:inline" : undefined}>
+      <span className={labelClassName}>
         {isPending ? t("pending") : t("button")}
       </span>
     </Button>

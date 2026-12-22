@@ -154,6 +154,44 @@ describe("catalog actions", () => {
         expect(mocks.modelOrderMock).toHaveBeenLastCalledWith("id");
       },
     );
+
+    it("is the first one, with the same filters, when the asked one is past the end", async () => {
+      mockListAnswers(
+        {
+          count: null,
+          data: null,
+          error: {
+            code: "PGRST103",
+            message: "Requested range not satisfiable",
+          },
+        },
+        { count: 1, data: [model], error: null },
+      );
+
+      const result = await fetchCatalogModels({ page: 99, plans: ["pro"] });
+
+      expect(result).toEqual({ models: [model], page: 1, totalCount: 1 });
+      expect(mocks.modelRangeMock.mock.calls).toEqual([
+        [1176, 1187],
+        [0, 11],
+      ]);
+      expect(mocks.modelInMock.mock.calls).toEqual([
+        ["minimum_plan", ["pro"]],
+        ["minimum_plan", ["pro"]],
+      ]);
+    });
+
+    it("fails when the database does", async () => {
+      mockListAnswers({
+        count: null,
+        data: null,
+        error: { code: "57014", message: "statement timeout" },
+      });
+
+      await expect(fetchCatalogModels({ page: 2 })).rejects.toThrow(
+        "statement timeout",
+      );
+    });
   });
 
   it("loads model detail data with the real creator profile", async () => {

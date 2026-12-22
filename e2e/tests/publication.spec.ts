@@ -383,7 +383,7 @@ test.describe("publication editor — local demo", () => {
         });
         await page.goto("/ua/catalog");
         await page
-          .getByRole("textbox", { name: "Пошук у каталозі" })
+          .getByRole("searchbox", { name: "Пошук у каталозі" })
           .fill(publicationFixture.titleUa);
         const model = page.getByRole("article").filter({
           has: page.getByRole("heading", {

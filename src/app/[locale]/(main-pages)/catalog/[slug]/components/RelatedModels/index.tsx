@@ -1,8 +1,8 @@
 import { fetchCatalogModels } from "@/src/app/[locale]/(main-pages)/catalog/actions";
-import CatalogModelCard from "@/src/app/[locale]/(main-pages)/catalog/components/CatalogModelCard";
+import ModelCard from "@/src/business/components/ModelCard";
 import { Link } from "@/src/i18n/routing";
 import { ChevronRight } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 type RelatedModelsProps = {
   currentSlug: string;
@@ -10,7 +10,6 @@ type RelatedModelsProps = {
 
 async function RelatedModels({ currentSlug }: RelatedModelsProps) {
   const t = await getTranslations("ModelPage.relatedModels");
-  const locale = await getLocale();
 
   const { models } = await fetchCatalogModels({ page: 1, sort: "curated" });
 
@@ -35,7 +34,7 @@ async function RelatedModels({ currentSlug }: RelatedModelsProps) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {related.map((model) => (
-          <CatalogModelCard key={model.id} model={model} locale={locale} />
+          <ModelCard key={model.id} model={model} />
         ))}
       </div>
     </section>

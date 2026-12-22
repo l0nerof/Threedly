@@ -1,4 +1,4 @@
-import CatalogModelCard from "@/src/app/[locale]/(main-pages)/catalog/components/CatalogModelCard";
+import ModelCard from "@/src/business/components/ModelCard";
 import { DESIGNER_PLAN_BADGE } from "@/src/business/constants/designersConfig";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { Link } from "@/src/i18n/routing";
@@ -224,11 +224,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
           {models.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {models.map((model) => (
-                <CatalogModelCard
-                  key={model.id}
-                  model={model}
-                  locale={locale}
-                />
+                <ModelCard key={model.id} model={model} />
               ))}
             </div>
           ) : (

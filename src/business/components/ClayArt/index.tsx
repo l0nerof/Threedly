@@ -130,6 +130,59 @@ export function NotFoundArt() {
   );
 }
 
+const STONE =
+  "M30 135 C30 97 60 72 98 72 C140 72 170 98 170 134 C170 164 141 182 100 182 C59 182 30 165 30 135 Z";
+
+/** A puzzled stone for an empty list: it rocks, then hops to look further. */
+export function NothingFoundArt() {
+  return (
+    <svg
+      viewBox="0 66 200 140"
+      aria-hidden
+      className="h-28 w-auto overflow-visible sm:h-32"
+    >
+      <GroundShadow
+        cx={100}
+        rx={56}
+        className="motion-safe:animate-clay-hop-shadow"
+      />
+      <g
+        style={{ transformOrigin: "100px 190px" }}
+        className="motion-safe:animate-clay-hop"
+      >
+        <g
+          fill="currentColor"
+          style={{ transformOrigin: "100px 190px" }}
+          className="text-chart-2 motion-safe:animate-clay-rock"
+        >
+          <path
+            d={STONE}
+            transform="translate(0 8)"
+            className="[fill:color-mix(in_oklab,currentColor,black_24%)]"
+          />
+          <path d={STONE} />
+          <ellipse
+            cx={64}
+            cy={104}
+            rx={13}
+            ry={8}
+            transform="rotate(-38 64 104)"
+            className="fill-white/40"
+          />
+          <text
+            x={104}
+            y={151}
+            textAnchor="middle"
+            className="fill-primary-foreground text-6xl font-extrabold"
+          >
+            ?
+          </text>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 /** A clay exclamation mark that rocks on its dot, with two crumbs beside it. */
 export function UnexpectedArt() {
   return (

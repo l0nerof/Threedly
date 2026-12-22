@@ -37,7 +37,7 @@ export default function ModelDetailHero({
           planLabel={plan}
           formatLabel={format}
           titleHeadingLevel={1}
-          titleClassName="text-2xl font-extrabold sm:text-3xl"
+          titleClassName="text-2xl font-extrabold tracking-tight sm:text-3xl"
           className="rounded-2xl p-6 sm:p-6"
           meta={meta}
           showActionsDivider

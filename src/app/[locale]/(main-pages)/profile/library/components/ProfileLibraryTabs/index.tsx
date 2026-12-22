@@ -58,11 +58,9 @@ function EmptyState({
 
 function ModelGrid({
   empty,
-  locale,
   models,
 }: {
   empty: EmptyStateProps;
-  locale: LocaleCode;
   models: CatalogModel[];
 }) {
   if (models.length === 0) {
@@ -72,13 +70,7 @@ function ModelGrid({
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {models.map((model) => (
-        <ModelCard
-          key={model.id}
-          model={model}
-          locale={locale}
-          className="h-full"
-          linkClassName="block h-full"
-        />
+        <ModelCard key={model.id} model={model} />
       ))}
     </div>
   );
@@ -198,7 +190,6 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
               ) : (
                 <ModelGrid
                   models={library.models}
-                  locale={locale}
                   empty={{
                     ctaHref: "/catalog",
                     ctaLabel: t("primaryCta"),
