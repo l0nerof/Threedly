@@ -61,7 +61,7 @@ function DesignersFilters({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="text-lg font-semibold tracking-tight">{t("title")}</h2>
+          <h2 className="text-lg">{t("title")}</h2>
           <p className="text-muted-foreground text-sm leading-6">
             {t("description")}
           </p>

@@ -48,7 +48,7 @@ function HowItWorks() {
             </span>
             <h2
               id="how-it-works-title"
-              className="max-w-lg text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl"
+              className="max-w-lg text-3xl leading-tight text-balance sm:text-5xl"
             >
               {t("title")}
             </h2>

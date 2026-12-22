@@ -78,7 +78,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
             <p className="text-muted-foreground text-sm font-medium">
               @{username}
             </p>
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-5xl">
+            <h1 className="text-3xl leading-tight [overflow-wrap:anywhere] break-words sm:text-5xl">
               {t("notFound.title", { username })}
             </h1>
             <p className="text-muted-foreground max-w-2xl text-base leading-7">
@@ -149,7 +149,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
                 <h1
                   id="designer-profile-title"
-                  className="max-w-full text-4xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] break-words sm:text-5xl lg:text-6xl"
+                  className="max-w-full text-4xl leading-tight [overflow-wrap:anywhere] break-words sm:text-5xl lg:text-6xl"
                 >
                   {t("hero.title", { username: designer.username })}
                 </h1>
@@ -175,9 +175,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
 
           <aside className="border-border/60 bg-surface-elevated/75 flex flex-col justify-between gap-6 rounded-[1.5rem] border p-5">
             <div className="flex flex-col gap-2">
-              <h2 className="text-xl font-semibold tracking-tight">
-                {t("panel.title")}
-              </h2>
+              <h2 className="text-xl">{t("panel.title")}</h2>
               <p className="text-muted-foreground text-sm leading-6">
                 {models.length > 0
                   ? t("panel.withModels")
@@ -211,10 +209,7 @@ export default async function DesignerPage({ params, searchParams }: Props) {
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex max-w-3xl flex-col gap-2">
-              <h2
-                id="designer-models-title"
-                className="text-2xl font-semibold tracking-tight sm:text-3xl"
-              >
+              <h2 id="designer-models-title" className="text-2xl sm:text-3xl">
                 {t("models.title")}
               </h2>
               <p className="text-muted-foreground text-base leading-7">

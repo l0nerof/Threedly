@@ -42,7 +42,7 @@ async function Hero() {
               {t("eyebrow")}
             </p>
 
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            <h1 className="max-w-4xl text-4xl text-balance sm:text-6xl">
               {t("titleStart")}{" "}
               <span className="font-serif italic">{t("titleAccent")}</span>{" "}
               {t("titleEnd")}

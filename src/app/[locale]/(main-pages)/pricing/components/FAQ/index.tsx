@@ -17,9 +17,7 @@ async function FAQ() {
           <p className="text-primary text-xs font-medium tracking-[0.18em] uppercase">
             {t("faqEyebrow")}
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            {t("faqTitle")}
-          </h2>
+          <h2 className="text-2xl text-balance sm:text-3xl">{t("faqTitle")}</h2>
           <p className="text-muted-foreground text-sm leading-7 sm:text-base">
             {t("faqSubtitle")}
           </p>

@@ -21,7 +21,7 @@ function ErrorPage() {
           loop={false}
           showCursor={false}
           typingSpeed={35}
-          className="text-3xl font-semibold sm:text-5xl"
+          className="text-3xl sm:text-5xl"
         />
 
         <p className="text-muted-foreground text-base sm:text-lg">

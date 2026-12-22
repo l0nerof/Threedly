@@ -24,7 +24,7 @@ export default function ModelDetailOverview({
   return (
     <div className="grid items-start gap-8 p-6 lg:grid-cols-[1fr_1fr]">
       <div className="flex flex-col gap-[10px]">
-        <h2 className="text-lg font-semibold">{aboutTitle}</h2>
+        <h2 className="text-lg">{aboutTitle}</h2>
         {description ? (
           <div className="text-muted-foreground flex flex-col gap-3 text-sm leading-relaxed">
             {description.split("\n\n").map((paragraph, i) => (
@@ -36,7 +36,7 @@ export default function ModelDetailOverview({
         )}
       </div>
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{designerTitle}</h2>
+        <h2 className="text-lg">{designerTitle}</h2>
         {creator ? (
           <div className="flex items-center gap-3">
             <div className="bg-muted text-muted-foreground relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full">

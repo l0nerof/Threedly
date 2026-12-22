@@ -37,14 +37,14 @@ export default function ModelDetailHero({
           planLabel={plan}
           formatLabel={format}
           titleHeadingLevel={1}
-          titleClassName="text-2xl sm:text-3xl"
+          titleClassName="text-2xl font-extrabold sm:text-3xl"
           className="rounded-2xl p-6 sm:p-6"
           meta={meta}
           showActionsDivider
           actions={actions}
         />
         <div className="bg-surface-elevated flex flex-col gap-3 rounded-2xl p-6">
-          <h2 className="text-base font-semibold">{specificationsTitle}</h2>
+          <h2 className="text-base">{specificationsTitle}</h2>
         </div>
         <div
           className={`flex items-start gap-[10px] rounded-[10px] border px-4 py-3 ${PLAN_BADGE_COLORS[plan] ?? "text-muted-foreground bg-muted border-border/60"}`}

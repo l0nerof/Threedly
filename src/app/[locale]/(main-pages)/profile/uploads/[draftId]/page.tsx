@@ -34,7 +34,7 @@ export default async function PublicationPage({
   if (!result.ok || !account.ok)
     return (
       <section className="space-y-4">
-        <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
+        <h1 className="text-2xl">{t("editTitle")}</h1>
         <p role="alert">
           {t(!result.ok ? `errors.${result.error}` : "errors.generic")}
         </p>

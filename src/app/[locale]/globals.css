@@ -4,6 +4,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Stands in until SN Pro loads: Arial with SN Pro's width and line height, so
+ * the text does not move. next/font makes this itself for the fonts it has
+ * metrics for, and SN Pro is not one of them.
+ */
+@font-face {
+  font-family: "SN Pro Fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+  ascent-override: 96.6%;
+  descent-override: 30.9%;
+  line-gap-override: 0%;
+}
+
+/*
  * «Глина» (clay), the approved design direction: see docs/design-direction.md.
  * Light theme: the «Ретро» palette. Dark theme (.dark): «Кольорова».
  */
@@ -49,10 +63,6 @@
   --sidebar-accent-foreground: #15274d;
   --sidebar-border: rgb(21 39 77 / 0.14);
   --sidebar-ring: #15274d;
-  --font-sans: Rubik, sans-serif;
-  --font-display: Unbounded, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
   --radius: 0.75rem;
   /* Soft clay shadows, tinted with the ink colour. */
   --shadow-2xs: 0 1px 1px rgb(21 39 77 / 0.05);
@@ -231,7 +241,6 @@
   --color-format-obj-bg: var(--format-obj-bg);
 
   --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
@@ -292,9 +301,15 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Pages set only a heading's size. SN Pro's word spaces are wide for it. */
   h1,
   h2 {
-    @apply font-display;
+    @apply font-extrabold tracking-tight;
+    word-spacing: -0.07em;
+  }
+  /* The serif accent in a heading keeps its own word spaces. */
+  :is(h1, h2) .font-serif {
+    word-spacing: normal;
   }
 }
 

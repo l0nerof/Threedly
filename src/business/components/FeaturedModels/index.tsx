@@ -23,9 +23,7 @@ async function FeaturedModels() {
             <p className="text-primary text-xs font-medium tracking-[0.18em] uppercase">
               {t("eyebrow")}
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t("title")}
-            </h2>
+            <h2 className="text-3xl sm:text-4xl">{t("title")}</h2>
           </div>
           <Button variant="outline" asChild className="shrink-0">
             <Link href="/catalog">{t("viewAll")}</Link>

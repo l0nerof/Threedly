@@ -35,7 +35,7 @@ export default async function PricingPage({ params }: Props) {
           </Badge>
 
           <div className="space-y-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            <h1 className="text-4xl text-balance sm:text-6xl">
               {t("titleStart")}{" "}
               <span className="font-serif italic">{t("titleAccent")}</span>{" "}
               {t("titleEnd")}

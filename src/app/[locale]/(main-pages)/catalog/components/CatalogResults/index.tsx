@@ -83,9 +83,7 @@ function CatalogResults({
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex max-w-2xl flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t("title")}
-          </h2>
+          <h2 className="text-2xl sm:text-3xl">{t("title")}</h2>
           <p className="text-muted-foreground text-sm leading-6 sm:text-base">
             {t("description")}
           </p>

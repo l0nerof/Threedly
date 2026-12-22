@@ -31,9 +31,9 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Type
 
-- Unbounded (`font-display`) sets headings: `h1` and `h2` get it from the base layer, and card, dialog and sheet titles use it too.
-- Rubik (`font-sans`) sets everything else.
-- Both load through `next/font/google` with the `cyrillic` subset.
+- SN Pro (`font-sans`) sets all text. The owner chose it for its plain, restrained look; Unbounded, tried first for headings, felt futuristic.
+- Headings are SN Pro at weight 800. `h1` and `h2` get the weight, tracking and word spacing from the base layer in `globals.css`, so a page sets only their size. Card, dialog and sheet titles are `font-extrabold` too.
+- SN Pro loads through `next/font/google` with the `cyrillic` subset. Next has no fallback metrics for it, so `globals.css` sizes an Arial stand-in (`SN Pro Fallback`) by hand.
 
 ## Shape, Depth and Motion
 

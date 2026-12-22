@@ -72,7 +72,7 @@ function EditorContents(props: PublicationEditorProps) {
           <PublicationPreview editor={editor} ownerId={props.ownerId} />
         )}
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="text-2xl">
         {t(
           editor.lifecycle === "published"
             ? "publishedTitle"
@@ -128,7 +128,7 @@ function EditorContents(props: PublicationEditorProps) {
               className="space-y-4 xl:sticky xl:top-6"
             >
               <div className="space-y-2">
-                <h2 className="font-semibold">{t("readiness.title")}</h2>
+                <h2>{t("readiness.title")}</h2>
                 <p className="text-muted-foreground text-sm" role="status">
                   {t("readiness.progress", {
                     complete: editor.readiness.completed,

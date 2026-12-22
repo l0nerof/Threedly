@@ -40,7 +40,7 @@ function ForWho() {
           </span>
           <h2
             id="for-who-title"
-            className="max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl"
+            className="max-w-3xl text-3xl text-balance sm:text-5xl"
           >
             {t("title")}
           </h2>
