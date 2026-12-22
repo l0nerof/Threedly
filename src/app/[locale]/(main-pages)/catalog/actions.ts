@@ -99,7 +99,9 @@ export async function fetchCatalogModels({
     query = query.order(column, { ascending });
   }
 
-  const { data, count, error } = await query;
+  // Models that sort equal could otherwise swap places between two pages: some
+  // would show twice and some never.
+  const { data, count, error } = await query.order("id");
 
   if (error) {
     throw new Error(error.message);

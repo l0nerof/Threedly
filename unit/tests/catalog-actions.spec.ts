@@ -1,7 +1,9 @@
 import {
+  fetchCatalogModels,
   fetchCatalogModelsCount,
   fetchModelBySlug,
 } from "@/src/app/[locale]/(main-pages)/catalog/actions";
+import { catalogSortValues } from "@/src/business/constants/catalogConfig";
 import { vi } from "vitest";
 import { beforeEach, describe, expect, it } from "../fixtures";
 
@@ -14,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   modelSelectMock: vi.fn(),
   modelEqMock: vi.fn(),
   modelInMock: vi.fn(),
+  modelOrderMock: vi.fn(),
+  modelRangeMock: vi.fn(),
   modelSingleMock: vi.fn(),
 }));
 
@@ -44,6 +48,35 @@ function createCountQuery() {
   mocks.modelInMock.mockReturnValue(query);
 
   return query;
+}
+
+type ListAnswer = {
+  count: number | null;
+  data: { cover_image_path: string; id: string }[] | null;
+  error: { code: string; message: string } | null;
+};
+
+/** What the database answers to the requests for a page, in turn. */
+function mockListAnswers(...answers: ListAnswer[]) {
+  const query: {
+    eq: typeof mocks.modelEqMock;
+    in: typeof mocks.modelInMock;
+    order: typeof mocks.modelOrderMock;
+    range: typeof mocks.modelRangeMock;
+    then: Promise<ListAnswer | undefined>["then"];
+  } = {
+    eq: mocks.modelEqMock,
+    in: mocks.modelInMock,
+    order: mocks.modelOrderMock,
+    range: mocks.modelRangeMock,
+    then: (...args) => Promise.resolve(answers.shift()).then(...args),
+  };
+
+  mocks.modelSelectMock.mockReturnValue(query);
+  mocks.modelEqMock.mockReturnValue(query);
+  mocks.modelInMock.mockReturnValue(query);
+  mocks.modelOrderMock.mockReturnValue(query);
+  mocks.modelRangeMock.mockReturnValue(query);
 }
 
 describe("catalog actions", () => {
@@ -106,6 +139,21 @@ describe("catalog actions", () => {
       "category-chairs",
       "category-sofas",
     ]);
+  });
+
+  describe("a page of models", () => {
+    const model = { cover_image_path: "/cover.webp", id: "model-1" };
+
+    it.each(catalogSortValues)(
+      "never leaves the order of equal models to chance: %s",
+      async (sort) => {
+        mockListAnswers({ count: 1, data: [model], error: null });
+
+        await fetchCatalogModels({ page: 1, sort });
+
+        expect(mocks.modelOrderMock).toHaveBeenLastCalledWith("id");
+      },
+    );
   });
 
   it("loads model detail data with the real creator profile", async () => {
