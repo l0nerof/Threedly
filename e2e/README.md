@@ -213,6 +213,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
 - [x] Paging shows every model once
 - [x] Every page opens from the top of the list, a short last one too
+- [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
 
 ## Model Page (`model.spec.ts`)

@@ -84,6 +84,18 @@ test.describe("catalog", () => {
     await catalogPage.expectListFromItsTop();
   });
 
+  test("fits the widths between a phone and a laptop", async ({
+    catalogPage,
+    page,
+  }) => {
+    await catalogPage.open();
+    await catalogPage.expectLoaded();
+    for (const width of [640, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await catalogPage.expectNoSideScroll();
+    }
+  });
+
   test("a list with nothing in it leads back to the whole catalog", async ({
     catalogPage,
     page,
