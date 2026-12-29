@@ -1,47 +1,96 @@
 import { expect, test } from "../fixtures";
-import { STORAGE_STATE_PATH, isDemoSessionAvailable } from "../global-setup";
 
-test.describe("designers list page", () => {
-  test("renders the page heading", async ({ designersPage }) => {
+test.describe("designers", () => {
+  test("on a phone the list narrows to a group and then to a plan", async ({
+    designersPage,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await designersPage.open();
+    await designersPage.expectLoaded();
+    await designersPage.expectNoSideScroll();
+
+    await designersPage.openGroup("Меблі");
+    await expect(page).toHaveURL(/\/ua\/designers\?groups=furniture$/);
+    await designersPage.expectCurrentGroup("Меблі");
+
+    await designersPage.filterBy("Max");
+    await expect(page).toHaveURL(/\?groups=furniture&levels=max$/);
+    await designersPage.expectEveryCardToHave("Max");
+
+    await designersPage.resetFilters();
+    await expect(page).toHaveURL(/\?groups=furniture$/);
+    await expect(designersPage.appliedFilters).toBeHidden();
+  });
+
+  test("a designer found by name has a page that leads back to the list", async ({
+    designerProfilePage,
+    designersPage,
+    page,
+  }) => {
+    await designersPage.open();
+    await designersPage.expectLoaded();
+    await designersPage.searchInput.fill("kovalchuk");
+    await expect(designersPage.cards).toHaveCount(1);
+
+    await designersPage.cards.getByRole("link").click();
+    await designerProfilePage.expectLoaded("oksana_kovalchuk");
+
+    await page
+      .getByRole("link", { name: "Усі дизайнери", exact: true })
+      .click();
     await designersPage.expectLoaded();
   });
 
-  test("has correct url", async ({ designersPage }) => {
+  test("paging shows every designer once, each page from its top", async ({
+    designersPage,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await designersPage.open();
-    await expect
-      .poll(() => new URL(designersPage.page.url()).pathname)
-      .toBe("/ua/designers");
-  });
+    await designersPage.expectLoaded();
 
-  test("preselects portfolio focus group from URL", async ({ page }) => {
-    await page.goto("/en/designers?groups=furniture");
+    const names = await designersPage.readAllPages();
 
-    await expect(
-      page
-        .getByLabel("Active filters")
-        .getByRole("button", { name: /Furniture/i }),
-    ).toBeVisible();
+    expect(names.length).toBeGreaterThan(12);
+    expect(
+      names.filter((name, index) => names.indexOf(name) !== index),
+    ).toEqual([]);
+    await designersPage.expectListFromItsTop();
   });
 });
 
-test.describe("designer profile page", () => {
-  test.skip(!isDemoSessionAvailable(), "Demo user session is unavailable");
-  test.use({ storageState: STORAGE_STATE_PATH });
-
-  test("opens a designer profile by username", async ({
+test.describe("designer's page", () => {
+  test("on a phone fits the screen and leads to the designer's models", async ({
     designerProfilePage,
+    modelPage,
+    page,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await designerProfilePage.open("demo_studio");
     await designerProfilePage.expectLoaded("demo_studio");
+    await designerProfilePage.expectNoSideScroll();
+
+    const model = designerProfilePage.models.first().getByRole("heading");
+    const title = await model.innerText();
+    await model.getByRole("link").click();
+
+    await modelPage.expectLoaded(title);
   });
 
-  test("renders placeholder for unknown username", async ({
+  test("answers 404 for an unknown designer and leads to the others", async ({
     designerProfilePage,
+    designersPage,
+    page,
   }) => {
-    await designerProfilePage.open("this-user-does-not-exist-xyz");
-    await expect(
-      designerProfilePage.page.getByRole("heading", { level: 1 }),
-    ).toBeVisible();
+    const response = await designerProfilePage.open("no-such-designer");
+    expect(response?.status()).toBe(404);
+    await designerProfilePage.expectMissing();
+
+    await page
+      .getByRole("link", { name: "Усі дизайнери", exact: true })
+      .click();
+
+    await designersPage.expectLoaded();
   });
 });

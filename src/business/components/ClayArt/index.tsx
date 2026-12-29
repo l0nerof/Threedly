@@ -1,4 +1,5 @@
 import { cn } from "@/src/shared/utils/cn";
+import { type CSSProperties, type ComponentProps, Fragment } from "react";
 
 type ClayProps = {
   /** A clay: a `text-chart-*` class. */
@@ -192,6 +193,134 @@ export function ClayHeapArt({ className }: ClayProps) {
       <Pebble className={className} cx={76} cy={148} r={38} />
       <Pebble className={className} cx={140} cy={158} r={29} />
     </svg>
+  );
+}
+
+/** A moulded block. Its corners are as round as its outline is thick. */
+function Block({
+  className,
+  d,
+  round = 24,
+}: ClayProps & { d: string; round?: number }) {
+  return (
+    <g
+      fill="currentColor"
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth={round}
+      className={className}
+    >
+      <path
+        d={d}
+        transform={`translate(0 ${round / 4})`}
+        className="[fill:color-mix(in_oklab,currentColor,black_24%)] [stroke:color-mix(in_oklab,currentColor,black_24%)]"
+      />
+      <path d={d} />
+    </g>
+  );
+}
+
+/** In the order they join: the more of them, the faster the metronome. */
+const METRONOME_PEBBLES = [
+  { clay: "text-chart-3", cx: 262, r: 18, isRight: true },
+  { clay: "text-chart-4", cx: 58, r: 15, isRight: false },
+  { clay: "text-chart-1", cx: 302, r: 12, isRight: true },
+];
+
+/** The point of a sheet that stays put while the sheet moves. */
+function pivot(x: number, y: number) {
+  return `${x / 3.2}% ${y / 2.06}%`;
+}
+
+/**
+ * A sheet of the metronome. It moves as a box and not inside a drawing: only
+ * boxes move off the main thread.
+ */
+function Sheet({ children, className, ...props }: ComponentProps<"div">) {
+  return (
+    <div className={cn("absolute inset-0", className)} {...props}>
+      <svg viewBox="0 0 320 206" className="size-full overflow-visible">
+        {children}
+      </svg>
+    </div>
+  );
+}
+
+type MetronomeArtProps = ClayProps & {
+  /** Seconds between two ticks. */
+  beat: number;
+  /** How many hop to it, up to three. */
+  pebbles: number;
+};
+
+/** A metronome with pebbles beside it, which hop when its arm comes to them. */
+export function MetronomeArt({ className, beat, pebbles }: MetronomeArtProps) {
+  // As on a real one: the higher the weight, the slower the arm.
+  const weight = 158 - beat * 72;
+
+  return (
+    <div
+      aria-hidden
+      style={{ "--beat": `${beat}s` } as CSSProperties}
+      className="relative aspect-160/103 h-36 [--hop:-24px]"
+    >
+      <Sheet>
+        <GroundShadow cx={160} rx={76} />
+        <Block className={className} d="M146 50 H174 L200 164 H120 Z" />
+        <path
+          d="M154 62 H166 L183 146 H137 Z"
+          fill="currentColor"
+          stroke="currentColor"
+          strokeLinejoin="round"
+          strokeWidth={12}
+          className={cn(
+            className,
+            "[fill:color-mix(in_oklab,currentColor,white_26%)] [stroke:color-mix(in_oklab,currentColor,white_26%)]",
+          )}
+        />
+      </Sheet>
+      <Sheet
+        style={{ transformOrigin: pivot(160, 158) }}
+        className="motion-safe:animate-clay-swing -rotate-12"
+      >
+        <path
+          d="M160 158 V18"
+          strokeLinecap="round"
+          strokeWidth={8}
+          className="stroke-foreground"
+        />
+        <Block
+          className="text-chart-3"
+          d={`M146 ${weight - 9} H174 L169 ${weight + 9} H151 Z`}
+          round={14}
+        />
+      </Sheet>
+      <Sheet>
+        <Block className={className} d="M107 168 H213 V174 H107 Z" round={20} />
+      </Sheet>
+      {METRONOME_PEBBLES.slice(0, pebbles).map(
+        ({ clay, cx, r, isRight }, index) => {
+          const animationDelay = `${(isRight ? beat : 0) + index * 0.07}s`;
+
+          return (
+            <Fragment key={cx}>
+              <Sheet
+                style={{ transformOrigin: pivot(cx, 194), animationDelay }}
+                className="motion-safe:animate-clay-beat-shadow"
+              >
+                <GroundShadow cx={cx} rx={r * 1.1} />
+              </Sheet>
+              <Sheet
+                style={{ transformOrigin: pivot(cx, 190), animationDelay }}
+                className="motion-safe:animate-clay-beat"
+              >
+                <Pebble className={clay} cx={cx} cy={190 - r * 1.2} r={r} />
+              </Sheet>
+            </Fragment>
+          );
+        },
+      )}
+    </div>
   );
 }
 

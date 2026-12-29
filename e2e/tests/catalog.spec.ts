@@ -11,11 +11,11 @@ test.describe("catalog", () => {
 
     await catalogPage.filterBy("GLB", "Pro");
     await expect(page).toHaveURL(/\/ua\/catalog\?plans=pro&formats=glb$/);
-    await catalogPage.expectEveryModelToHave("GLB", "Pro");
+    await catalogPage.expectEveryCardToHave("GLB", "Pro");
 
     await catalogPage.removeFilter("Pro");
     await expect(page).toHaveURL(/\/ua\/catalog\?formats=glb$/);
-    await catalogPage.expectEveryModelToHave("GLB");
+    await catalogPage.expectEveryCardToHave("GLB");
 
     await catalogPage.resetFilters();
     await expect(page).toHaveURL(/\/ua\/catalog$/);
@@ -34,7 +34,7 @@ test.describe("catalog", () => {
     await catalogPage.openGroup("Освітлення");
     await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp&group=lighting$/);
     await catalogPage.expectLoaded("Освітлення");
-    await catalogPage.expectEveryModelToHave("Lamp");
+    await catalogPage.expectEveryCardToHave("Lamp");
 
     await page.goBack();
     await catalogPage.expectLoaded();
@@ -45,7 +45,7 @@ test.describe("catalog", () => {
   test("a category from a link names the page until it is taken off", async ({
     catalogPage,
   }) => {
-    await catalogPage.open("/ua/catalog?category=chairs");
+    await catalogPage.open("?category=chairs");
     await catalogPage.expectLoaded("Стільці");
     await catalogPage.expectCurrentGroup("Меблі");
 
@@ -56,7 +56,7 @@ test.describe("catalog", () => {
 
   // Not the chairs: the tests that write to the database publish theirs there.
   test("paging shows every model once", async ({ catalogPage, page }) => {
-    await catalogPage.open("/ua/catalog?category=sofas,tables");
+    await catalogPage.open("?category=sofas,tables");
     await catalogPage.expectLoaded();
 
     const names = await catalogPage.readAllPages();
@@ -73,14 +73,14 @@ test.describe("catalog", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await catalogPage.open("/ua/catalog?category=sofas,tables");
+    await catalogPage.open("?category=sofas,tables");
     await catalogPage.expectLoaded();
 
     await catalogPage.openPage(2);
     await catalogPage.expectListFromItsTop();
 
     await catalogPage.openPage(3);
-    await expect(catalogPage.models).toHaveCount(4);
+    await expect(catalogPage.cards).toHaveCount(4);
     await catalogPage.expectListFromItsTop();
   });
 
@@ -100,7 +100,7 @@ test.describe("catalog", () => {
     catalogPage,
     page,
   }) => {
-    await catalogPage.open("/ua/catalog?q=nothing-like-this&plans=pro");
+    await catalogPage.open("?q=nothing-like-this&plans=pro");
     await expect(
       page.getByRole("heading", { name: "Нічого не знайшли" }),
     ).toBeVisible();
@@ -109,6 +109,6 @@ test.describe("catalog", () => {
 
     await expect(page).toHaveURL(/\/ua\/catalog$/);
     await expect(catalogPage.searchInput).toHaveValue("");
-    await expect(catalogPage.models).not.toHaveCount(0);
+    await expect(catalogPage.cards).not.toHaveCount(0);
   });
 });

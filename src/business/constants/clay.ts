@@ -22,6 +22,17 @@ export const DARK_CLAY_WELLS = [
   "dark:bg-tone-green",
 ];
 
+/** A card that is one link: it lifts under the pointer. */
+export const CARD_LIFT = [
+  "ease-spring has-[a:focus-visible]:ring-ring/50 transition-[translate,scale,box-shadow] duration-500 hover:shadow-lg has-[a:active]:duration-100 has-[a:active]:ease-out has-[a:focus-visible]:ring-[3px] motion-safe:hover:-translate-y-1.5 motion-safe:has-[a:active]:scale-98",
+  // Reaches below the card, so that a lift does not drop the pointer.
+  "before:absolute before:inset-x-6 before:top-full before:h-2",
+];
+
+/** Its link: the overlay takes the whole card. Its buttons lie above, on z-20. */
+export const CARD_LINK =
+  "outline-hidden after:absolute after:inset-0 after:z-10 after:rounded-[inherit]";
+
 /** Clay furniture: the shapes are in `utils/clay/figures.ts`. */
 export type ClayFigure =
   | "arc-lamp"

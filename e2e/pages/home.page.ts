@@ -65,17 +65,9 @@ export class HomePage extends BasePage {
       .click();
   }
 
-  /** Whether anything in the box, or on the whole page, moves by CSS. */
-  async expectMotion(isMoving: boolean, box: Locator = this.hero) {
-    await expect
-      .poll(() =>
-        box.evaluate((element) =>
-          element
-            .getAnimations({ subtree: true })
-            .some(({ playState }) => playState === "running"),
-        ),
-      )
-      .toBe(isMoving);
+  /** The clay of the first screen, whatever moves below it. */
+  async expectStageMotion(isMoving: boolean) {
+    await this.expectMotion(isMoving, this.hero);
   }
 
   async expectCurrentPlan(name: string) {

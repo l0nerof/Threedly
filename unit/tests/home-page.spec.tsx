@@ -22,18 +22,22 @@ import {
   within,
 } from "../fixtures";
 import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
-import { favoriteMockState, resetFavoriteMocks } from "../mocks/favorites";
 import {
   addCategory,
   addDesigner,
   addModels,
-  homeData,
-  resetHomeData,
-} from "../mocks/home-data";
+  database,
+  resetDatabase,
+} from "../mocks/database";
+import {
+  favoriteFixture,
+  favoriteMockState,
+  resetFavoriteMocks,
+} from "../mocks/favorites";
 
 vi.mock("@/src/business/utils/supabase/server", async () => {
-  const { createHomeClientMock } = await import("../mocks/home-data");
-  return { createClient: async () => createHomeClientMock() };
+  const { createDatabaseClientMock } = await import("../mocks/database");
+  return { createClient: async () => createDatabaseClientMock() };
 });
 
 vi.mock("@/src/business/utils/supabase/client", async () => {
@@ -62,7 +66,7 @@ let browser: ClayBrowser;
 
 beforeEach(() => {
   browser = installClayBrowser();
-  resetHomeData();
+  resetDatabase();
   resetFavoriteMocks();
   favoriteMockState.user = null;
 });
@@ -76,7 +80,7 @@ async function showHome(locale = LocaleCode.Ukrainian) {
     Hero({ locale }),
     CategoryTiles({ locale }),
     FeaturedModels(),
-    PopularDesigners({ locale }),
+    PopularDesigners(),
     PlanLimits({ locale }),
     CreatorsCall(),
   ]);
@@ -200,7 +204,7 @@ describe("the sections", () => {
     expect(download.closest("a")).toBeNull();
 
     unmount();
-    homeData.tables.models.splice(3);
+    database.tables.models.splice(3);
     await showHome();
     expect(section("Рекомендовані моделі")).toBeNull();
   });
@@ -248,12 +252,12 @@ describe("the sections", () => {
   });
 
   it("offer to follow every designer but the reader", async () => {
-    addDesigner("anna");
+    const reader = favoriteFixture.user;
+    addDesigner("anna", { id: reader.id });
     addDesigner("bohdan");
-    addModels(1, { creator_id: "anna" });
+    addModels(1, { creator_id: reader.id });
     addModels(1, { creator_id: "bohdan" });
-    homeData.viewerId = "anna";
-    resetFavoriteMocks();
+    favoriteMockState.user = reader;
 
     await showHome();
 
@@ -292,7 +296,7 @@ describe("the sections", () => {
     expect(screen.getByText(/увійдіть в акаунт/)).toBeTruthy();
 
     unmount();
-    homeData.viewerId = "reader";
+    database.viewerId = "reader";
     await showHome();
     expect(plans()[1]).toMatch(/^ProВаш план25 /);
     expect(screen.getAllByText("Ваш план")).toHaveLength(1);
@@ -310,13 +314,13 @@ describe("the sections", () => {
     expect(call().getByText(access)).toBeTruthy();
     guest.unmount();
 
-    homeData.viewerId = "reader";
+    database.viewerId = "reader";
     const reader = await showHome();
     expect(call().queryByRole("link")).toBeNull();
     expect(call().getByText(access)).toBeTruthy();
     reader.unmount();
 
-    homeData.viewerId = "creator";
+    database.viewerId = "creator";
     await showHome();
     expect(linkTo("Додати модель")).toBe("/ua/profile/uploads/new");
     expect(call().queryByText(access)).toBeNull();
@@ -352,8 +356,8 @@ describe("with nothing to show", () => {
 
   it("so does the page of a database that does not answer", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    homeData.broken = new Set(["categories", "models", "profiles"]);
-    homeData.viewerId = "reader";
+    database.broken = new Set(["categories", "models", "profiles"]);
+    database.viewerId = "reader";
 
     await showHome();
 

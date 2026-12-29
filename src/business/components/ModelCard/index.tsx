@@ -9,29 +9,23 @@ import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Button } from "@/src/shared/components/Button";
-import { cn } from "@/src/shared/utils/cn";
 import { DownloadIcon, ScanEye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 
 type ModelCardProps = {
-  className?: string;
   /** "eager" for the cards that a page opens with. */
   imageLoading?: "eager" | "lazy";
   imageSizes?: string;
   model: CatalogModel;
-  style?: CSSProperties;
   titleHeadingLevel?: 2 | 3;
 };
 
 /** Below 18rem wide the card shows its count and its buttons as icons. */
 function ModelCard({
-  className,
   imageLoading,
   imageSizes = "(max-width: 768px) 100vw, (max-width: 1400px) 50vw, 33vw",
   model,
-  style,
   titleHeadingLevel,
 }: ModelCardProps) {
   const locale = useLocale();
@@ -40,10 +34,7 @@ function ModelCard({
   const previewLabel = t("previewButton");
 
   return (
-    <div
-      className={cn("@container/model-card h-full", className)}
-      style={style}
-    >
+    <div className="@container/model-card h-full">
       <ModelCardShell
         title={title}
         titleHeadingLevel={titleHeadingLevel}

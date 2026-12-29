@@ -10,6 +10,22 @@ export class BasePage {
       .toBe(0);
   }
 
+  /** Whether anything on the page, or in a box on it, moves by CSS. */
+  async expectMotion(
+    isMoving: boolean,
+    box: Locator = this.page.locator("body"),
+  ) {
+    await expect
+      .poll(() =>
+        box.evaluate((element) =>
+          element
+            .getAnimations({ subtree: true })
+            .some(({ playState }) => playState === "running"),
+        ),
+      )
+      .toBe(isMoving);
+  }
+
   protected async goto(pathname: string) {
     await this.page.goto(pathname);
   }

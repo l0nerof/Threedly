@@ -292,7 +292,7 @@ describe("profile library tabs", () => {
     },
   );
 
-  it("renders a real designer card and its untruncated model count", () => {
+  it("leads to a followed designer and back, with their untruncated model count", () => {
     renderTabs(
       createLibraryFixture({
         active_tab: "subscriptions",
@@ -302,8 +302,10 @@ describe("profile library tabs", () => {
       }),
     );
     expect(
-      screen.getByRole("link", { name: /library_studio/ }).getAttribute("href"),
-    ).toContain("/en/designers/library_studio");
+      screen
+        .getByRole("link", { name: "@library_studio" })
+        .getAttribute("href"),
+    ).toBe("/en/designers/library_studio?from=%2Fprofile%2Flibrary");
     expect(screen.getByText(/1,001|1001/)).toBeTruthy();
   });
 });

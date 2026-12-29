@@ -32,7 +32,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Type
 
-- SN Pro (`font-sans`) sets all text. The owner chose it for its plain, restrained look; Unbounded, tried first for headings, felt futuristic.
+- SN Pro (`font-sans`) sets all text and is the only font the pages load. The owner chose it for its plain, restrained look; Unbounded, tried first for headings, felt futuristic.
 - Headings are SN Pro at weight 800. `h1` and `h2` get the weight, tracking and word spacing from the base layer in `globals.css`, so a page sets only their size. Card, dialog and sheet titles are `font-extrabold` too.
 - SN Pro loads through `next/font/google` with the `cyrillic` subset. Next has no fallback metrics for it, so `globals.css` sizes an Arial stand-in (`SN Pro Fallback`) by hand.
 
@@ -66,6 +66,14 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Groups and categories without published models are not offered, unless the address already picks them.
 - An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
 
+## Designers
+
+- The list is built from the same parts as the catalog (`src/business/components/ListPage`), so the search, the chips, the drawer, the order and the pages work alike in both.
+- A designer card shows what the person makes: how many models they have published and the covers of the three most downloaded. The whole card leads to their page, and «Підписатися» lies above it.
+- The cards stand on neutral clay. A designer's own tone, picked by the username, is on their avatar and on the slab at the top of their page, where the avatar breathes.
+- The page shows every model of the designer, the newest first. It leads back to the list, or to the catalog, the model or the library that it was opened from.
+- Only people who may publish have a page. Any other username is a 404 that leads to the list, and the profile offers «Переглянути публічний профіль» only to those who have one.
+
 ## Model Page
 
 - The breadcrumbs lead to the whole catalog and to the model's category. The picture stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
@@ -86,6 +94,12 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Clay that never stops by itself has a pause button on it. Off the screen it stands still, and under reduced motion every pebble is in its place and the workshop shows a finished figure.
 - Sections land softly as they scroll into view. Until then they stand a little lower but in full sight, so nothing waits for its animation.
 - The breathing repaints large soft shadows. Keep it in steps (`--animate-clay-breathe`): a smooth one repaints them on every frame.
+
+## Pricing
+
+- The page speaks of a working pace, so every plan has a clay metronome: the bigger the plan, the faster it ticks and the more pebbles hop to it (`PLAN_METRONOMES`). One button stops them all, and under reduced motion they stand still.
+- From `lg` the plans line up row by row, whatever the lengths of their texts. The popular one has a red ring and the only red button.
+- What moves without a stop moves as a box of its own (`Sheet` in `ClayArt`). Browsers hand the movement of a box to the compositor, while that of an SVG element keeps the main thread busy at every frame.
 
 ## Rollout
 

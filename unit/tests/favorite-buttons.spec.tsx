@@ -126,7 +126,7 @@ describe("favorite and follow controls", () => {
     renderButtons(
       <>
         <FavoriteModelButton modelId={fixture.modelId} showLabel />
-        <FollowDesignerButton designerId={fixture.designerId} showLabel />
+        <FollowDesignerButton designerId={fixture.designerId} />
       </>,
     );
 
@@ -168,7 +168,9 @@ describe("favorite and follow controls", () => {
       const add = kind === "model" ? "Add to favorites" : "Follow designer";
       const remove =
         kind === "model" ? "Remove from favorites" : "Unfollow designer";
-      expect((await ready(add)).textContent).toBe("");
+      expect((await ready(add)).textContent).toBe(
+        kind === "model" ? "" : "Follow",
+      );
       fireEvent.click(await ready(add));
       expect((await ready(remove)).getAttribute("aria-pressed")).toBe("true");
       await waitFor(() =>

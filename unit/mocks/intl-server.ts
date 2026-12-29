@@ -7,6 +7,7 @@ type Namespace =
   | "Catalog.resultsArea"
   | "CategoryTiles"
   | "CreatorsCall"
+  | "Designers.profile"
   | "FeaturedModels"
   | "Hero"
   | "ModelPage"

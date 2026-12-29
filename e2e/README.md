@@ -86,8 +86,12 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] Navigating from home reaches `/ua/pricing`
 - [x] The pricing page renders its primary heading
 - [x] The pricing page renders the three plan cards
-- [x] The pricing page shows the plan cards to a visitor with reduced motion on
-- [x] The pricing page renders the FAQ accordion section
+
+## Pricing (`pricing.spec.ts`)
+
+- [x] The page has its own title and three plans, and a question opens its answer
+- [x] The metronomes beat until the reader stops them, and nothing on the page moves under reduced motion
+- [x] At 375 and 320 px nothing is wider than the screen in either language
 
 ## Home (`home.spec.ts`)
 
@@ -144,11 +148,11 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 
 ## Designers (`designers.spec.ts`)
 
-- [x] Designers list page renders heading
-- [x] Designers list page URL is correct
-- [x] `/en/designers?groups=furniture` preselects the matching portfolio focus chip
-- [x] Designer profile page opens by username
-- [x] Unknown username renders 404
+- [x] At 390 px nothing is wider than the screen, and the list narrows to a group and then to a plan
+- [x] A designer found by name has a page that leads back to the list
+- [x] Paging shows every designer once, each page from its top
+- [x] At 390 px a designer's page fits the screen and leads to their models
+- [x] An unknown username answers 404 and leads to the list
 
 ## Profile (`profile.spec.ts`)
 
@@ -296,7 +300,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | Page / Area      | Route                                                | POM                   | Spec                       | Status                          |
 | ---------------- | ---------------------------------------------------- | --------------------- | -------------------------- | ------------------------------- |
 | Home             | `/`, `/ua`                                           | `HomePage`            | `home.spec.ts`             | `[x] Covered`                   |
-| Pricing          | `/ua/pricing`                                        | `PricingPage`         | `smoke.spec.ts`            | `[x] Covered`                   |
+| Pricing          | `/ua/pricing`                                        | `PricingPage`         | `pricing.spec.ts`          | `[x] Covered`                   |
 | Login            | `/ua/login`                                          | `LoginPage`           | `auth.spec.ts`             | `[x] Covered`                   |
 | Signup           | `/ua/signup`                                         | `SignupPage`          | `auth.spec.ts`             | `[x] Covered`                   |
 | Forgot Password  | `/ua/forgot-password`                                | `ForgotPasswordPage`  | `auth.spec.ts`             | `[x] Covered`                   |
@@ -314,6 +318,8 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | Catalog          | `/ua/catalog`                                        | `CatalogPage`         | `catalog.spec.ts`          | `[x] Covered`                   |
 | Model            | `/ua/catalog/:slug`                                  | `ModelPage`           | `model.spec.ts`            | `[x] Covered`                   |
 | Publication      | `/ua/profile/uploads/new`, `/ua/profile/uploads/:id` | `PublicationPage`     | `publication.spec.ts`      | `[x] Added; local-write opt-in` |
+
+`CatalogPage` and `DesignersPage` extend `ListPage`: the two lists share their search, group chips, filters and pages.
 
 ## Authoring Notes
 

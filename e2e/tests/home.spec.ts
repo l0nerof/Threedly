@@ -12,7 +12,7 @@ test.describe("home page", () => {
 
     await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp$/);
     await catalogPage.expectLoaded();
-    await catalogPage.expectEveryModelToHave("Lamp");
+    await catalogPage.expectEveryCardToHave("Lamp");
     await expect(catalogPage.searchInput).toHaveValue("lamp");
   });
 
@@ -64,13 +64,13 @@ test.describe("home page", () => {
 
   test("the clay breathes until the reader stops it", async ({ homePage }) => {
     await homePage.open();
-    await homePage.expectMotion(true);
+    await homePage.expectStageMotion(true);
 
     await homePage.stagePauseButton.click();
-    await homePage.expectMotion(false);
+    await homePage.expectStageMotion(false);
 
     await homePage.stagePauseButton.click();
-    await homePage.expectMotion(true);
+    await homePage.expectStageMotion(true);
   });
 
   test("nothing moves for a reader who prefers that", async ({
@@ -82,7 +82,7 @@ test.describe("home page", () => {
     await homePage.expectLoaded();
 
     await expect(homePage.stagePauseButton).toBeHidden();
-    await homePage.expectMotion(false, page.locator("body"));
+    await homePage.expectMotion(false);
   });
 
   test("fits a narrow phone in both languages", async ({

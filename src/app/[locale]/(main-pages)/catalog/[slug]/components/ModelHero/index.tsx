@@ -61,7 +61,7 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
           creator={creator}
           caption={t("designerModels")}
           href={`/designers/${creator.username}?from=/catalog/${model.slug}`}
-          action={<FollowDesignerButton designerId={creator.id} showLabel />}
+          action={<FollowDesignerButton designerId={creator.id} />}
         />
       )}
 

@@ -7,7 +7,7 @@ import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { JetBrains_Mono, SN_Pro, Source_Serif_4 } from "next/font/google";
+import { SN_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
 import { ReactNode } from "react";
@@ -18,16 +18,6 @@ const snPro = SN_Pro({
   subsets: ["latin", "cyrillic"],
   adjustFontFallback: false,
   fallback: ["SN Pro Fallback", "sans-serif"],
-});
-
-const sourceSerif = Source_Serif_4({
-  variable: "--font-serif",
-  subsets: ["latin", "cyrillic"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
 });
 
 type Props = {
@@ -76,7 +66,7 @@ export default async function RootLayout({ children, params }: Props) {
       // The locale is "ua", while the language's code is "uk".
       lang={locale === LocaleCode.Ukrainian ? "uk" : locale}
       // The padding keeps anchors and focused elements clear of the fixed header.
-      className={`${snPro.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} scroll-pt-24`}
+      className={`${snPro.variable} scroll-pt-24`}
       suppressHydrationWarning
     >
       <body className="relative w-full antialiased">

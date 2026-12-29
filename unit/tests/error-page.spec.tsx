@@ -1,5 +1,6 @@
 import messages from "@/messages/en.json";
 import ModelNotFound from "@/src/app/[locale]/(main-pages)/catalog/[slug]/not-found";
+import DesignerNotFound from "@/src/app/[locale]/(main-pages)/designers/[username]/not-found";
 import MainPagesError from "@/src/app/[locale]/(main-pages)/error";
 import { NextIntlClientProvider } from "next-intl";
 import type { AnchorHTMLAttributes } from "react";
@@ -40,18 +41,24 @@ describe("Error page", () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 
-  it("sends from a missing model to the catalog first", () => {
-    render(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <ModelNotFound />
-      </NextIntlClientProvider>,
-    );
+  it.each([
+    ["model", ModelNotFound, "/catalog"],
+    ["designer", DesignerNotFound, "/designers"],
+  ])(
+    "sends from a missing %s to the others first",
+    (what, NotFound, theOthers) => {
+      render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <NotFound />
+        </NextIntlClientProvider>,
+      );
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "There is no such model" }),
-    ).toBeTruthy();
-    expect(
-      screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-    ).toEqual(["/catalog", "/"]);
-  });
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        `There is no such ${what}`,
+      );
+      expect(
+        screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+      ).toEqual([theOthers, "/"]);
+    },
+  );
 });

@@ -8,7 +8,9 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
-type CatalogSearchProps = {
+type ListSearchProps = {
+  label: string;
+  placeholder: string;
   value: string;
   onChange: (value: string) => void;
   onClear: () => void;
@@ -16,13 +18,15 @@ type CatalogSearchProps = {
   onSubmit: () => void;
 };
 
-function CatalogSearch({
+export function ListSearch({
+  label,
+  placeholder,
   value,
   onChange,
   onClear,
   onSubmit,
-}: CatalogSearchProps) {
-  const t = useTranslations("Catalog");
+}: ListSearchProps) {
+  const t = useTranslations("List");
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -45,8 +49,8 @@ function CatalogSearch({
           autoComplete="off"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder={t("searchPlaceholder")}
-          aria-label={t("searchLabel")}
+          placeholder={placeholder}
+          aria-label={label}
           className="h-full pl-2.5 md:text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
@@ -68,5 +72,3 @@ function CatalogSearch({
     </form>
   );
 }
-
-export default CatalogSearch;

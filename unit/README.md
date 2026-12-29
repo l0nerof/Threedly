@@ -36,7 +36,7 @@ The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16
 
 Seventeen added checks cover:
 
-- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, reset and unmount without a late navigation.
+- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, reset and unmount without a late navigation.
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 - Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
 
@@ -155,16 +155,42 @@ The real page, messages and query client; only routing, the catalog's two action
 
 ## Designers Actions (`designers-action.spec.ts`)
 
-- [x] Designers list loading includes published model counts for each returned designer
-- [x] Designers list loading can filter creators by portfolio category groups derived from published models
-- [x] Designers list loading supports real sorting by published model count and model downloads
-- [x] Designers count loading deduplicates creators matched through multiple published models in the same group
-- [x] Public designer profile loading returns profile data and latest published models
-- [x] Missing or upload-disabled designer usernames return `null`
+The real queries over the in-memory database of `unit/mocks/database.ts`.
+
+- [x] Each designer comes with the number of their published models and the covers of the most downloaded, without drafts
+- [x] The three orders go by downloads, by models and by date, and designers that are equal never change pages
+- [x] A page past the end answers with the first one
+- [x] Category groups, plans and the name, with or without its "@", narrow the list and its count alike
+- [x] Those who may not publish are neither listed nor found by their username
+- [x] A database error is not hidden
 
 ## Designers UI Shell (`designers-shell.spec.tsx`)
 
-- [x] Desktop portfolio focus filters commit selected category groups to the URL
+The real list, messages and query client; only routing, the two actions and the signed-in user are controlled. What the list shares with the catalog is covered in more detail by `catalog-shell.spec.tsx`.
+
+- [x] The address sets the search, the groups, the plans, the order and the page, without plans that do not exist
+- [x] A card says how many models the designer has, in the right form of the noun, and leads to their page
+- [x] Group chips keep the rest of the address, and empty groups are left out
+- [x] Applied filters go by their names, come off one by one or together, and leave a single group to its chip
+- [x] The drawer counts what the picks would leave and applies them together
+- [x] The search clears at once, and the usual order stays out of the address
+- [x] Each page starts from its top, with the focus there
+- [x] An empty list says why and can be reset, and a failed one can be asked for again
+
+## Designer's Page (`designer-page.spec.tsx`)
+
+The real page, queries and messages over the same in-memory database.
+
+- [x] The designer comes with their plan, their bio and only their own published models, the newest first
+- [x] Every model can be reached page by page, each page from its top, with the way back kept
+- [x] The way back leads only to our own pages that open this one, whatever the address says
+- [x] Without models the page says so and offers other designers
+- [x] An unknown username, or one who may not publish, is a 404, and an outage is not
+- [x] Browsers and search engines get the designer's own title and description
+
+## Profile Sidebar (`profile-sidebar.spec.tsx`)
+
+- [x] Only those who may publish get a link to their public page
 
 ## Featured Models Copy (`featured-models-copy.spec.ts`)
 
@@ -172,7 +198,7 @@ The real page, messages and query client; only routing, the catalog's two action
 
 ## Home Page (`home-page.spec.tsx`)
 
-The real sections, queries and messages over an in-memory database (`unit/mocks/home-data.ts`). Only the Supabase clients, the download action and Next's routing are controlled.
+The real sections, queries and messages over an in-memory database (`unit/mocks/database.ts`). Only the Supabase clients, the download action and Next's routing are controlled.
 
 - [x] The first screen counts the models and the designers, and its search and quick filters lead into the catalog in the page's language
 - [x] Only categories with published models are offered, the fullest first, and the turntable takes only those that have a clay figure
@@ -237,7 +263,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 ## Error Page (`error-page.spec.tsx`)
 
 - [x] A failed page says that it failed, logs the error and loads again on request
-- [x] A missing model leads to the catalog first
+- [x] A missing model leads to the catalog first, a missing designer to the list of designers
 
 ## Avatar Initials (`avatar.spec.ts`)
 
@@ -409,6 +435,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                      | `[x] Covered` |
 | Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`        | `[x] Covered` |
 | Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`        | `[x] Covered` |
+| Designer's page             | `src/app/[locale]/(main-pages)/designers/[username]`                            | `designer-page.spec.tsx`          | `[x] Covered` |
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`    | `[x] Covered` |
 | Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`              | `[x] Covered` |
 | Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
@@ -420,7 +447,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`           | `[x] Covered` |
 | Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`      | `[x] Covered` |
 | Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                 | `[x] Covered` |
-| Error pages                 | `src/app/[locale]/(main-pages)/error.tsx` and the model's `not-found.tsx`       | `error-page.spec.tsx`             | `[x] Covered` |
+| Error pages                 | `src/app/[locale]/(main-pages)/error.tsx`, a model's and a designer's 404       | `error-page.spec.tsx`             | `[x] Covered` |
 | Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                  | `[x] Covered` |
 | Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`      | `[x] Covered` |
 | Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`          | `[x] Covered` |
@@ -435,6 +462,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Model download UI           | `src/business/components/DownloadModelButton`                                   | `model-download-button.spec.tsx`  | `[x] Covered` |
 | Public model files          | `src/business/utils/supabase/modelFiles.ts` and the model page's `ModelFiles`   | `model-files.spec.tsx`            | `[x] Covered` |
 | Profile settings form       | `src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm` | `profile-settings-form.spec.tsx`  | `[x] Covered` |
+| Profile sidebar             | `src/app/[locale]/(main-pages)/profile/components/ProfileSidebar`               | `profile-sidebar.spec.tsx`        | `[x] Covered` |
 | Profile overview            | `src/app/[locale]/(main-pages)/profile/actions.ts` and `page.tsx`               | `profile-overview.spec.tsx`       | `[x] Covered` |
 | Profile library action      | `src/app/[locale]/(main-pages)/profile/library/actions.ts`                      | `profile-library-action.spec.ts`  | `[x] Covered` |
 | Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`        | `[x] Covered` |

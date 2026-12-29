@@ -1,44 +1,62 @@
 import type { Tables } from "@/src/business/types/database.generated";
 
-type HomeTables = {
+type DatabaseTables = {
   categories: Tables<"categories">;
+  category_groups: Tables<"category_groups">;
   models: Tables<"models">;
   profiles: Tables<"profiles">;
 };
-type TableName = keyof HomeTables;
+type TableName = keyof DatabaseTables;
 type Row = Record<string, unknown>;
 
 const SOME_DAY = "2026-05-01T10:00:00.000Z";
 
-function emptyTables(): { [Name in TableName]: HomeTables[Name][] } {
-  return { categories: [], models: [], profiles: [] };
+function emptyTables(): { [Name in TableName]: DatabaseTables[Name][] } {
+  return { categories: [], category_groups: [], models: [], profiles: [] };
 }
 
-/** The database behind the home page, and who reads it. */
-export const homeData = {
+/** The tables that the public pages read, and who reads them. */
+export const database = {
   viewerId: null as string | null,
   /** These tables answer with an error. */
   broken: new Set<TableName>(),
   tables: emptyTables(),
 };
 
-export function resetHomeData() {
-  homeData.viewerId = null;
-  homeData.broken.clear();
-  homeData.tables = emptyTables();
+export function resetDatabase() {
+  database.viewerId = null;
+  database.broken.clear();
+  database.tables = emptyTables();
 }
 
 /** Its id is its slug. */
-export function addCategory(slug: string, name_ua: string, name_en: string) {
-  homeData.tables.categories.push({
+export function addCategoryGroup(slug: string) {
+  database.tables.category_groups.push({
+    id: slug,
+    slug,
+    name_ua: slug,
+    name_en: slug,
+    created_at: SOME_DAY,
+    sort_order: database.tables.category_groups.length,
+  });
+}
+
+/** Its id is its slug. */
+export function addCategory(
+  slug: string,
+  name_ua: string,
+  name_en: string,
+  group_id = "furniture",
+) {
+  database.tables.categories.push({
     id: slug,
     slug,
     name_ua,
     name_en,
     created_at: SOME_DAY,
-    group_id: "furniture",
+    group_id,
     is_featured: false,
-    sort_order: homeData.tables.categories.length,
+    sort_order: database.tables.categories.length,
   });
 }
 
@@ -47,7 +65,7 @@ export function addDesigner(
   username: string,
   profile: Partial<Tables<"profiles">> = {},
 ) {
-  homeData.tables.profiles.push({
+  database.tables.profiles.push({
     id: username,
     username,
     avatar_path: null,
@@ -67,7 +85,7 @@ export function addModels(
   count: number,
   model: Partial<Tables<"models">> = {},
 ) {
-  const { models } = homeData.tables;
+  const { models } = database.tables;
 
   for (let added = 0; added < count; added += 1) {
     const number = models.length + 1;
@@ -99,6 +117,12 @@ export function addModels(
   }
 }
 
+/** PostgREST's answer to a page past the end. */
+const PAST_THE_END = {
+  code: "PGRST103",
+  message: "Requested range not satisfiable",
+};
+
 function compare(left: unknown, right: unknown) {
   if (left === right) return 0;
   return String(left) < String(right) ? -1 : 1;
@@ -109,16 +133,19 @@ class MemoryQuery {
   private readonly table: TableName;
   private rows: Row[];
   private readonly sorts: { column: string; ascending: boolean }[] = [];
+  private firstRow = 0;
   private maxRows = Infinity;
+  private isCountOnly = false;
   /** Which of a category's embedded models count. */
   private modelStatus: unknown;
 
   constructor(table: TableName) {
     this.table = table;
-    this.rows = homeData.tables[table];
+    this.rows = database.tables[table];
   }
 
-  select() {
+  select(_columns?: string, { head = false } = {}) {
+    this.isCountOnly = head;
     return this;
   }
 
@@ -133,6 +160,14 @@ class MemoryQuery {
     return this;
   }
 
+  ilike(column: string, pattern: string) {
+    const part = pattern.replaceAll("%", "").toLowerCase();
+    this.rows = this.rows.filter((row) =>
+      String(row[column]).toLowerCase().includes(part),
+    );
+    return this;
+  }
+
   order(column: string, { ascending = true } = {}) {
     this.sorts.push({ column, ascending });
     return this;
@@ -140,6 +175,12 @@ class MemoryQuery {
 
   limit(maxRows: number) {
     this.maxRows = maxRows;
+    return this;
+  }
+
+  range(from: number, to: number) {
+    this.firstRow = from;
+    this.maxRows = to - from + 1;
     return this;
   }
 
@@ -154,9 +195,15 @@ class MemoryQuery {
   }
 
   private answer() {
-    if (homeData.broken.has(this.table)) {
+    if (database.broken.has(this.table)) {
       const error = { message: `${this.table} cannot be read` };
       return { data: null, count: null, error };
+    }
+    if (this.firstRow > 0 && this.firstRow >= this.rows.length) {
+      return { data: null, count: this.rows.length, error: PAST_THE_END };
+    }
+    if (this.isCountOnly) {
+      return { data: null, count: this.rows.length, error: null };
     }
 
     const sorted = [...this.rows].sort((left, right) => {
@@ -170,7 +217,7 @@ class MemoryQuery {
       return 0;
     });
     const data = sorted
-      .slice(0, this.maxRows)
+      .slice(this.firstRow, this.firstRow + this.maxRows)
       .map((row) =>
         this.table === "categories"
           ? { ...row, models: [{ count: this.countModels(row.id) }] }
@@ -181,7 +228,7 @@ class MemoryQuery {
   }
 
   private countModels(categoryId: unknown) {
-    return homeData.tables.models.filter(
+    return database.tables.models.filter(
       ({ category_id, status }) =>
         category_id === categoryId &&
         (this.modelStatus === undefined || status === this.modelStatus),
@@ -189,11 +236,12 @@ class MemoryQuery {
   }
 }
 
-export function createHomeClientMock() {
+/** Stands in for a Supabase client on the server. */
+export function createDatabaseClientMock() {
   return {
     auth: {
       getUser: async () => ({
-        data: { user: homeData.viewerId ? { id: homeData.viewerId } : null },
+        data: { user: database.viewerId ? { id: database.viewerId } : null },
         error: null,
       }),
     },

@@ -31,7 +31,7 @@ export default async function Home({ params }: Props) {
         <Landings className="container flex flex-col gap-16 pb-16 sm:gap-24 sm:pb-24">
           <CategoryTiles locale={locale} />
           <FeaturedModels />
-          <PopularDesigners locale={locale} />
+          <PopularDesigners />
           <PlanLimits locale={locale} />
           <CreatorsCall />
         </Landings>

@@ -1,10 +1,8 @@
 import { CLAY_TONES } from "@/src/business/constants/clay";
-import type { CatalogFilterValues } from "@/src/business/types/catalog";
-import type { CatalogGroup } from "@/src/business/types/category";
+import type { CategoryGroupOption } from "@/src/business/types/category";
 import { Link } from "@/src/i18n/routing";
 import { cn } from "@/src/shared/utils/cn";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 
 const FOUR_CLAYS =
@@ -56,26 +54,30 @@ function GroupChip({
   );
 }
 
-type CatalogGroupChipsProps = {
-  groups: CatalogGroup[];
-  filters: CatalogFilterValues;
+/** A group with its place among all of them, which gives it its clay. */
+export type GroupChipOption = Pick<CategoryGroupOption, "label" | "value"> & {
+  index: number;
 };
 
-/** The category groups as links that keep the search and the other filters. */
-function CatalogGroupChips({ groups, filters }: CatalogGroupChipsProps) {
-  const t = useTranslations("Catalog");
-  const searchParams = useSearchParams();
+type GroupChipsProps = {
+  groups: GroupChipOption[];
+  /** The picked groups. */
+  current: string[];
+  /** Whether the list is of every group. */
+  isWhole: boolean;
+  /** Null for every group. */
+  hrefFor: (group: string | null) => string;
+};
+
+/** The category groups as links that narrow the list to one of them. */
+export function GroupChips({
+  groups,
+  current,
+  isWhole,
+  hrefFor,
+}: GroupChipsProps) {
+  const t = useTranslations("List");
   const listRef = useRef<HTMLUListElement>(null);
-  const isWhole = filters.groups.length + filters.categories.length === 0;
-  const current = groups
-    .filter(
-      (group) =>
-        filters.groups.includes(group.value) ||
-        group.categories.some(({ value }) =>
-          filters.categories.includes(value),
-        ),
-    )
-    .map((group) => group.value);
   const currentKey = current.join(",");
 
   // On a phone the row scrolls sideways, and the current chip may be off it.
@@ -88,17 +90,6 @@ function CatalogGroupChips({ groups, filters }: CatalogGroupChipsProps) {
         chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2;
     }
   }, [currentKey]);
-
-  const hrefFor = (group: string | null) => {
-    const params = new URLSearchParams(searchParams);
-    params.delete("page");
-    params.delete("category");
-    params.delete("group");
-    if (group) params.set("group", group);
-    const query = params.toString();
-
-    return query ? `/catalog?${query}` : "/catalog";
-  };
 
   return (
     <nav aria-label={t("groupsLabel")} className="-mx-4 md:mx-0">
@@ -133,5 +124,3 @@ function CatalogGroupChips({ groups, filters }: CatalogGroupChipsProps) {
     </nav>
   );
 }
-
-export default CatalogGroupChips;

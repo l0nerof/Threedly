@@ -1,6 +1,7 @@
 "use client";
 
 import { useDebounce } from "@/src/shared/hooks/use-debounce";
+import { parsePage } from "@/src/shared/utils/parsePage";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -22,10 +23,26 @@ export function parseListParam<T extends string>(
     .filter((v): v is T => (allowed as readonly string[]).includes(v));
 }
 
+/** The query with some params changed (null drops one), from the first page. */
+export function updateQuery(
+  current: URLSearchParams,
+  updates: Record<string, string | null>,
+): string {
+  const params = new URLSearchParams(current);
+  params.delete("page");
+  for (const [key, value] of Object.entries(updates)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+
+  return params.toString();
+}
+
 type UseUrlFiltersReturn = {
   searchValue: string;
   setSearchValue: (value: string) => void;
   activeSearch: string | undefined;
+  page: number;
   applyFilter: (updates: Record<string, string | null>) => void;
   setPage: (page: number) => void;
   resetAll: () => void;
@@ -53,38 +70,18 @@ export function useUrlFilters(): UseUrlFiltersReturn {
     const current = searchParams.get("q") ?? "";
     if (effective === current) return;
 
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("page");
-    if (effective) {
-      params.set("q", effective);
-    } else {
-      params.delete("q");
-    }
-    router.push(`?${params.toString()}`, { scroll: false });
+    router.push(`?${updateQuery(searchParams, { q: effective })}`, {
+      scroll: false,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
   const applyFilter = (updates: Record<string, string | null>) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("page");
-    for (const [key, value] of Object.entries(updates)) {
-      if (value === null || value === "") {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-    }
-    router.push(`?${params.toString()}`, { scroll: false });
+    router.push(`?${updateQuery(searchParams, updates)}`, { scroll: false });
   };
 
   const setPage = (nextPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (nextPage === 1) {
-      params.delete("page");
-    } else {
-      params.set("page", String(nextPage));
-    }
-    router.push(`?${params.toString()}`, { scroll: false });
+    applyFilter({ page: nextPage > 1 ? String(nextPage) : null });
   };
 
   const resetAll = () => {
@@ -99,6 +96,7 @@ export function useUrlFilters(): UseUrlFiltersReturn {
     searchValue,
     setSearchValue,
     activeSearch,
+    page: parsePage(searchParams.get("page")),
     applyFilter,
     setPage,
     resetAll,

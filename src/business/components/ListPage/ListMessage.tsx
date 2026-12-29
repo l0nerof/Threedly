@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type CatalogResultsMessageProps = {
+type ListMessageProps = {
   art: ReactNode;
   title: string;
   description: string;
@@ -8,14 +8,14 @@ type CatalogResultsMessageProps = {
   children?: ReactNode;
 };
 
-/** Stands where the models would be: a clay figure, what happened, a way on. */
-function CatalogResultsMessage({
+/** Stands where the list would be: a clay figure, what happened, a way on. */
+export function ListMessage({
   art,
   title,
   description,
   role,
   children,
-}: CatalogResultsMessageProps) {
+}: ListMessageProps) {
   return (
     <div
       role={role}
@@ -30,5 +30,3 @@ function CatalogResultsMessage({
     </div>
   );
 }
-
-export default CatalogResultsMessage;

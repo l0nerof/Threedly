@@ -71,17 +71,14 @@ test.describe("profile — local interactions", () => {
   }) => {
     await page.goto("/ua/designers");
     const designer = page
-      .locator(
-        'a[aria-label][href^="/ua/designers/"]:not([href^="/ua/designers/demo_studio?"])',
-      )
+      .getByRole("article")
+      .filter({ hasNot: page.getByRole("link", { name: "@demo_studio" }) })
       .first();
     const button = designer.locator("button[aria-pressed]");
     await expect(button).toBeEnabled();
     await expect(button).toHaveAttribute("aria-pressed", /^(true|false)$/);
     const initial = await button.getAttribute("aria-pressed");
-    const href = await designer.getAttribute("href");
-    if (!href) throw new Error("Designer card has no profile link");
-    const username = new URL(href, page.url()).pathname.split("/").at(-1);
+    const name = await designer.getByRole("heading").innerText();
     try {
       await button.click();
       await expect(button).toHaveAttribute(
@@ -90,9 +87,7 @@ test.describe("profile — local interactions", () => {
       );
       await expect(button).toHaveAttribute("aria-busy", "false");
       await page.goto("/ua/profile/library?tab=subscriptions");
-      const subscription = page.locator(
-        `a[href^="/ua/designers/${username}?"]`,
-      );
+      const subscription = page.getByRole("link", { name, exact: true });
       if (initial === "true") await expect(subscription).toHaveCount(0);
       else await expect(subscription).toBeVisible();
     } finally {

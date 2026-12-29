@@ -1,7 +1,6 @@
 import { NO_CATALOG_FILTERS } from "@/src/business/constants/catalogConfig";
 import {
   flattenCategoryGroups,
-  haveSameValues,
   pickableCatalogGroups,
   readCatalogFilters,
   resolveCategoryGroupLabel,
@@ -97,16 +96,6 @@ describe("catalog filter utils", () => {
       expect(resolveCategoryGroupLabel(categoryGroups, "outdoor-assets")).toBe(
         "Outdoor Assets",
       );
-    });
-  });
-
-  describe("haveSameValues", () => {
-    it("matches the same values regardless of order", () => {
-      expect(haveSameValues(["pro", "free"], ["free", "pro"])).toBe(true);
-    });
-
-    it("returns false for different value sets", () => {
-      expect(haveSameValues(["free", "free"], ["free", "pro"])).toBe(false);
     });
   });
 });

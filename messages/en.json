@@ -52,6 +52,9 @@
     "viewAll": "Full catalog"
   },
   "Pricing": {
+    "metadata": {
+      "title": "Threedly Pricing - plans for designers and studios"
+    },
     "eyebrow": "Pricing",
     "titleStart": "Choose the",
     "titleAccent": "working pace",
@@ -143,25 +146,39 @@
       }
     }
   },
+  "List": {
+    "groupsLabel": "Category groups",
+    "allGroups": "All",
+    "clearSearch": "Clear search",
+    "sortLabel": "Sort",
+    "filters": {
+      "title": "Filters",
+      "close": "Close filters",
+      "clear": "Reset"
+    },
+    "activeFiltersLabel": "Active filters",
+    "removeFilter": "Remove the {name} filter",
+    "resetFilters": "Reset filters",
+    "empty": {
+      "title": "Nothing found",
+      "reset": "Reset everything"
+    },
+    "error": {
+      "description": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
   "Catalog": {
     "metadata": {
       "title": "Threedly Catalog - 3D models for designers",
       "description": "Browse 3D models in the Threedly catalog by category, file format, and access level."
     },
     "title": "Catalog",
-    "groupsLabel": "Category groups",
-    "allGroups": "All",
     "searchLabel": "Search catalog",
     "searchPlaceholder": "Search by name",
-    "clearSearch": "Clear search",
-    "sortLabel": "Sort",
-    "resetFilters": "Reset filters",
-    "activeFiltersLabel": "Active filters",
-    "removeFilter": "Remove the {name} filter",
     "filtersPanel": {
-      "title": "Filters",
-      "close": "Close filters",
-      "clear": "Reset",
       "show": "Show models",
       "showCount": "Show {form, select, one {{count} model} other {{count} models}}"
     },
@@ -207,20 +224,12 @@
       "count": "{form, select, one {{count} model} other {{count} models}}",
       "pageOf": "Showing {from}–{to} of {total} {form, select, one {model} other {models}}",
       "empty": {
-        "title": "Nothing found",
         "search": "No models match “{search}”. Try another word.",
         "filters": "No models match these filters. Remove some of them.",
         "searchAndFilters": "No models match “{search}” with these filters. Try another word or remove some filters.",
-        "catalog": "There are no models in the catalog yet.",
-        "reset": "Reset everything"
+        "list": "There are no models in the catalog yet."
       },
-      "error": {
-        "title": "The models did not load",
-        "description": "Check your connection and try again.",
-        "retry": "Try again"
-      },
-      "previousPage": "Previous page",
-      "nextPage": "Next page",
+      "errorTitle": "The models did not load",
       "modelCard": {
         "downloads": "{form, select, one {{count} download} other {{count} downloads}}",
         "planBadge": {
@@ -335,113 +344,68 @@
     "signUp": "Create an account"
   },
   "Designers": {
+    "metadata": {
+      "title": "Threedly Designers - creators of 3D models",
+      "description": "Meet the creators of 3D models on Threedly: what they make and how many models they have in the catalog."
+    },
+    "title": "Designers",
+    "count": "{form, select, one {{count} designer} other {{count} designers}}",
+    "searchLabel": "Search designers",
+    "searchPlaceholder": "Search by name",
+    "filters": {
+      "groups": "Portfolio focus",
+      "level": "Plan",
+      "show": "Show designers",
+      "showCount": "Show {form, select, one {{count} designer} other {{count} designers}}"
+    },
+    "sortOptions": {
+      "popular": {
+        "label": "Most popular",
+        "description": "Those whose models are downloaded the most come first."
+      },
+      "newest": {
+        "label": "Newest",
+        "description": "Those who joined recently come first."
+      },
+      "models": {
+        "label": "Most models",
+        "description": "Those with the most models in the catalog come first."
+      }
+    },
+    "results": {
+      "ariaLabel": "Designers list",
+      "pageOf": "Showing {from}–{to} of {total} {form, select, one {designer} other {designers}}",
+      "empty": {
+        "search": "No designers match “{search}”. Try another name.",
+        "filters": "No designers match these filters. Remove some of them.",
+        "searchAndFilters": "No designers match “{search}” with these filters. Try another name or remove some filters.",
+        "list": "There are no designers here yet."
+      },
+      "errorTitle": "The designers did not load"
+    },
     "card": {
-      "openProfile": "Open @{username} profile",
-      "browseModels": "Browse {count} models",
       "follow": "Follow",
       "unfollow": "Unfollow",
       "followButton": "Follow designer",
       "unfollowButton": "Unfollow designer"
     },
-    "shell": {
-      "pageTitle": "Designers",
-      "searchPlaceholder": "Search designers by username...",
-      "searchLabel": "Search designers",
-      "filtersButton": "Filters",
-      "noActiveFilters": "No active filters",
-      "activeFiltersLabel": "Active filters",
-      "removeFilter": "{label} — remove filter",
-      "mobileSheet": {
-        "title": "Filters",
-        "description": "Filter designers.",
-        "applyLoading": "Loading...",
-        "applyButton": "Show {count} designers"
-      }
-    },
-    "filters": {
-      "title": "Filters",
-      "description": "Filter designers.",
-      "reset": "Reset",
-      "applyLoading": "Loading...",
-      "applyButton": "Show {count} designers",
-      "specialization": {
-        "title": "Portfolio focus",
-        "description": "Filter by model categories creators publish in."
-      },
-      "level": {
-        "title": "Level",
-        "description": "Filter by community standing.",
-        "labels": {
-          "free": {
-            "label": "Free",
-            "description": "Free plan creators"
-          },
-          "pro": {
-            "label": "Pro",
-            "description": "Pro plan — can upload models"
-          },
-          "max": {
-            "label": "Max",
-            "description": "Max plan — highest quota"
-          }
-        }
-      }
-    },
-    "results": {
-      "title": "Designers",
-      "description": "Meet the creators behind every model on Threedly. Browse their portfolios and download their work.",
-      "creators": "{count} creators",
-      "error": "Something went wrong. Please try again.",
-      "empty": "No designers found matching your filters.",
-      "sortLabel": "Sort",
-      "sort": {
-        "popular": "Most popular",
-        "newest": "Newest",
-        "models": "Most models"
-      },
-      "sortDescriptions": {
-        "popular": "Creators with the most model downloads.",
-        "newest": "Recently joined publishing creators.",
-        "models": "Creators with the largest published portfolios."
-      },
-      "pageOf": "Showing {from}–{to} of {total} designers",
-      "previousPage": "Previous page",
-      "nextPage": "Next page"
-    },
     "profile": {
       "metadata": {
-        "title": "@{username} — Designer on Threedly",
-        "description": "Public Threedly profile for @{username}, including published 3D models and creator details."
+        "title": "@{username} - designer on Threedly",
+        "description": "Models by @{username} in the Threedly catalog."
       },
-      "backToDesigners": "Back to designers",
+      "backToDesigners": "All designers",
       "backToPrevious": "Back",
       "avatarAlt": "Avatar of @{username}",
+      "models": "Models",
+      "empty": {
+        "title": "No models yet",
+        "description": "When this creator publishes models, they will appear here.",
+        "cta": "Browse other designers"
+      },
       "notFound": {
-        "title": "@{username} is not publishing models yet",
-        "description": "This public profile is available once a creator has an upload-enabled Threedly profile.",
-        "cta": "Browse designers"
-      },
-      "hero": {
-        "title": "@{username}",
-        "emptyBio": "This creator has not added a profile bio yet.",
-        "modelsCount": "{count} published models",
-        "primaryCta": "View models",
-        "secondaryCta": "Open catalog"
-      },
-      "panel": {
-        "title": "Profile",
-        "withModels": "This profile shows the creator details and the models currently published in the catalog.",
-        "withoutModels": "The profile is ready, but this creator has not published marketplace models yet.",
-        "plan": "Plan",
-        "models": "Models"
-      },
-      "models": {
-        "title": "Published models",
-        "description": "Models this creator has already published in the catalog.",
-        "viewCatalog": "Open catalog",
-        "emptyTitle": "No public models yet",
-        "emptyDescription": "When this creator publishes models, they will appear here.",
-        "emptyCta": "Browse other designers"
+        "title": "There is no such designer",
+        "description": "The link may be incomplete. Or this person does not publish models yet: a designer's page comes with the access to publish."
       }
     }
   },

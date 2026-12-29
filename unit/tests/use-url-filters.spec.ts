@@ -87,6 +87,20 @@ describe("URL search filters", () => {
     expect(navigation.push).toHaveBeenCalledTimes(1);
   });
 
+  it("turns pages with the filters kept, and leaves the first one unnumbered", () => {
+    resetUrlFiltersNavigation("q=chair&plans=pro&page=2");
+    const { result } = renderHook(() => useUrlFilters());
+    expect(result.current.page).toBe(2);
+
+    act(() => result.current.setPage(3));
+    act(() => result.current.setPage(1));
+
+    expect(navigation.push.mock.calls.map(([url]) => url)).toEqual([
+      "?q=chair&plans=pro&page=3",
+      "?q=chair&plans=pro",
+    ]);
+  });
+
   it("does not navigate after unmount with pending typing", () => {
     const { result, unmount } = renderHook(() => useUrlFilters());
     act(() => result.current.setSearchValue("pending"));

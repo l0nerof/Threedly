@@ -3,7 +3,9 @@ import { BasePage } from "./base.page";
 
 export class PricingPage extends BasePage {
   readonly heading: Locator;
-  readonly pricingCards: Locator;
+  /** Stops the metronomes. */
+  readonly pauseButton: Locator;
+  private readonly plans: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -11,7 +13,13 @@ export class PricingPage extends BasePage {
       level: 1,
       name: /оберіть/i,
     });
-    this.pricingCards = page.locator('[data-slot="card"]');
+    this.pauseButton = page.getByRole("button", {
+      name: "Анімація з глини",
+      exact: true,
+    });
+    this.plans = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { level: 2 }) });
   }
 
   async open() {
@@ -21,19 +29,13 @@ export class PricingPage extends BasePage {
   async expectLoaded() {
     await this.expectPathname("/ua/pricing");
     await expect(this.heading).toBeVisible();
-    await expect(this.pricingCards).toHaveCount(3);
+    await expect(this.plans).toHaveCount(3);
   }
 
-  async expectPricingCardsShown() {
-    for (const card of await this.pricingCards.all()) {
-      await card.scrollIntoViewIfNeeded();
-      // The entry animation fades the card's wrapper, and Playwright counts a
-      // transparent element as visible.
-      await expect(card.locator("..")).toHaveCSS("opacity", "1");
-    }
-  }
-
-  async expectFaqVisible() {
-    await expect(this.page.locator('[data-slot="accordion"]')).toBeVisible();
+  async openAnswer(question: string) {
+    await this.page
+      .getByRole("region", { name: "Часті запитання", exact: true })
+      .getByRole("button", { name: question, exact: true })
+      .click();
   }
 }

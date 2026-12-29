@@ -1,5 +1,3 @@
-import { BriefcaseBusiness, Sparkles, Zap } from "lucide-react";
-
 export const planKeys = ["free", "pro", "business"] as const;
 
 export type PlanKey = (typeof planKeys)[number];
@@ -10,62 +8,19 @@ export const featureKeysByPlan = {
   business: ["one", "two", "three", "four", "five", "six"] as const,
 };
 
+export const highlightKeys = ["one", "two", "three"] as const;
+
 export const faqKeys = ["one", "two", "three", "four", "five"] as const;
 
-export const pricingPlanMeta: Record<
+/**
+ * Each plan's working pace, as a clay metronome in the colour of its badge:
+ * the bigger the plan, the shorter the beat (in seconds).
+ */
+export const PLAN_METRONOMES: Record<
   PlanKey,
-  {
-    icon: typeof Sparkles;
-    buttonVariant: "default" | "secondary" | "outline";
-    cardClassName: string;
-    iconWrapClassName: string;
-  }
+  { className: string; beat: number; pebbles: number }
 > = {
-  free: {
-    icon: Sparkles,
-    buttonVariant: "outline",
-    cardClassName: "bg-surface/95 border-border/60 shadow-md",
-    iconWrapClassName: "bg-surface-elevated text-foreground border-border/60",
-  },
-  pro: {
-    icon: Zap,
-    buttonVariant: "default",
-    cardClassName: "border-primary/35 shadow-lg lg:-translate-y-4",
-    iconWrapClassName: "bg-primary/12 text-primary border-primary/20",
-  },
-  business: {
-    icon: BriefcaseBusiness,
-    buttonVariant: "outline",
-    cardClassName: "bg-surface/95 border-border/60 shadow-md",
-    iconWrapClassName: "bg-surface-elevated text-foreground border-border/60",
-  },
-};
-
-export const pricingPlanMotionMeta: Record<
-  PlanKey,
-  {
-    hoverY: number;
-    hoverRotate: number;
-    hoverScale: number;
-    floatDelay: number;
-  }
-> = {
-  free: {
-    hoverY: -10,
-    hoverRotate: -0.7,
-    hoverScale: 1.015,
-    floatDelay: 0,
-  },
-  pro: {
-    hoverY: -16,
-    hoverRotate: 0,
-    hoverScale: 1.02,
-    floatDelay: 0.45,
-  },
-  business: {
-    hoverY: -10,
-    hoverRotate: 0.7,
-    hoverScale: 1.015,
-    floatDelay: 0.9,
-  },
+  free: { className: "text-chart-4", beat: 1.5, pebbles: 1 },
+  pro: { className: "text-chart-1", beat: 1.15, pebbles: 2 },
+  business: { className: "text-chart-2", beat: 0.85, pebbles: 3 },
 };

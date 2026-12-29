@@ -1,6 +1,6 @@
 "use client";
 
-import DesignerCard from "@/src/app/[locale]/(main-pages)/designers/components/DesignerCard";
+import DesignerCard from "@/src/business/components/DesignerCard";
 import ModelCard from "@/src/business/components/ModelCard";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
 import type { LocaleCode } from "@/src/business/constants/localization";
@@ -70,7 +70,7 @@ function ModelGrid({
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {models.map((model) => (
-        <ModelCard key={model.id} model={model} />
+        <ModelCard key={model.id} model={model} titleHeadingLevel={2} />
       ))}
     </div>
   );
@@ -90,7 +90,13 @@ function DesignerGrid({
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {designers.map((designer) => (
-        <DesignerCard key={designer.id} designer={designer} />
+        <DesignerCard
+          key={designer.id}
+          designer={designer}
+          from="/profile/library"
+          showPlan
+          titleHeadingLevel={2}
+        />
       ))}
     </div>
   );

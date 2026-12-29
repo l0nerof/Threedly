@@ -240,8 +240,6 @@
   --color-plan-max-bg: var(--plan-max-bg);
 
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -300,6 +298,12 @@
   --animate-clay-hop-shadow: clay-hop-shadow 3.2s infinite;
   --animate-clay-bump: clay-bump 3.2s infinite;
   --animate-clay-rock: clay-rock 4s ease-in-out infinite;
+  /* A metronome's arm, one side in each `--beat`. The pebbles on a side hop
+     when the arm comes to it, so on every other beat. */
+  --animate-clay-swing: clay-swing var(--beat) cubic-bezier(0.37, 0, 0.63, 1)
+    infinite alternate;
+  --animate-clay-beat: clay-hop calc(var(--beat) * 2) infinite;
+  --animate-clay-beat-shadow: clay-hop-shadow calc(var(--beat) * 2) infinite;
   /* The light on the floor of a model's stage, slower than a breath. */
   --animate-clay-light: clay-light 5s ease-in-out infinite alternate;
   /* The home page's living clay: its outline drifts between three shapes while
@@ -350,6 +354,15 @@
     }
   }
 
+  @keyframes clay-swing {
+    from {
+      rotate: -23deg;
+    }
+    to {
+      rotate: 23deg;
+    }
+  }
+
   @keyframes clay-hop {
     0% {
       translate: 0 0;
@@ -362,7 +375,7 @@
       animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
     }
     25% {
-      translate: 0 -36px;
+      translate: 0 var(--hop, -36px);
       scale: 0.97 1.04;
       animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
     }
@@ -474,10 +487,6 @@
   h2 {
     @apply font-extrabold tracking-tight;
     word-spacing: -0.07em;
-  }
-  /* The serif accent in a heading keeps its own word spaces. */
-  :is(h1, h2) .font-serif {
-    word-spacing: normal;
   }
   /* Only a link to a place on the same page scrolls smoothly. Always on, it
      would also glide through every page that opens, and on Back. */

@@ -19,6 +19,13 @@ export const NO_CATALOG_FILTERS: CatalogFilterValues = {
 export const CATALOG_GRID_CLASS =
   "grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4 xl:gap-6";
 
+/** How wide a cover is in that grid. */
+export const CATALOG_IMAGE_SIZES =
+  "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px";
+
+/** The first row at its widest: these covers do not wait to be scrolled to. */
+export const CATALOG_EAGER_COVERS = 4;
+
 /** Fills whole rows of the grid at every width. */
 export const CATALOG_PAGE_SIZE = 12;
 

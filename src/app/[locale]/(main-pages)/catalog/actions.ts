@@ -47,6 +47,8 @@ type FilterParams = {
 type FetchCatalogModelsParams = FilterParams & {
   page: number;
   sort?: CatalogSortValue;
+  /** Only the models of this designer. */
+  creatorId?: string;
 };
 
 export async function fetchCatalogModels(
@@ -60,6 +62,7 @@ export async function fetchCatalogModels(
     categories,
     plans,
     formats,
+    creatorId,
   } = params;
   const supabase = await createClient();
 
@@ -71,6 +74,10 @@ export async function fetchCatalogModels(
     .select(MODEL_LIST_SELECT, { count: "exact" })
     .eq("status", "published")
     .range(from, to);
+
+  if (creatorId) {
+    query = query.eq("creator_id", creatorId);
+  }
 
   if (search) {
     const safeSearch = search.replace(/[,()]/g, " ").trim();

@@ -33,6 +33,7 @@ export function ProfileSidebar() {
   const [username, setUsername] = useState("");
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [hasPublicPage, setHasPublicPage] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function ProfileSidebar() {
 
       const { data: profile } = await supabase
         .from("profiles")
-        .select("username, avatar_path")
+        .select("username, avatar_path, can_upload")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -64,6 +65,7 @@ export function ProfileSidebar() {
       setUsername(profile?.username ?? "");
       setAvatarPath(profile?.avatar_path ?? null);
       setEmail(user.email ?? "");
+      setHasPublicPage(profile?.can_upload ?? false);
       setIsLoadingProfile(false);
     };
 
@@ -114,7 +116,8 @@ export function ProfileSidebar() {
               {isLoadingProfile ? (
                 <Skeleton className="h-9 w-full rounded-xl" />
               ) : (
-                username && (
+                username &&
+                hasPublicPage && (
                   <Button
                     asChild
                     variant="outline"

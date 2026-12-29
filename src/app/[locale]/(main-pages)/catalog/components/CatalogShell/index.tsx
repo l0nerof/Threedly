@@ -1,5 +1,9 @@
 "use client";
 
+import { GroupChips } from "@/src/business/components/ListPage/GroupChips";
+import { ListHeader } from "@/src/business/components/ListPage/ListHeader";
+import { ListSearch } from "@/src/business/components/ListPage/ListSearch";
+import { SortDropdown } from "@/src/business/components/ListPage/SortDropdown";
 import { catalogSortValues } from "@/src/business/constants/catalogConfig";
 import { useCatalogModels } from "@/src/business/hooks/useCatalogModels";
 import type { CategoryGroupOption } from "@/src/business/types/category";
@@ -12,9 +16,9 @@ import {
   resolveOptionLabel,
 } from "@/src/business/utils/catalogFilters";
 import { pluralForm } from "@/src/business/utils/pluralForm";
-import { Skeleton } from "@/src/shared/components/Skeleton";
 import {
   parseListParam,
+  updateQuery,
   useUrlFilters,
 } from "@/src/shared/hooks/use-url-filters";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,10 +26,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import CatalogAppliedFilters from "../CatalogAppliedFilters";
 import CatalogFilters from "../CatalogFilters";
-import CatalogGroupChips from "../CatalogGroupChips";
 import CatalogResults from "../CatalogResults";
-import CatalogSearch from "../CatalogSearch";
-import CatalogSortDropdown from "../CatalogSortDropdown";
 
 type CatalogShellProps = {
   categoryGroups: CategoryGroupOption[];
@@ -39,6 +40,7 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
     searchValue,
     setSearchValue,
     activeSearch,
+    page,
     applyFilter,
     setPage,
     resetAll,
@@ -49,7 +51,7 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
     parseListParam(searchParams.get("sort"), catalogSortValues)[0] ??
     catalogSortValues[0];
   const result = useCatalogModels({
-    page: Math.max(1, Number.parseInt(searchParams.get("page") ?? "") || 1),
+    page,
     sort,
     search: activeSearch,
     ...filters,
@@ -70,27 +72,31 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
     ),
   ];
 
+  const hrefFor = (group: string | null) => {
+    const query = updateQuery(searchParams, { group, category: null });
+
+    return query ? `/catalog?${query}` : "/catalog";
+  };
+
   return (
     <div className="container flex flex-col gap-4 pt-28 pb-24 sm:pt-32">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
-        <h1 className="text-4xl text-balance sm:text-6xl lg:text-7xl">
-          {pickedNames.length === 1 ? pickedNames[0] : t("title")}
-        </h1>
-        <div
-          aria-live="polite"
-          className="text-muted-foreground pb-1.5 font-semibold"
-        >
-          {totalCount !== undefined
+      <ListHeader
+        title={pickedNames.length === 1 ? pickedNames[0] : t("title")}
+        count={
+          totalCount !== undefined
             ? t("resultsArea.count", {
                 count: totalCount,
                 form: pluralForm(totalCount, locale),
               })
-            : !result.isError && <Skeleton className="h-6 w-24" />}
-        </div>
-      </header>
+            : undefined
+        }
+        isLoading={totalCount === undefined && !result.isError}
+      />
 
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-        <CatalogSearch
+        <ListSearch
+          label={t("searchLabel")}
+          placeholder={t("searchPlaceholder")}
           value={searchValue}
           onChange={setSearchValue}
           onClear={() => {
@@ -107,9 +113,14 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
             modelsCount={totalCount}
             onApply={(next) => applyFilter(catalogFilterParams(next))}
           />
-          <CatalogSortDropdown
-            selectedSort={sort}
-            onSortChange={(next) =>
+          <SortDropdown
+            options={catalogSortValues.map((value) => ({
+              value,
+              label: t(`sortOptions.${value}.label`),
+              description: t(`sortOptions.${value}.description`),
+            }))}
+            selected={sort}
+            onChange={(next) =>
               applyFilter({ sort: next !== catalogSortValues[0] ? next : null })
             }
           />
@@ -117,7 +128,20 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
       </div>
 
       {groups.length > 0 && (
-        <CatalogGroupChips groups={groups} filters={filters} />
+        <GroupChips
+          groups={groups}
+          current={groups
+            .filter(
+              (group) =>
+                filters.groups.includes(group.value) ||
+                group.categories.some(({ value }) =>
+                  filters.categories.includes(value),
+                ),
+            )
+            .map(({ value }) => value)}
+          isWhole={filters.groups.length + filters.categories.length === 0}
+          hrefFor={hrefFor}
+        />
       )}
 
       <CatalogAppliedFilters

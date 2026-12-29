@@ -1,4 +1,5 @@
 import { ClayBall } from "@/src/business/components/Header/ClayBall";
+import { FilterPill } from "@/src/business/components/ListPage/FilterPill";
 import { CATALOG_CATEGORY_SEARCH_MIN_COUNT } from "@/src/business/constants/catalogConfig";
 import type { CatalogFilterValues } from "@/src/business/types/catalog";
 import type { CatalogGroup } from "@/src/business/types/category";
@@ -14,7 +15,6 @@ import {
 import { SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FilterPill } from "./FilterPill";
 
 type CategoryPillsProps = {
   groups: CatalogGroup[];

@@ -33,7 +33,7 @@
   "Hero": {
     "designers": "{form, select, one {{count} дизайнер} few {{count} дизайнери} other {{count} дизайнерів}}",
     "title": "Зліпіть сцену з\u00a0готових <nobr>3D-моделей</nobr>",
-    "description": "Меблі й світильники для інтер'єрних візуалізацій. Формати GLB, FBX і\u00a03ds\u00a0Max.",
+    "description": "Меблі й світильники для інтер’єрних візуалізацій. Формати GLB, FBX і\u00a03ds\u00a0Max.",
     "search": "Знайти",
     "quickFilters": "Швидкі фільтри",
     "freeModels": "Безкоштовні моделі",
@@ -52,6 +52,9 @@
     "viewAll": "Увесь каталог"
   },
   "Pricing": {
+    "metadata": {
+      "title": "Ціни Threedly - плани для дизайнерів і студій"
+    },
     "eyebrow": "Тарифи",
     "titleStart": "Оберіть",
     "titleAccent": "темп роботи",
@@ -143,25 +146,39 @@
       }
     }
   },
+  "List": {
+    "groupsLabel": "Групи категорій",
+    "allGroups": "Усі",
+    "clearSearch": "Очистити пошук",
+    "sortLabel": "Сортування",
+    "filters": {
+      "title": "Фільтри",
+      "close": "Закрити фільтри",
+      "clear": "Скинути"
+    },
+    "activeFiltersLabel": "Активні фільтри",
+    "removeFilter": "Прибрати фільтр {name}",
+    "resetFilters": "Скинути фільтри",
+    "empty": {
+      "title": "Нічого не знайшли",
+      "reset": "Скинути все"
+    },
+    "error": {
+      "description": "Перевірте інтернет і спробуйте ще раз.",
+      "retry": "Спробувати ще раз"
+    },
+    "previousPage": "Попередня сторінка",
+    "nextPage": "Наступна сторінка"
+  },
   "Catalog": {
     "metadata": {
       "title": "Каталог Threedly - 3D-моделі для дизайнерів",
       "description": "Шукайте 3D-моделі в каталозі Threedly за категоріями, форматом файлу та рівнем доступу."
     },
     "title": "Каталог",
-    "groupsLabel": "Групи категорій",
-    "allGroups": "Усі",
     "searchLabel": "Пошук у каталозі",
     "searchPlaceholder": "Пошук за назвою",
-    "clearSearch": "Очистити пошук",
-    "sortLabel": "Сортування",
-    "resetFilters": "Скинути фільтри",
-    "activeFiltersLabel": "Активні фільтри",
-    "removeFilter": "Прибрати фільтр {name}",
     "filtersPanel": {
-      "title": "Фільтри",
-      "close": "Закрити фільтри",
-      "clear": "Скинути",
       "show": "Показати моделі",
       "showCount": "Показати {form, select, one {{count} модель} few {{count} моделі} other {{count} моделей}}"
     },
@@ -207,20 +224,12 @@
       "count": "{form, select, one {{count} модель} few {{count} моделі} other {{count} моделей}}",
       "pageOf": "Показано {from}–{to} із {total} {form, select, one {моделі} other {моделей}}",
       "empty": {
-        "title": "Нічого не знайшли",
         "search": "За запитом «{search}» моделей немає. Спробуйте інше слово.",
         "filters": "З цими фільтрами моделей немає. Приберіть частину з них.",
         "searchAndFilters": "За запитом «{search}» з цими фільтрами моделей немає. Спробуйте інше слово або приберіть частину фільтрів.",
-        "catalog": "У каталозі поки що немає моделей.",
-        "reset": "Скинути все"
+        "list": "У каталозі поки що немає моделей."
       },
-      "error": {
-        "title": "Не вдалося завантажити моделі",
-        "description": "Перевірте інтернет і спробуйте ще раз.",
-        "retry": "Спробувати ще раз"
-      },
-      "previousPage": "Попередня сторінка",
-      "nextPage": "Наступна сторінка",
+      "errorTitle": "Не вдалося завантажити моделі",
       "modelCard": {
         "downloads": "{form, select, one {{count} завантаження} few {{count} завантаження} other {{count} завантажень}}",
         "planBadge": {
@@ -230,7 +239,7 @@
         },
         "favoriteButton": "Додати в улюблені",
         "removeFavoriteButton": "Прибрати з улюблених",
-        "previewButton": "Прев'ю"
+        "previewButton": "Прев’ю"
       }
     }
   },
@@ -275,7 +284,7 @@
     "download": {
       "label": "Завантаження",
       "access": "{plan, select, free {Доступно на всіх планах.} pro {Потрібен план Pro або Max.} other {Потрібен план Max.}} Повторні завантаження цього місяця ліміт не витрачають.",
-      "previewButton": "Прев'ю"
+      "previewButton": "Прев’ю"
     },
     "specs": {
       "title": "Характеристики",
@@ -335,113 +344,68 @@
     "signUp": "Створити акаунт"
   },
   "Designers": {
+    "metadata": {
+      "title": "Дизайнери Threedly - автори 3D-моделей",
+      "description": "Познайомтеся з авторами 3D-моделей на Threedly: хто що створює і скільки моделей уже в каталозі."
+    },
+    "title": "Дизайнери",
+    "count": "{form, select, one {{count} дизайнер} few {{count} дизайнери} other {{count} дизайнерів}}",
+    "searchLabel": "Пошук дизайнерів",
+    "searchPlaceholder": "Пошук за іменем",
+    "filters": {
+      "groups": "Напрями портфоліо",
+      "level": "План",
+      "show": "Показати дизайнерів",
+      "showCount": "Показати {form, select, one {{count} дизайнера} other {{count} дизайнерів}}"
+    },
+    "sortOptions": {
+      "popular": {
+        "label": "Найпопулярніші",
+        "description": "Спочатку ті, чиї моделі завантажують найчастіше."
+      },
+      "newest": {
+        "label": "Найновіші",
+        "description": "Спочатку ті, хто приєднався нещодавно."
+      },
+      "models": {
+        "label": "Найбільше моделей",
+        "description": "Спочатку ті, у кого в каталозі найбільше моделей."
+      }
+    },
+    "results": {
+      "ariaLabel": "Список дизайнерів",
+      "pageOf": "Показано {from}–{to} із {total} {form, select, one {дизайнера} other {дизайнерів}}",
+      "empty": {
+        "search": "За запитом «{search}» дизайнерів немає. Спробуйте інше ім’я.",
+        "filters": "З цими фільтрами дизайнерів немає. Приберіть частину з них.",
+        "searchAndFilters": "За запитом «{search}» з цими фільтрами дизайнерів немає. Спробуйте інше ім’я або приберіть частину фільтрів.",
+        "list": "Тут поки що немає дизайнерів."
+      },
+      "errorTitle": "Не вдалося завантажити дизайнерів"
+    },
     "card": {
-      "openProfile": "Відкрити профіль @{username}",
-      "browseModels": "Дивитися {count} моделей",
       "follow": "Підписатися",
       "unfollow": "Відписатися",
       "followButton": "Підписатися на дизайнера",
       "unfollowButton": "Відписатися від дизайнера"
     },
-    "shell": {
-      "pageTitle": "Дизайнери",
-      "searchPlaceholder": "Пошук дизайнерів за іменем...",
-      "searchLabel": "Пошук дизайнерів",
-      "filtersButton": "Фільтри",
-      "noActiveFilters": "Немає активних фільтрів",
-      "activeFiltersLabel": "Активні фільтри",
-      "removeFilter": "{label} — прибрати фільтр",
-      "mobileSheet": {
-        "title": "Фільтри",
-        "description": "Фільтрувати дизайнерів.",
-        "applyLoading": "Завантаження...",
-        "applyButton": "Показати {count} дизайнерів"
-      }
-    },
-    "filters": {
-      "title": "Фільтри",
-      "description": "Фільтрувати дизайнерів.",
-      "reset": "Скинути",
-      "applyLoading": "Завантаження...",
-      "applyButton": "Показати {count} дизайнерів",
-      "specialization": {
-        "title": "Напрями портфоліо",
-        "description": "Фільтруйте за категоріями моделей, у яких публікують автори."
-      },
-      "level": {
-        "title": "Рівень",
-        "description": "Фільтр за статусом у спільноті.",
-        "labels": {
-          "free": {
-            "label": "Free",
-            "description": "Безкоштовний план"
-          },
-          "pro": {
-            "label": "Pro",
-            "description": "Pro план — може завантажувати моделі"
-          },
-          "max": {
-            "label": "Max",
-            "description": "Max план — найвища квота"
-          }
-        }
-      }
-    },
-    "results": {
-      "title": "Дизайнери",
-      "description": "Знайомтесь із авторами кожної моделі на Threedly. Переглядайте їхні портфоліо та завантажуйте роботи.",
-      "creators": "{count} авторів",
-      "error": "Щось пішло не так. Спробуйте ще раз.",
-      "empty": "Дизайнерів за вашими фільтрами не знайдено.",
-      "sortLabel": "Сортування",
-      "sort": {
-        "popular": "Найпопулярніші",
-        "newest": "Найновіші",
-        "models": "Найбільше моделей"
-      },
-      "sortDescriptions": {
-        "popular": "Автори з найбільшою кількістю завантажень моделей.",
-        "newest": "Автори, які нещодавно почали публікувати моделі.",
-        "models": "Автори з найбільшим опублікованим портфоліо."
-      },
-      "pageOf": "Показано {from}–{to} із {total} дизайнерів",
-      "previousPage": "Попередня сторінка",
-      "nextPage": "Наступна сторінка"
-    },
     "profile": {
       "metadata": {
-        "title": "@{username} — дизайнер на Threedly",
-        "description": "Публічний профіль @{username} на Threedly з опублікованими 3D-моделями та деталями автора."
+        "title": "@{username} - дизайнер на Threedly",
+        "description": "Моделі @{username} у каталозі Threedly."
       },
-      "backToDesigners": "Назад до дизайнерів",
+      "backToDesigners": "Усі дизайнери",
       "backToPrevious": "Назад",
       "avatarAlt": "Аватар @{username}",
+      "models": "Моделі",
+      "empty": {
+        "title": "Моделей ще немає",
+        "description": "Коли автор опублікує моделі, вони з’являться тут.",
+        "cta": "Переглянути інших дизайнерів"
+      },
       "notFound": {
-        "title": "@{username} ще не публікує моделі",
-        "description": "Публічний профіль з'явиться, коли автор матиме Threedly-профіль із доступом до завантаження моделей.",
-        "cta": "Переглянути дизайнерів"
-      },
-      "hero": {
-        "title": "@{username}",
-        "emptyBio": "Цей автор ще не додав опис профілю.",
-        "modelsCount": "{count} опублікованих моделей",
-        "primaryCta": "Дивитися моделі",
-        "secondaryCta": "Відкрити каталог"
-      },
-      "panel": {
-        "title": "Профіль",
-        "withModels": "Тут зібрані деталі автора та моделі, які вже опубліковані в каталозі.",
-        "withoutModels": "Профіль готовий, але автор ще не опублікував моделі в маркетплейсі.",
-        "plan": "План",
-        "models": "Моделі"
-      },
-      "models": {
-        "title": "Опубліковані моделі",
-        "description": "Моделі, які цей автор уже опублікував у каталозі.",
-        "viewCatalog": "Відкрити каталог",
-        "emptyTitle": "Публічних моделей ще немає",
-        "emptyDescription": "Коли автор опублікує моделі, вони з'являться тут.",
-        "emptyCta": "Переглянути інших дизайнерів"
+        "title": "Такого дизайнера немає",
+        "description": "Можливо, посилання неповне. Або ця людина ще не публікує моделі: сторінка дизайнера з’являється разом із доступом до публікації."
       }
     }
   },

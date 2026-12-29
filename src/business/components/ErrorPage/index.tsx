@@ -77,6 +77,27 @@ export function ModelNotFoundPage() {
   );
 }
 
+/** For a designer who was never here or may not publish. */
+export function DesignerNotFoundPage() {
+  const t = useTranslations("Errors");
+  const designer = useTranslations("Designers.profile");
+
+  return (
+    <ErrorLayout
+      art={<NotFoundArt />}
+      title={designer("notFound.title")}
+      description={designer("notFound.description")}
+    >
+      <Button asChild size="lg">
+        <Link href="/designers">{designer("backToDesigners")}</Link>
+      </Button>
+      <Button asChild size="lg" variant="outline">
+        <Link href="/">{t("backHome")}</Link>
+      </Button>
+    </ErrorLayout>
+  );
+}
+
 /** For a page that exists but broke while it was loading. */
 export function UnexpectedErrorPage({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("Errors");

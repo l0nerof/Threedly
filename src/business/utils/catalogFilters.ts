@@ -11,6 +11,7 @@ import type {
   CategoryGroupOption,
 } from "@/src/business/types/category";
 import { parseListParam, splitParam } from "@/src/shared/hooks/use-url-filters";
+import { toggleValue } from "@/src/shared/utils/toggleValue";
 
 export function readCatalogFilters(
   params: URLSearchParams,
@@ -41,22 +42,18 @@ export function toggleCatalogFilter<TKey extends keyof CatalogFilterValues>(
   key: TKey,
   value: CatalogFilterValues[TKey][number],
 ): CatalogFilterValues {
-  const values: string[] = filters[key];
-
   return {
     ...filters,
     ...(key === "groups" && { categories: [] }),
     ...(key === "categories" && { groups: [] }),
-    [key]: values.includes(value)
-      ? values.filter((item) => item !== value)
-      : [...values, value],
+    [key]: toggleValue<string>(filters[key], value),
   };
 }
 
 /** Leaves out what has no models yet, unless it is picked already. */
 export function pickableCatalogGroups(
   groups: CategoryGroupOption[],
-  picked: CatalogFilterValues,
+  picked: Pick<CatalogFilterValues, "categories" | "groups">,
 ): CatalogGroup[] {
   return groups
     .map((group, index) => ({
@@ -107,15 +104,4 @@ export function resolveCategoryGroupLabel(
   }
 
   return resolveOptionLabel([], value);
-}
-
-export function haveSameValues(left: string[], right: string[]): boolean {
-  if (left.length !== right.length) {
-    return false;
-  }
-
-  const leftSorted = [...left].sort();
-  const rightSorted = [...right].sort();
-
-  return leftSorted.every((value, index) => value === rightSorted[index]);
 }

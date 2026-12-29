@@ -24,7 +24,7 @@ export class EnHomePage extends BasePage {
 
 export class EnPricingPage extends BasePage {
   readonly heading: Locator;
-  readonly pricingCards: Locator;
+  private readonly plans: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -32,7 +32,9 @@ export class EnPricingPage extends BasePage {
       level: 1,
       name: /working pace/i,
     });
-    this.pricingCards = page.locator('[data-slot="card"]');
+    this.plans = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { level: 2 }) });
   }
 
   async open() {
@@ -42,7 +44,7 @@ export class EnPricingPage extends BasePage {
   async expectLoaded() {
     await this.expectPathname("/en/pricing");
     await expect(this.heading).toBeVisible();
-    await expect(this.pricingCards).toHaveCount(3);
+    await expect(this.plans).toHaveCount(3);
   }
 }
 
