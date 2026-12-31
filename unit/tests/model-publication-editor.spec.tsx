@@ -272,6 +272,20 @@ describe("manual publication editor", () => {
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
   });
+  it("shows the catalog's card as it fills up", () => {
+    resetEditorMocks(true);
+    show({ initial: null });
+    const card = within(screen.getByRole("figure"));
+    expect(card.getByText(messages.untitled)).toBeTruthy();
+
+    changeTitle("New sofa");
+    fireEvent.change(screen.getByLabelText(messages.chooseSource), {
+      target: { files: [new File(["model"], "sofa.obj")] },
+    });
+
+    expect(card.getByText("New sofa")).toBeTruthy();
+    expect(card.getByText("obj")).toBeTruthy();
+  });
   it("searches categories by their group, handles no results and clears the selected category", async () => {
     show({
       categoryGroups: [
