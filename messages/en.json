@@ -1020,7 +1020,15 @@
     "rulers": "Dimensions",
     "centimetres": "{value} cm",
     "loading": "Loading 3D…",
-    "error": "The 3D view did not load"
+    "error": "The 3D view did not load",
+    "compare": "Compare",
+    "compareLine": "Line between the two looks",
+    "views": {
+      "label": "Where to look from",
+      "front": "Front view",
+      "side": "Side view",
+      "top": "Top view"
+    }
   },
   "Motion": {
     "pause": "Stop the background motion",

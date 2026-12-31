@@ -95,10 +95,10 @@ export default async function ProfileUploadsPage({
   const hasDrafts = drafts.ok && drafts.data.drafts.length > 0;
 
   return (
-    <section className="flex flex-col gap-9">
+    <section className="flex flex-col gap-8">
       <ProfileHeader title={t("uploads.title")}>
         {models.canUpload && (
-          <Button asChild size="lg">
+          <Button asChild>
             <Link href="/profile/uploads/new">
               <Plus aria-hidden />
               {t("uploads.editor.create")}
@@ -120,7 +120,7 @@ export default async function ProfileUploadsPage({
           {t("uploads.management.categoriesUnavailable")}{" "}
           <Link
             href="/profile/uploads"
-            className="font-semibold underline underline-offset-4"
+            className="font-medium underline underline-offset-4"
           >
             {t("uploads.management.retry")}
           </Link>

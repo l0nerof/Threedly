@@ -12,7 +12,7 @@ const NOTE_LOOKS: Record<NoteTone, { clay: string; Icon: LucideIcon }> = {
 
 /** A way on that stands in the note's text. */
 export const NOTE_LINK =
-  "focus-visible:ring-ring/50 rounded-sm font-extrabold underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px]";
+  "focus-visible:ring-ring/50 rounded-sm font-medium underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px]";
 
 type ClayNoteProps = {
   children: ReactNode;

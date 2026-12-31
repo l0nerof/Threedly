@@ -19,12 +19,12 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId } from "react";
 import ModelManagementActions from "../ModelManagementActions";
-import { UploadRow } from "../UploadRow";
+import { UPLOAD_ROWS, UploadRow } from "../UploadRow";
 
-const STATUS_TONES: Record<ModelManagementRow["status"], string> = {
-  draft: "bg-tone-yellow",
-  published: "bg-tone-green",
-  archived: "bg-muted",
+const STATUS_DOTS: Record<ModelManagementRow["status"], string> = {
+  draft: "bg-muted-foreground",
+  published: "bg-axis-y",
+  archived: "border-muted-foreground border",
 };
 
 export default function UploadedModelsList({
@@ -67,13 +67,13 @@ export default function UploadedModelsList({
             src={resolveModelCoverImageUrl(model.cover_image_path)}
             alt=""
             fill
-            sizes="96px"
+            sizes="64px"
             className="object-cover"
           />
         }
         status={{
           label: t(`status.${model.status}`),
-          tone: STATUS_TONES[model.status],
+          dot: STATUS_DOTS[model.status],
         }}
         details={
           <>
@@ -142,12 +142,12 @@ export default function UploadedModelsList({
       className="flex flex-col gap-4 outline-none"
     >
       <div className="flex flex-col gap-1">
-        <h2 id={`${id}-title`} className="text-2xl">
+        <h2 id={`${id}-title`} className="text-base">
           {t("list.title")}
         </h2>
-        <p className="text-muted-foreground">{t("list.description")}</p>
+        <p className="text-muted-foreground text-sm">{t("list.description")}</p>
       </div>
-      <ul className="flex flex-col gap-3">
+      <ul className={UPLOAD_ROWS}>
         {page.models.map((model) => (
           <li key={model.id}>{renderModel(model)}</li>
         ))}

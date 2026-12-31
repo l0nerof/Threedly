@@ -19,9 +19,11 @@ export default async function ProfileLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <div className="container flex min-h-[calc(100svh-9rem)] flex-col gap-7 pt-28 pb-16 lg:flex-row lg:items-start lg:gap-8 xl:gap-10">
+    <div className="flex min-h-[calc(100svh-4rem)] flex-col pt-14 lg:flex-row lg:items-start">
       <ProfileSidebar />
-      <div className="w-full min-w-0 flex-1">{children}</div>
+      <div className="w-full min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10 lg:pt-10">
+        <div className="mx-auto max-w-6xl">{children}</div>
+      </div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ function ProfileError({ title, message, retry }: ProfileErrorProps) {
   const t = useTranslations("Errors");
 
   return (
-    <section className="flex flex-col gap-7">
+    <section className="flex flex-col gap-6">
       <ProfileHeader title={title} />
       <ListMessage
         role="alert"

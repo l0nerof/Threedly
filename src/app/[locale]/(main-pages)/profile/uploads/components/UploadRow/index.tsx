@@ -1,4 +1,3 @@
-import { Badge } from "@/src/shared/components/Badge";
 import { cn } from "@/src/shared/utils/cn";
 import type { ReactNode } from "react";
 
@@ -7,12 +6,16 @@ type UploadRowProps = {
   title: ReactNode;
   /** Fills the well on the left. */
   picture: ReactNode;
-  /** A word on its pale clay. */
-  status?: { label: string; tone: string };
+  /** A word with a dot of its colour. */
+  status?: { label: string; dot: string };
   details: ReactNode;
   /** What to do with it: `UploadRowActions` and `UploadRowNotes`. */
   children: ReactNode;
 };
+
+/** Holds rows, in one panel. */
+export const UPLOAD_ROWS =
+  "bg-surface divide-y overflow-hidden rounded-2xl border";
 
 /** A draft or a model of one's own: its picture, what it is, what to do. */
 export function UploadRow({
@@ -26,26 +29,27 @@ export function UploadRow({
   return (
     <article
       aria-labelledby={titleId}
-      className="bg-surface inset-shadow-puff grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 rounded-4xl border p-2 shadow-xs md:grid-cols-[auto_minmax(0,1fr)_auto] md:pr-5"
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 p-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:pr-4"
     >
-      <div className="bg-muted relative grid size-20 place-items-center overflow-hidden rounded-3xl sm:size-24">
+      <div className="bg-stage text-muted-foreground relative grid size-16 place-items-center overflow-hidden rounded-lg">
         {picture}
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1.5 pr-2 md:pr-0">
         <h3
           id={titleId}
-          className="text-base leading-snug font-semibold tracking-normal wrap-anywhere sm:text-lg"
+          className="text-sm leading-snug font-medium tracking-normal wrap-anywhere"
         >
           {title}
         </h3>
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
           {status && (
-            <Badge
-              variant="outline"
-              className={cn("px-2.5 py-1 font-semibold", status.tone)}
-            >
+            <span className="text-foreground flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className={cn("size-1.5 rounded-full", status.dot)}
+              />
               {status.label}
-            </Badge>
+            </span>
           )}
           {details}
         </div>

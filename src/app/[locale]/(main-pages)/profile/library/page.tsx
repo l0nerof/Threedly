@@ -66,7 +66,7 @@ export default async function ProfileLibraryPage({
   }
 
   return (
-    <section className="flex flex-col gap-7">
+    <section className="flex flex-col gap-6">
       <ProfileHeader title={t("library.title")} />
       <ProfileLibraryTabs
         key={library.profile_id}

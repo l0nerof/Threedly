@@ -7,7 +7,6 @@ import ModelDetailHero from "@/src/business/components/ModelDetailHero";
 import ModelDownloadPanel from "@/src/business/components/ModelDownloadPanel";
 import ModelFileList from "@/src/business/components/ModelFileList";
 import ModelSpecs from "@/src/business/components/ModelSpecs";
-import { CLAY_TONES } from "@/src/business/constants/clay";
 import type { usePublicationEditor } from "@/src/business/hooks/usePublicationEditor";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
 import type { PublicationPreviewSnapshot } from "@/src/business/types/modelPublicationPreview";
@@ -41,8 +40,7 @@ type Props = {
   ownerId: string;
 };
 
-const pressedClassName =
-  "aria-pressed:bg-muted aria-pressed:inset-shadow-pressed aria-pressed:shadow-none";
+const pressedClassName = "aria-pressed:border-foreground";
 
 export default function PublicationPreview({ editor, ownerId }: Props) {
   const t = useTranslations("Profile.uploads.editor.preview");
@@ -177,11 +175,11 @@ function PreviewContent({
   const imageUrl = snapshot.localCoverUrl ?? cover.data;
   const unavailable = cover.isError || imageFailed;
   return (
-    <div className="container flex flex-col gap-6 py-8">
+    <div>
       <div
         role="group"
         aria-label={t("language")}
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-2 border-b px-4 py-3 sm:px-8"
       >
         <span className="text-muted-foreground mr-2 text-sm">
           {t("language")}
@@ -209,6 +207,7 @@ function PreviewContent({
         title={title}
         description={description?.trim() || t("emptyDescription")}
         plan={metadata.minimumPlan}
+        mediaClassName="lg:h-auto lg:min-h-128"
         media={
           imageUrl && !unavailable ? (
             <Image
@@ -271,7 +270,7 @@ function PreviewContent({
             caption={t("profileUnavailable")}
           />
         ) : (
-          <div className="flex flex-col items-start gap-2">
+          <div className="flex flex-col items-start gap-2 px-5 py-4 sm:px-6">
             <p
               role={author.isError ? "alert" : "status"}
               className="text-muted-foreground text-sm"
@@ -305,14 +304,15 @@ function PreviewContent({
 
         {source && (
           <ModelSpecs
-            clay={CLAY_TONES[0]}
             specs={{
               format: source.format.toUpperCase(),
               size: formatFileSize(source.file_size_bytes, language),
             }}
           />
         )}
-        <p className="text-muted-foreground text-sm">{t("unpublished")}</p>
+        <p className="text-muted-foreground p-5 text-sm sm:p-6">
+          {t("unpublished")}
+        </p>
       </ModelDetailHero>
     </div>
   );

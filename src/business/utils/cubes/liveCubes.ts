@@ -1,6 +1,6 @@
 import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
 import { type CubePaint, cubePaint, drawCube } from "./drawCube";
-import { CUBE, type Cube, layOutCubes } from "./layout";
+import { CUBE, type Cube, layOutCubes, scaleToFit } from "./layout";
 
 /** Seconds between the first cube and the last one of an array. */
 const BUILD = 0.9;
@@ -29,8 +29,9 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Arrays of cubes, each over its own slot of `host`: `data-count` tells how
- * many there are, and `data-used` how many of them are used up. They come one
- * by one as the slot scrolls into view, breathe, and rise under the pointer.
+ * many there are, and `data-used` how many of them are used up. All the cubes
+ * are of one size, so that the arrays can be compared. They come one by one as
+ * the slot scrolls into view, breathe, and rise under the pointer.
  */
 export class LiveCubes {
   private readonly host: HTMLElement;
@@ -45,6 +46,7 @@ export class LiveCubes {
   private paint: Record<"hot" | "plain" | "used", CubePaint>;
   private isPlaying = true;
   private time = 0;
+  private scale = 1;
 
   constructor(host: HTMLElement, isCalm: boolean) {
     this.host = host;
@@ -123,8 +125,13 @@ export class LiveCubes {
     for (const array of this.arrays) {
       const slot = array.slot.getBoundingClientRect();
       array.x = slot.left - host.left + slot.width / 2;
-      array.y = slot.top - host.top + slot.height / 2 + CUBE.height / 2;
+      array.y = slot.top - host.top + slot.height / 2;
     }
+    this.scale = Math.min(
+      ...this.arrays.map(({ cubes, slot }) =>
+        scaleToFit(cubes, slot.clientWidth, slot.clientHeight),
+      ),
+    );
     this.draw();
   };
 
@@ -150,7 +157,10 @@ export class LiveCubes {
         isMoving = true;
       }
       for (const cube of array.cubes) {
-        const goal = this.pullOn(array.x + cube.x, array.y + cube.y);
+        const goal = this.pullOn(
+          array.x + cube.x * this.scale,
+          array.y + cube.y * this.scale,
+        );
         if (Math.abs(goal - cube.lift) < 0.002) {
           cube.lift = goal;
           continue;
@@ -168,11 +178,11 @@ export class LiveCubes {
     if (!this.pointer) return 0;
     // The floor is seen at an angle: up and down it is half as long.
     const far = Math.hypot(x - this.pointer.x, (y - this.pointer.y) * 2);
-    return Math.exp(-((far / REACH) ** 2));
+    return Math.exp(-((far / (REACH * this.scale)) ** 2));
   }
 
   private draw() {
-    const { pen } = this;
+    const { pen, scale } = this;
     if (!pen) return;
     pen.clearRect(0, 0, this.canvas.width, this.canvas.height);
     for (const { age, cubes, used, x, y } of this.arrays) {
@@ -190,10 +200,17 @@ export class LiveCubes {
         drawCube(
           pen,
           {
-            x: x + cube.x,
-            y: y + cube.y - left * FALL_HEIGHT - cube.lift * RISE - breath,
-            half: CUBE.half,
-            height: CUBE.height,
+            x: x + cube.x * scale,
+            y:
+              y +
+              (CUBE.height / 2 +
+                cube.y -
+                left * FALL_HEIGHT -
+                cube.lift * RISE -
+                breath) *
+                scale,
+            half: CUBE.half * scale,
+            height: CUBE.height * scale,
           },
           index < used
             ? this.paint.used

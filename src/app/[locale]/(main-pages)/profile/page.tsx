@@ -1,5 +1,5 @@
-import ClayPicture from "@/src/business/components/ClayPicture";
-import { CARD_LIFT, CARD_LINK } from "@/src/business/constants/clay";
+import RenderRegion from "@/src/business/components/RenderRegion";
+import { CARD, CARD_LINK } from "@/src/business/constants/cards";
 import { PLAN_LABELS } from "@/src/business/constants/plans";
 import { intlLocale } from "@/src/business/utils/intlLocale";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
@@ -14,7 +14,7 @@ import { notFound, redirect } from "next/navigation";
 import { fetchProfileOverviewData } from "./actions";
 import ProfileError from "./components/ProfileError";
 import ProfileHeader from "./components/ProfileHeader";
-import QuotaTray from "./components/QuotaTray";
+import QuotaCubes from "./components/QuotaCubes";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -26,41 +26,28 @@ type CountCardProps = {
   href: string;
   icon: LucideIcon;
   label: string;
-  tone: string;
   value: string;
 };
 
 /** How many there are, as the way to them. */
-function CountCard({ href, icon: Icon, label, tone, value }: CountCardProps) {
+function CountCard({ href, icon: Icon, label, value }: CountCardProps) {
   return (
     <div
       role="group"
       aria-label={label}
       className={cn(
-        "bg-surface inset-shadow-puff relative flex flex-col gap-6 rounded-4xl border p-5 shadow-sm sm:p-6 xl:justify-between",
-        CARD_LIFT,
+        "bg-surface relative flex items-center gap-3 rounded-2xl border p-5",
+        CARD,
       )}
     >
-      <span className="flex items-start justify-between">
-        <span
-          aria-hidden
-          className={cn(
-            "rounded-blob inset-shadow-puff grid size-11 place-items-center",
-            tone,
-          )}
-        >
-          <Icon className="size-5" />
-        </span>
-        <ArrowUpRight aria-hidden className="text-muted-foreground size-5" />
+      <Icon aria-hidden className="text-muted-foreground size-4" />
+      <Link href={href} className={cn("text-sm font-medium", CARD_LINK)}>
+        {label}
+      </Link>
+      <span className="ml-auto text-2xl leading-none font-semibold tracking-tight tabular-nums">
+        {value}
       </span>
-      <span className="flex flex-col gap-1">
-        <span className="text-5xl leading-none font-extrabold tracking-tight">
-          {value}
-        </span>
-        <Link href={href} className={cn("font-semibold", CARD_LINK)}>
-          {label}
-        </Link>
-      </span>
+      <ArrowUpRight aria-hidden className="text-muted-foreground size-4" />
     </div>
   );
 }
@@ -102,102 +89,101 @@ export default async function ProfilePage({ params }: Props) {
   const remaining = Math.max(limit - used, 0);
 
   return (
-    <section className="flex flex-col gap-7">
+    <section className="flex flex-col gap-5">
       <ProfileHeader title={t("overview.title")}>
-        <Button asChild size="lg">
+        <Button asChild>
           <Link href="/catalog">{t("overview.primaryCta")}</Link>
         </Button>
       </ProfileHeader>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]">
-        <section
-          aria-labelledby="quota-title"
-          className="bg-surface inset-shadow-puff flex flex-col gap-5 rounded-4xl border p-5 shadow-sm sm:p-7"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h2 id="quota-title" className="text-2xl">
+      <section
+        aria-labelledby="quota-title"
+        className="bg-surface overflow-hidden rounded-2xl border xl:grid xl:grid-cols-[minmax(0,1fr)_21rem]"
+      >
+        <QuotaCubes limit={limit} used={used} />
+        <div className="flex flex-col gap-5 p-5 xl:col-start-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="quota-title" className="text-base">
               {t("overview.quota.title")}
             </h2>
-            <p className="text-muted-foreground font-semibold">
+            <p className="text-muted-foreground font-mono text-sm whitespace-nowrap">
               {t("overview.planBadge", {
                 plan: PLAN_LABELS[overview.plan_key],
               })}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <div
-              role="group"
-              aria-label={t("overview.stats.remaining.label")}
-              className="flex items-end gap-3"
-            >
-              <span className="text-7xl leading-[0.85] font-extrabold tracking-tighter">
-                {format(remaining)}
+          <div
+            role="group"
+            aria-label={t("overview.stats.remaining.label")}
+            className="flex items-end gap-3"
+          >
+            <span className="text-6xl leading-[0.85] font-semibold tracking-tighter tabular-nums">
+              {format(remaining)}
+            </span>
+            <span className="flex flex-col text-sm">
+              <span className="font-medium">
+                {t("overview.stats.remaining.label")}
               </span>
-              <span className="flex flex-col leading-tight">
-                <span className="font-semibold">
-                  {t("overview.stats.remaining.label")}
-                </span>
-                <span className="text-muted-foreground">
-                  {t("overview.stats.remaining.of", { limit: format(limit) })}
-                </span>
+              <span className="text-muted-foreground">
+                {t("overview.stats.remaining.of", { limit: format(limit) })}
               </span>
-            </div>
-            <p
-              role="group"
-              aria-label={t("overview.stats.downloads.label")}
-              className="text-muted-foreground"
-            >
-              {t("overview.stats.downloads.label")}{" "}
-              <span className="text-foreground font-extrabold">
-                {format(used)}
-              </span>
-            </p>
+            </span>
           </div>
-
-          <QuotaTray limit={limit} remaining={remaining} />
-
-          <p className="text-muted-foreground max-w-prose text-sm text-pretty">
+          <p
+            role="group"
+            aria-label={t("overview.stats.downloads.label")}
+            className="text-muted-foreground flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden className="bg-primary size-2 rounded-xs" />
+            {t("overview.stats.downloads.label")}{" "}
+            <span className="text-foreground ml-auto font-mono tabular-nums">
+              {format(used)}
+            </span>
+          </p>
+          <p className="text-muted-foreground mt-auto max-w-prose border-t pt-4 text-sm text-pretty">
             {t("overview.quota.rules")}
           </p>
-        </section>
-
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-1">
-          <CountCard
-            href="/profile/uploads"
-            icon={UploadIcon}
-            label={t("overview.stats.uploads.label")}
-            tone="bg-tone-yellow"
-            value={format(overview.published_uploads)}
-          />
-          <CountCard
-            href="/profile/library?tab=favoriteModels"
-            icon={Heart}
-            label={t("overview.stats.favorites.label")}
-            tone="bg-tone-red"
-            value={format(overview.favorite_models)}
-          />
         </div>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+        <CountCard
+          href="/profile/uploads"
+          icon={UploadIcon}
+          label={t("overview.stats.uploads.label")}
+          value={format(overview.published_uploads)}
+        />
+        <CountCard
+          href="/profile/library?tab=favoriteModels"
+          icon={Heart}
+          label={t("overview.stats.favorites.label")}
+          value={format(overview.favorite_models)}
+        />
       </div>
 
       <section
         aria-labelledby="continue-title"
-        className="bg-tone-blue inset-shadow-puff relative isolate flex flex-col items-start gap-3 overflow-hidden rounded-4xl border p-5 shadow-sm sm:min-h-56 sm:justify-center sm:p-8"
+        data-region-track
+        className="bg-stage relative isolate flex min-h-76 flex-col items-start justify-end gap-2 overflow-clip rounded-2xl border p-5"
       >
-        <h2 id="continue-title" className="text-2xl text-balance sm:text-3xl">
+        <RenderRegion
+          scene="sofas"
+          sizes="(min-width: 1024px) 1100px, 100vw"
+          regionClassName="h-3/4 w-1/4"
+          isRoaming
+          className="absolute inset-x-0 top-4 bottom-26 -z-10"
+        />
+        <h2 id="continue-title" className="text-xl text-balance">
           {t("overview.continue.title")}
         </h2>
-        <p className="max-w-sm text-pretty">
-          {t("overview.continue.description")}
-        </p>
-        <Button asChild variant="outline" className="mt-16 sm:mt-1">
-          <Link href="/profile/library">{t("overview.continue.cta")}</Link>
-        </Button>
-        <div className="absolute -right-2 -bottom-3 -z-10 size-44 sm:top-1/2 sm:right-6 sm:bottom-auto sm:size-64 sm:-translate-y-1/2">
-          <ClayPicture
-            figure="armchair"
-            sizes="(min-width: 640px) 256px, 176px"
-          />
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <p className="text-muted-foreground max-w-md text-sm text-pretty">
+            {t("overview.continue.description")}
+          </p>
+          <Button asChild variant="outline">
+            <Link href="/profile/library">{t("overview.continue.cta")}</Link>
+          </Button>
         </div>
       </section>
     </section>

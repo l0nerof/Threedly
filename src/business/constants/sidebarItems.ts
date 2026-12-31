@@ -1,23 +1,8 @@
 import { LibraryIcon, SettingsIcon, UploadIcon, UserIcon } from "lucide-react";
 
 export const sidebarItems = [
-  { icon: UserIcon, href: "/profile", key: "overview", tone: "bg-tone-red" },
-  {
-    icon: LibraryIcon,
-    href: "/profile/library",
-    key: "library",
-    tone: "bg-tone-blue",
-  },
-  {
-    icon: UploadIcon,
-    href: "/profile/uploads",
-    key: "uploads",
-    tone: "bg-tone-yellow",
-  },
-  {
-    icon: SettingsIcon,
-    href: "/profile/settings",
-    key: "settings",
-    tone: "bg-tone-green",
-  },
+  { icon: UserIcon, href: "/profile", key: "overview" },
+  { icon: LibraryIcon, href: "/profile/library", key: "library" },
+  { icon: UploadIcon, href: "/profile/uploads", key: "uploads" },
+  { icon: SettingsIcon, href: "/profile/settings", key: "settings" },
 ] as const;

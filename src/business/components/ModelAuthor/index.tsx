@@ -18,11 +18,11 @@ function ModelAuthor({ creator, caption, href, action }: ModelAuthorProps) {
       <ProfileAvatar
         avatarPath={creator.avatar_path}
         username={creator.username}
-        className="size-12"
-        sizes="48px"
+        className="size-10"
+        sizes="40px"
       />
       <span className="flex min-w-0 flex-col">
-        <span className="decoration-primary truncate font-semibold decoration-2 underline-offset-4 group-hover/author:underline">
+        <span className="truncate text-sm font-medium underline-offset-4 group-hover/author:underline">
           @{creator.username}
         </span>
         <span className="text-muted-foreground text-sm">{caption}</span>
@@ -31,11 +31,11 @@ function ModelAuthor({ creator, caption, href, action }: ModelAuthorProps) {
   );
 
   return (
-    <div className="bg-surface inset-shadow-puff @container flex items-center gap-3 rounded-3xl border p-2.5 pr-3 shadow-xs">
+    <div className="@container flex items-center gap-3 px-5 py-4 sm:px-6">
       {href ? (
         <Link
           href={href}
-          className="group/author focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-2xl outline-none focus-visible:ring-[3px]"
+          className="group/author focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3"
         >
           {identity}
         </Link>

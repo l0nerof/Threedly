@@ -33,7 +33,7 @@ function Header() {
   return (
     // An open dialog hides the page's scroll bar: the class keeps the bar still.
     <header className="right-scroll-bar-position bg-surface fixed inset-x-0 top-0 z-40 border-b">
-      <div className="container">
+      <div className="px-4 sm:px-6 lg:px-9">
         <div className="relative flex h-14 items-center gap-3">
           <Link
             href="/"

@@ -1,12 +1,15 @@
 "use client";
 
+import AxisGizmo from "@/src/business/components/AxisGizmo";
+import LookSwitch from "@/src/business/components/LookSwitch";
+import { useMotion } from "@/src/business/hooks/useMotion";
 import type { LiveStage } from "@/src/business/utils/stage/liveStage";
 import type { StageLook } from "@/src/business/utils/stage/looks";
 import type { StageSide } from "@/src/business/utils/stage/modelStage";
+import { AXIS_VIEWS, placeAxes } from "@/src/business/utils/stage/placeAxes";
 import { placeRulers } from "@/src/business/utils/stage/placeRulers";
 import { stageColors } from "@/src/business/utils/stage/stageColors";
 import { Button } from "@/src/shared/components/Button";
-import { usePrefersReducedMotion } from "@/src/shared/hooks/use-prefers-reduced-motion";
 import { cn } from "@/src/shared/utils/cn";
 import {
   LoaderCircle,
@@ -17,6 +20,7 @@ import {
   RotateCw,
   Ruler,
   ScanSearch,
+  SquareSplitHorizontal,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -24,9 +28,15 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import type { Object3D } from "three";
+import SplitLine from "./SplitLine";
 
-const LOOKS: StageLook[] = ["render", "clay", "wire"];
 const SIDES: StageSide[] = ["width", "depth", "height"];
+/** As in a 3D editor: X goes across, Y towards the front and Z up. */
+const AXES = [
+  { axis: "X", side: "width", className: "text-axis-x" },
+  { axis: "Y", side: "depth", className: "text-axis-y" },
+  { axis: "Z", side: "height", className: "text-axis-z" },
+] as const;
 /** An eighth of a turn for a press of a button. */
 const TURN = Math.PI / 4;
 const ZOOM = 1.25;
@@ -46,7 +56,7 @@ type ModelViewerProps = {
   ref?: Ref<LiveStage>;
 };
 
-/** A model to look at from all around, in three looks and with its size. */
+/** A model to look at from all around, in one or two looks, with its size. */
 function ModelViewer({
   title,
   source,
@@ -57,15 +67,18 @@ function ModelViewer({
 }: ModelViewerProps) {
   const t = useTranslations("ModelViewer");
   const { resolvedTheme } = useTheme();
-  const isCalm = usePrefersReducedMotion();
+  const { isCalm, isPlaying, toggle: toggleMotion } = useMotion();
   const hostRef = useRef<HTMLDivElement>(null);
   const rulersRef = useRef<HTMLDivElement>(null);
+  const axesRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<LiveStage | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [isTouched, setIsTouched] = useState(false);
   const [look, setLook] = useState<StageLook>("render");
-  const [isTurning, setIsTurning] = useState(true);
   const [hasRulers, setHasRulers] = useState(false);
+  /** Where the line between two looks is (percent), or null for one look. */
+  const [split, setSplit] = useState<number | null>(null);
+  const otherLook = look === "wire" ? "render" : "wire";
 
   useEffect(() => {
     const host = hostRef.current;
@@ -90,11 +103,13 @@ function ModelViewer({
       if (isGone) return;
       live = new LiveStage(host, {
         onLost: fail,
-        onDraw: (rulers) => {
+        onDraw: (rulers, view) => {
           if (rulersRef.current) placeRulers(rulersRef.current, rulers);
+          if (axesRef.current) placeAxes(axesRef.current, view);
         },
       });
       live.setColors(stageColors(host));
+      live.setGrid(true);
       live.show(model);
       setStage(live);
     };
@@ -127,15 +142,21 @@ function ModelViewer({
   }, [resolvedTheme, stage]);
 
   useEffect(() => {
-    stage?.setTurning(isTurning && !isCalm);
-  }, [isCalm, isTurning, stage]);
+    stage?.setTurning(isPlaying);
+  }, [isPlaying, stage]);
 
   useEffect(() => {
     stage?.setLook(look, isCalm);
   }, [isCalm, look, stage]);
 
-  const cm = (side: StageSide) =>
-    t("centimetres", { value: Math.round((stage?.size[side] ?? 0) * 100) });
+  useEffect(() => {
+    stage?.setSplit(
+      split === null ? null : { look: otherLook, divider: split / 100 },
+    );
+  }, [otherLook, split, stage]);
+
+  const centimetres = (side: StageSide) =>
+    Math.round((stage?.size[side] ?? 0) * 100);
 
   const tool = (
     label: string,
@@ -171,7 +192,7 @@ function ModelViewer({
       aria-pressed={isOn}
       title={label}
       onClick={onClick}
-      className={cn("aria-pressed:text-primary", ownClassName)}
+      className={cn("aria-pressed:bg-accent", ownClassName)}
     >
       <Icon aria-hidden />
     </Button>
@@ -228,9 +249,9 @@ function ModelViewer({
               <span
                 key={side}
                 data-side={side}
-                className="bg-surface text-foreground absolute top-0 left-0 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums shadow-xs"
+                className="bg-surface text-foreground absolute top-0 left-0 rounded-md border px-1.5 py-0.5 font-mono text-xs whitespace-nowrap tabular-nums"
               >
-                {cm(side)}
+                {t("centimetres", { value: centimetres(side) })}
               </span>
             ))}
           </div>
@@ -239,30 +260,57 @@ function ModelViewer({
 
       {stage && (
         <>
-          <div
-            role="group"
-            aria-label={t("looks.label")}
-            className="bg-surface absolute top-3 left-3 flex gap-0.5 rounded-full border p-1 shadow-xs"
-          >
-            {LOOKS.map((value) => (
-              <Button
-                key={value}
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-pressed={value === look}
-                onClick={() => setLook(value)}
-                className="aria-pressed:bg-foreground aria-pressed:text-background px-3 has-[>svg]:px-3"
-              >
-                {t(`looks.${value}`)}
-              </Button>
-            ))}
+          {split !== null && (
+            <SplitLine
+              label={t("compareLine")}
+              names={[t(`looks.${look}`), t(`looks.${otherLook}`)]}
+              split={split}
+              onChange={setSplit}
+            />
+          )}
+
+          <div className="absolute top-3 left-3 flex gap-1.5">
+            <LookSwitch
+              look={look}
+              onChange={setLook}
+              className="bg-surface border"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label={t("compare")}
+              aria-pressed={split !== null}
+              title={t("compare")}
+              onClick={() => setSplit(split === null ? 50 : null)}
+              className="aria-pressed:bg-surface-elevated aria-pressed:border-primary h-9.5"
+            >
+              <SquareSplitHorizontal aria-hidden />
+              <span className="@max-md/viewer:hidden">{t("compare")}</span>
+            </Button>
+          </div>
+
+          <div className="absolute bottom-3 left-3 flex items-end gap-3 @max-md/viewer:hidden">
+            <AxisGizmo
+              ref={axesRef}
+              onFace={(axis) => stage.face(AXIS_VIEWS[axis])}
+            />
+            {isMetric && (
+              <dl className="text-muted-foreground flex gap-3 pb-1.5 font-mono text-xs tabular-nums">
+                {AXES.map(({ axis, className, side }) => (
+                  <div key={axis} className="flex gap-1">
+                    <dt className={className}>{axis}</dt>
+                    <dd>{centimetres(side)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
 
           <div
             role="group"
             aria-label={t("tools")}
-            className="bg-surface absolute right-3 bottom-3 flex rounded-full border p-1 shadow-xs"
+            className="bg-surface absolute right-3 bottom-3 flex gap-0.5 rounded-lg border p-0.5"
           >
             {tool(
               t("turnLeft"),
@@ -281,9 +329,9 @@ function ModelViewer({
             {tool(t("reset"), ScanSearch, () => stage.reset())}
             {toggle(
               t("turning"),
-              isTurning ? Pause : Play,
-              isTurning,
-              () => setIsTurning(!isTurning),
+              isPlaying ? Pause : Play,
+              isPlaying,
+              toggleMotion,
               "motion-reduce:hidden",
             )}
             {isMetric &&
@@ -295,7 +343,7 @@ function ModelViewer({
           <p
             aria-hidden
             className={cn(
-              "text-muted-foreground pointer-events-none absolute bottom-6 left-5 hidden text-sm transition-opacity duration-300 @lg/viewer:block",
+              "text-muted-foreground pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-sm transition-opacity duration-300 @3xl/viewer:block",
               isTouched && "opacity-0",
             )}
           >
@@ -307,7 +355,7 @@ function ModelViewer({
       {!stage && (
         <p
           role="status"
-          className="bg-surface text-muted-foreground absolute bottom-3 left-3 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm shadow-xs"
+          className="bg-surface text-muted-foreground absolute bottom-3 left-3 flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm"
         >
           {hasFailed ? (
             t("error")

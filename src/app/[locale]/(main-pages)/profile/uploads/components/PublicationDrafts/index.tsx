@@ -32,7 +32,12 @@ import { FilePenLine, LoaderCircle, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { UploadRow, UploadRowActions, UploadRowNotes } from "../UploadRow";
+import {
+  UPLOAD_ROWS,
+  UploadRow,
+  UploadRowActions,
+  UploadRowNotes,
+} from "../UploadRow";
 
 type Props = {
   ownerId: string;
@@ -216,10 +221,11 @@ function DraftList({
         title={
           (locale === "ua" ? draft.title_ua : draft.title_en) || t("untitled")
         }
-        picture={<FilePenLine aria-hidden className="size-6" />}
+        picture={<FilePenLine aria-hidden className="size-5" />}
         status={{
           label: t(`lifecycle.${draft.lifecycle}`),
-          tone: draft.lifecycle === "draft" ? "bg-tone-yellow" : "bg-tone-blue",
+          dot:
+            draft.lifecycle === "draft" ? "bg-muted-foreground" : "bg-primary",
         }}
         details={t("draftList.edited", {
           date: new Intl.DateTimeFormat(intlLocale(locale), {
@@ -281,10 +287,10 @@ function DraftList({
       className="flex flex-col gap-4 outline-none"
     >
       <div className="flex flex-col gap-1">
-        <h2 id={`${id}-title`} className="text-2xl">
+        <h2 id={`${id}-title`} className="text-base">
           {t("draftsTitle")}
         </h2>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           {t(isEmpty ? "noDrafts" : "draftsDescription")}
           {isEmpty && canUpload && ` ${t("noDraftsHint")}`}
         </p>
@@ -300,7 +306,7 @@ function DraftList({
       ) : (
         result.data.drafts.length > 0 && (
           <>
-            <ul className="flex flex-col gap-3">
+            <ul className={UPLOAD_ROWS}>
               {result.data.drafts.map((entry) => (
                 <li key={entry.id}>{renderDraft(entry)}</li>
               ))}

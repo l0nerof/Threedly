@@ -15,6 +15,8 @@ const FULL_TURN = Math.PI * 2;
 const TURN_SPEED = FULL_TURN / 48;
 /** How fast the camera comes where it is sent. */
 const FOLLOW = 9;
+/** Seconds that it stays where the reader has turned it. */
+const REST = 5;
 /** Seconds that a new look takes to come across the canvas. */
 const SWEEP = 0.7;
 
@@ -23,9 +25,12 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
 type LiveStageOptions = {
   /** The browser took WebGL away. */
   onLost: () => void;
-  /** After every frame: where the sides of the model are on the canvas. */
-  onDraw?: (rulers: StageRuler[]) => void;
+  /** After every frame: where the sides of the model are, and the camera. */
+  onDraw?: (rulers: StageRuler[], view: StageView) => void;
 };
+
+/** Another look on the right of a line across the canvas (0–1). */
+type StageSplit = { look: StageLook; divider: number };
 
 /**
  * A model that can be looked at from all around inside `host`, which gets a
@@ -44,6 +49,8 @@ export class LiveStage {
   private view = HOME_VIEW;
   private goal = HOME_VIEW;
   private look: StageLook = "render";
+  private split: StageSplit | null = null;
+  private rest = 0;
   private sweep: { from: StageLook; progress: number } | null = null;
   private drag: { pointerId: number; x: number; y: number } | null = null;
 
@@ -98,11 +105,20 @@ export class LiveStage {
   /** The new look comes from the left, over the one that is there. */
   setLook(look: StageLook, isCalm = false) {
     if (look === this.look) return;
-    this.sweep = isCalm ? null : { from: this.look, progress: 0 };
+    const isSwept = !isCalm && !this.split;
+    this.sweep = isSwept ? { from: this.look, progress: 0 } : null;
     this.look = look;
-    if (isCalm) this.stage.setLook(look);
+    if (!isSwept) this.dress();
     this.draw();
     this.loop.wake();
+  }
+
+  /** Shows two looks of the model at once, or one of them again. */
+  setSplit(split: StageSplit | null) {
+    this.split = split;
+    this.sweep = null;
+    this.dress();
+    this.draw();
   }
 
   /** Sends the camera on from where it is: radians, and a factor for zoom. */
@@ -115,15 +131,20 @@ export class LiveStage {
     this.loop.wake();
   }
 
-  /** Back to the first view, the short way round. */
+  /** Back to the first view. */
   reset() {
-    const turns = Math.round(
-      (this.view.azimuth - HOME_VIEW.azimuth) / FULL_TURN,
-    );
-    this.goal = {
-      ...HOME_VIEW,
-      azimuth: HOME_VIEW.azimuth + turns * FULL_TURN,
-    };
+    this.face(HOME_VIEW);
+  }
+
+  /** Shows the whole model from one side, the short way round. */
+  face({ azimuth, elevation }: Pick<StageView, "azimuth" | "elevation">) {
+    const turns = Math.round((this.view.azimuth - azimuth) / FULL_TURN);
+    this.goal = clampView({
+      azimuth: azimuth + turns * FULL_TURN,
+      elevation,
+      zoom: HOME_VIEW.zoom,
+    });
+    this.rest = REST;
     this.loop.wake();
   }
 
@@ -146,7 +167,13 @@ export class LiveStage {
   private draw() {
     if (!this.hasModel) return;
     this.stage.render();
-    this.options.onDraw?.(this.stage.rulers());
+    this.options.onDraw?.(this.stage.rulers(), this.view);
+  }
+
+  private dress() {
+    if (this.split) {
+      this.stage.setLook(this.look, this.split.look, this.split.divider);
+    } else this.stage.setLook(this.look);
   }
 
   private readonly fit = () => {
@@ -161,7 +188,8 @@ export class LiveStage {
   };
 
   private readonly advance = (dt: number) => {
-    if (this.isTurning && !this.drag) {
+    this.rest = Math.max(this.rest - dt, 0);
+    if (this.isTurning && !this.drag && !this.rest) {
       this.goal = {
         ...this.goal,
         azimuth: this.goal.azimuth + TURN_SPEED * dt,
@@ -181,7 +209,7 @@ export class LiveStage {
       this.sweep.progress += dt / SWEEP;
       if (this.sweep.progress >= 1) {
         this.sweep = null;
-        this.stage.setLook(this.look);
+        this.dress();
       } else {
         this.stage.setLook(
           this.look,
@@ -226,6 +254,8 @@ export class LiveStage {
   };
 
   private readonly letGo = (event: PointerEvent) => {
-    if (event.pointerId === this.drag?.pointerId) this.drag = null;
+    if (event.pointerId !== this.drag?.pointerId) return;
+    this.drag = null;
+    this.rest = REST;
   };
 }

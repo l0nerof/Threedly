@@ -229,14 +229,14 @@ function ProfileSettingsForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-surface inset-shadow-puff grid gap-x-10 gap-y-8 rounded-4xl border p-5 shadow-sm sm:p-7 md:grid-cols-[13rem_minmax(0,1fr)] xl:gap-x-14 xl:p-9"
+      className="bg-surface grid gap-x-10 gap-y-8 rounded-2xl border p-5 sm:p-6 md:grid-cols-[12rem_minmax(0,1fr)]"
     >
       <div className="flex flex-wrap items-center gap-4 sm:gap-5 md:flex-col md:flex-nowrap md:text-center">
         <ProfileAvatar
           alt={t("avatar.alt")}
           avatarPath={avatarPath}
           username={savedUsername}
-          className="size-20 shadow-md sm:size-24 md:size-44"
+          className="size-20 rounded-xl sm:size-24 md:size-40"
           sizes="(min-width: 768px) 176px, 96px"
         />
         <div className="flex flex-col items-start gap-1 md:items-center">
@@ -283,17 +283,15 @@ function ProfileSettingsForm({
       <div className="flex min-w-0 flex-col gap-6">
         {isLoadingProfile ? (
           <>
-            <Skeleton className="h-24 w-full rounded-2xl" />
-            <Skeleton className="h-40 w-full rounded-2xl" />
-            <Skeleton className="h-24 w-full rounded-2xl" />
-            <Skeleton className="h-12 w-44 rounded-full" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-40 w-full rounded-lg" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-12 w-44 rounded-lg" />
           </>
         ) : (
           <>
             <Field>
-              <FieldLabel htmlFor="username" className="text-base">
-                {t("username")}
-              </FieldLabel>
+              <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
               <Input
                 id="username"
                 name="username"
@@ -302,7 +300,6 @@ function ProfileSettingsForm({
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="h-12 md:text-base"
                 onChange={(event) => setUsername(event.target.value)}
               />
               <FieldDescription id="username-hint">
@@ -311,30 +308,26 @@ function ProfileSettingsForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="bio" className="text-base">
-                {t("bio")}
-              </FieldLabel>
+              <FieldLabel htmlFor="bio">{t("bio")}</FieldLabel>
               <Textarea
                 id="bio"
                 name="bio"
                 rows={4}
                 value={bio}
                 placeholder={t("bioPlaceholder")}
-                className="min-h-32 md:text-base"
+                className="min-h-32"
                 onChange={(event) => setBio(event.target.value)}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="email" className="text-base">
-                {t("email")}
-              </FieldLabel>
+              <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
               <Input
                 id="email"
                 value={email}
                 readOnly
                 aria-describedby="email-hint"
-                className="bg-muted h-12 inset-shadow-none md:text-base"
+                className="bg-muted"
               />
               <FieldDescription id="email-hint">
                 {t("emailHint")}

@@ -6,17 +6,16 @@ import ModelDetailHero from "@/src/business/components/ModelDetailHero";
 import ModelDownloadPanel from "@/src/business/components/ModelDownloadPanel";
 import ModelSpecs from "@/src/business/components/ModelSpecs";
 import ModelViewer from "@/src/business/components/ModelViewer";
-import { CLAY_TONES, DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import { LocaleCode } from "@/src/business/constants/localization";
 import type { ModelDetails } from "@/src/business/types/catalog";
 import { localizedName } from "@/src/business/utils/categories";
 import { formatFileSize } from "@/src/business/utils/formatFileSize";
 import { intlLocale } from "@/src/business/utils/intlLocale";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
-import { pickClay } from "@/src/business/utils/pickClay";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import ModelBreadcrumbs from "../ModelBreadcrumbs";
 
 type ModelHeroProps = {
   model: ModelDetails;
@@ -41,7 +40,7 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
       loading="eager"
       fetchPriority="high"
       className={model.preview_model_path ? "object-contain" : "object-cover"}
-      sizes="(min-width: 1400px) 760px, (min-width: 1024px) 56vw, 100vw"
+      sizes="(min-width: 1024px) 70vw, 100vw"
     />
   );
   const size =
@@ -54,7 +53,15 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
       title={title}
       description={description}
       plan={model.minimum_plan}
-      stageClassName={pickClay(DARK_CLAY_WELLS, model.slug)}
+      mediaClassName="lg:sticky lg:top-14 lg:h-[calc(100svh-3.5rem)] lg:min-h-112"
+      path={
+        <ModelBreadcrumbs
+          category={{
+            slug: model.category.slug,
+            name: localizedName(model.category, locale),
+          }}
+        />
+      }
       media={
         model.preview_model_path ? (
           <ModelViewer
@@ -91,7 +98,6 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
       </ModelDownloadPanel>
 
       <ModelSpecs
-        clay={pickClay(CLAY_TONES, model.slug)}
         specs={{
           format,
           size,

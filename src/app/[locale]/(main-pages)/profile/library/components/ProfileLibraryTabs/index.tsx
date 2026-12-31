@@ -180,7 +180,7 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
       <TabsList
         ref={tabsRef}
         aria-label={t("title")}
-        className="relative h-13! w-full justify-start overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth sm:w-fit"
+        className="relative w-full justify-start overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth sm:w-fit"
       >
         {profileLibraryTabs.map(({ icon: Icon, value }) => (
           <TabsTrigger
@@ -188,11 +188,13 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
             value={value}
             aria-label={`${t(`tabs.${value}`)} ${format(tabCounts[value])}`}
             disabled={isPending}
-            className="h-full shrink-0 px-2.5 disabled:opacity-100 sm:px-5 sm:text-base"
+            className="h-full shrink-0 px-2.5 disabled:opacity-100 sm:px-4"
           >
             <Icon className="hidden size-4 sm:block" aria-hidden />
             {t(`tabs.${value}`)}
-            <span className="font-normal">{format(tabCounts[value])}</span>
+            <span className="text-muted-foreground font-mono text-xs">
+              {format(tabCounts[value])}
+            </span>
           </TabsTrigger>
         ))}
       </TabsList>

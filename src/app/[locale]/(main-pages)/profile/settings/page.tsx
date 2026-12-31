@@ -32,7 +32,7 @@ export default async function ProfileSettingsPage({ params }: Props) {
   const removeAvatarWithLocale = removeAvatarAction.bind(null, locale);
 
   return (
-    <section className="flex flex-col gap-7">
+    <section className="flex flex-col gap-6">
       <ProfileHeader title={t("title")} description={t("subtitle")} />
       <ProfileSettingsForm
         onSubmitAction={updateProfileWithLocale}

@@ -1,5 +1,4 @@
 import { fetchModelBySlug } from "@/src/app/[locale]/(main-pages)/catalog/actions";
-import { localizedName } from "@/src/business/utils/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { Skeleton } from "@/src/shared/components/Skeleton";
@@ -7,7 +6,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
-import ModelBreadcrumbs from "./components/ModelBreadcrumbs";
 import ModelFiles from "./components/ModelFiles";
 import ModelHero from "./components/ModelHero";
 import RelatedModels, {
@@ -62,29 +60,23 @@ export default async function ModelPage({ params }: Props) {
   }
 
   return (
-    <div className="container flex flex-col gap-16 pt-20 pb-24 sm:gap-20 sm:pt-24">
-      <div className="flex flex-col gap-2">
-        <ModelBreadcrumbs
-          category={{
-            slug: model.category.slug,
-            name: localizedName(model.category, locale),
-          }}
-          title={localizedModelText(model, locale).title}
-        />
+    <>
+      <div className="border-b pt-14">
         <ModelHero
           model={model}
           locale={locale}
           files={
-            <Suspense fallback={<Skeleton className="h-16 rounded-3xl" />}>
+            <Suspense fallback={<Skeleton className="h-16 rounded-xl" />}>
               <ModelFiles modelId={model.id} locale={locale} />
             </Suspense>
           }
         />
       </div>
-
-      <Suspense fallback={<RelatedModelsSkeleton />}>
-        <RelatedModels model={model} locale={locale} />
-      </Suspense>
-    </div>
+      <div className="container pt-14 pb-24">
+        <Suspense fallback={<RelatedModelsSkeleton />}>
+          <RelatedModels model={model} locale={locale} />
+        </Suspense>
+      </div>
+    </>
   );
 }

@@ -13,6 +13,23 @@ export const CUBE = { half: 11, height: 12 };
 const PITCH = 1.34;
 const MAX_SIDE = 10;
 
+/** How much of its slot an array takes, and how big its cubes may grow. */
+const FILL = 0.8;
+const MAX_SCALE = 2.6;
+
+/** How much bigger the cubes have to be to fill a slot of this size (px). */
+export function scaleToFit(cubes: Cube[], width: number, height: number) {
+  const across = Math.max(...cubes.map(({ x }) => Math.abs(x)), 0) + CUBE.half;
+  const down =
+    Math.max(...cubes.map(({ y }) => Math.abs(y)), 0) +
+    (CUBE.half + CUBE.height) / 2;
+  return Math.min(
+    (width * FILL) / (across * 2),
+    (height * FILL) / (down * 2),
+    MAX_SCALE,
+  );
+}
+
 /**
  * An array of `count` cubes seen from above at an angle, the farthest first, so
  * that each is painted over those behind it: 5 in a row, 25 and 100 in squares.
