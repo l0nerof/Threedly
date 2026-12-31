@@ -14,6 +14,7 @@ type ModelCardShellProps = {
   planLabel: string;
   media: ReactNode;
   actions?: ReactNode;
+  actionsClassName?: string;
   className?: string;
   eyebrow?: string;
   formatLabel?: string | null;
@@ -30,6 +31,7 @@ function ModelCardShell({
   planLabel,
   media,
   actions,
+  actionsClassName,
   className,
   eyebrow,
   formatLabel,
@@ -105,6 +107,7 @@ function ModelCardShell({
           className={cn(
             "grid grid-cols-2 gap-2 px-3 pb-3",
             href && "relative z-20",
+            actionsClassName,
           )}
         >
           {actions}

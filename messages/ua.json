@@ -269,6 +269,7 @@
     "button": "Завантажити",
     "downloadFile": "Завантажити {name}",
     "pending": "Готуємо файл…",
+    "pendingShort": "Готуємо…",
     "errors": {
       "unauthorized": "Увійдіть в акаунт, щоб завантажувати моделі.",
       "modelUnavailable": "Ця модель більше недоступна.",
