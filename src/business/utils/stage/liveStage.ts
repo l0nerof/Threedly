@@ -22,7 +22,7 @@ const SWEEP = 0.7;
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
 
-type LiveStageOptions = {
+export type LiveStageOptions = {
   /** The browser took WebGL away. */
   onLost: () => void;
   /** After every frame: where the sides of the model are, and the camera. */
@@ -77,11 +77,16 @@ export class LiveStage {
     return this.stage.size;
   }
 
-  show(model: Object3D) {
+  /** Where the camera is, or is on its way to. */
+  get heading(): StageView {
+    return this.goal;
+  }
+
+  show(model: Object3D, view = HOME_VIEW) {
     this.stage.show(model);
     this.hasModel = true;
-    this.view = HOME_VIEW;
-    this.goal = HOME_VIEW;
+    this.view = view;
+    this.goal = view;
     this.stage.look(this.view);
     this.draw();
     this.loop.wake();

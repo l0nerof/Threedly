@@ -13,6 +13,8 @@ const SOFA = { width: 2.53, depth: 1.387, height: 0.742 };
 export class FakeModelStage {
   static made: FakeModelStage[] = [];
   static isSupported = true;
+  /** Whether a picture of the canvas comes out. */
+  static hasPictures = true;
 
   readonly shown: string[] = [];
   readonly views: StageView[] = [];
@@ -37,6 +39,12 @@ export class FakeModelStage {
       canvas.dispatchEvent(new Event("webglcontextlost"));
     FakeModelStage.made = [];
     FakeModelStage.isSupported = true;
+    FakeModelStage.hasPictures = true;
+  }
+
+  /** The ones that still hold a canvas. */
+  static get open() {
+    return FakeModelStage.made.filter(({ isDisposed }) => !isDisposed);
   }
 
   static get last() {
@@ -92,6 +100,7 @@ export class FakeModelStage {
   }
 
   async picture(width: number, aspect: number) {
+    if (!FakeModelStage.hasPictures) return null;
     return new Blob([`${width}x${width / aspect}`], { type: "image/webp" });
   }
 

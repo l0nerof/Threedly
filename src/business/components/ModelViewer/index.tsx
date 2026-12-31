@@ -2,31 +2,24 @@
 
 import AxisGizmo from "@/src/business/components/AxisGizmo";
 import LookSwitch from "@/src/business/components/LookSwitch";
+import StageTools, { StageTool } from "@/src/business/components/StageTools";
+import { useModelStage } from "@/src/business/hooks/useModelStage";
 import { useMotion } from "@/src/business/hooks/useMotion";
-import type { LiveStage } from "@/src/business/utils/stage/liveStage";
 import type { StageLook } from "@/src/business/utils/stage/looks";
 import type { StageSide } from "@/src/business/utils/stage/modelStage";
 import { AXIS_VIEWS, placeAxes } from "@/src/business/utils/stage/placeAxes";
 import { placeRulers } from "@/src/business/utils/stage/placeRulers";
-import { stageColors } from "@/src/business/utils/stage/stageColors";
 import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
 import {
   LoaderCircle,
-  type LucideIcon,
   Pause,
   Play,
-  RotateCcw,
-  RotateCw,
   Ruler,
-  ScanSearch,
   SquareSplitHorizontal,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
-import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Object3D } from "three";
 import SplitLine from "./SplitLine";
 
@@ -37,23 +30,16 @@ const AXES = [
   { axis: "Y", side: "depth", className: "text-axis-y" },
   { axis: "Z", side: "height", className: "text-axis-z" },
 ] as const;
-/** An eighth of a turn for a press of a button. */
-const TURN = Math.PI / 4;
-const ZOOM = 1.25;
-/** Where all the tools would not fit in a row, a finger turns the model. */
-const TURN_TOOL = "@max-md/viewer:hidden";
 
 type ModelViewerProps = {
   title: string;
-  /** The address of a GLB, or a model that is read already. */
-  source: string | Object3D;
+  /** The address of a GLB, or a model that is read here: null until it is. */
+  source: string | Object3D | null;
   /** On show until the model is, and instead of it when it cannot be. */
   cover?: ReactNode;
   /** The file is in metres, so its size can be told. */
   isMetric?: boolean;
   className?: string;
-  /** The stage once the model is on it. */
-  ref?: Ref<LiveStage>;
 };
 
 /** A model to look at from all around, in one or two looks, with its size. */
@@ -63,83 +49,24 @@ function ModelViewer({
   cover,
   isMetric = true,
   className,
-  ref,
 }: ModelViewerProps) {
   const t = useTranslations("ModelViewer");
-  const { resolvedTheme } = useTheme();
   const { isCalm, isPlaying, toggle: toggleMotion } = useMotion();
   const hostRef = useRef<HTMLDivElement>(null);
   const rulersRef = useRef<HTMLDivElement>(null);
   const axesRef = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<LiveStage | null>(null);
-  const [hasFailed, setHasFailed] = useState(false);
+  const { hasFailed, stage } = useModelStage(hostRef, source, {
+    onDraw: (rulers, view) => {
+      if (rulersRef.current) placeRulers(rulersRef.current, rulers);
+      if (axesRef.current) placeAxes(axesRef.current, view);
+    },
+  });
   const [isTouched, setIsTouched] = useState(false);
   const [look, setLook] = useState<StageLook>("render");
   const [hasRulers, setHasRulers] = useState(false);
   /** Where the line between two looks is (percent), or null for one look. */
   const [split, setSplit] = useState<number | null>(null);
   const otherLook = look === "wire" ? "render" : "wire";
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let isGone = false;
-    let live: LiveStage | null = null;
-    const fail = () => {
-      live?.destroy();
-      live = null;
-      if (isGone) return;
-      setStage(null);
-      setHasFailed(true);
-    };
-
-    const start = async () => {
-      const [{ LiveStage }, { loadModel }] = await Promise.all([
-        import("@/src/business/utils/stage/liveStage"),
-        import("@/src/business/utils/stage/loadModel"),
-      ]);
-      const model =
-        typeof source === "string" ? await loadModel(source) : source;
-      if (isGone) return;
-      live = new LiveStage(host, {
-        onLost: fail,
-        onDraw: (rulers, view) => {
-          if (rulersRef.current) placeRulers(rulersRef.current, rulers);
-          if (axesRef.current) placeAxes(axesRef.current, view);
-        },
-      });
-      live.setColors(stageColors(host));
-      live.setGrid(true);
-      live.show(model);
-      setStage(live);
-    };
-    start().catch(fail);
-
-    return () => {
-      isGone = true;
-      live?.destroy();
-      setStage(null);
-      setHasFailed(false);
-    };
-  }, [source]);
-
-  useEffect(() => {
-    if (!stage || !ref) return;
-    if (typeof ref === "function") return ref(stage);
-    ref.current = stage;
-    return () => {
-      ref.current = null;
-    };
-  }, [stage, ref]);
-
-  useEffect(() => {
-    if (!stage) return;
-    // The theme's class comes to the page after this effect.
-    const frame = requestAnimationFrame(() => {
-      if (hostRef.current) stage.setColors(stageColors(hostRef.current));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [resolvedTheme, stage]);
 
   useEffect(() => {
     stage?.setTurning(isPlaying);
@@ -157,46 +84,6 @@ function ModelViewer({
 
   const centimetres = (side: StageSide) =>
     Math.round((stage?.size[side] ?? 0) * 100);
-
-  const tool = (
-    label: string,
-    Icon: LucideIcon,
-    onClick: () => void,
-    ownClassName?: string,
-  ) => (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={ownClassName}
-    >
-      <Icon aria-hidden />
-    </Button>
-  );
-
-  const toggle = (
-    label: string,
-    Icon: LucideIcon,
-    isOn: boolean,
-    onClick: () => void,
-    ownClassName?: string,
-  ) => (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      aria-pressed={isOn}
-      title={label}
-      onClick={onClick}
-      className={cn("aria-pressed:bg-accent", ownClassName)}
-    >
-      <Icon aria-hidden />
-    </Button>
-  );
 
   return (
     <div
@@ -307,38 +194,23 @@ function ModelViewer({
             )}
           </div>
 
-          <div
-            role="group"
-            aria-label={t("tools")}
-            className="bg-surface absolute right-3 bottom-3 flex gap-0.5 rounded-lg border p-0.5"
-          >
-            {tool(
-              t("turnLeft"),
-              RotateCcw,
-              () => stage.move({ azimuth: TURN }),
-              TURN_TOOL,
+          <StageTools stage={stage} className="absolute right-3 bottom-3">
+            <StageTool
+              label={t("turning")}
+              Icon={isPlaying ? Pause : Play}
+              isOn={isPlaying}
+              onClick={toggleMotion}
+              className="motion-reduce:hidden"
+            />
+            {isMetric && (
+              <StageTool
+                label={t("rulers")}
+                Icon={Ruler}
+                isOn={hasRulers}
+                onClick={() => setHasRulers(!hasRulers)}
+              />
             )}
-            {tool(
-              t("turnRight"),
-              RotateCw,
-              () => stage.move({ azimuth: -TURN }),
-              TURN_TOOL,
-            )}
-            {tool(t("zoomOut"), ZoomOut, () => stage.move({ zoom: 1 / ZOOM }))}
-            {tool(t("zoomIn"), ZoomIn, () => stage.move({ zoom: ZOOM }))}
-            {tool(t("reset"), ScanSearch, () => stage.reset())}
-            {toggle(
-              t("turning"),
-              isPlaying ? Pause : Play,
-              isPlaying,
-              toggleMotion,
-              "motion-reduce:hidden",
-            )}
-            {isMetric &&
-              toggle(t("rulers"), Ruler, hasRulers, () =>
-                setHasRulers(!hasRulers),
-              )}
-          </div>
+          </StageTools>
 
           <p
             aria-hidden
