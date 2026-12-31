@@ -1,6 +1,7 @@
 import * as THREE from "three";
 // A plain copy of a model with a skeleton would still follow the old bones.
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { addWires } from "./addWires";
 
 export type StageLook = "render" | "clay" | "wire";
 
@@ -101,13 +102,7 @@ export class DressedModel {
   private sew(look: StageLook): THREE.Object3D {
     const { clay, solid, wire } = this.materials;
     const dressed = this.copy(look === "clay" ? clay : solid);
-    if (look === "wire") {
-      const parts: THREE.Mesh[] = [];
-      dressed.traverse((part) => {
-        if (part instanceof THREE.Mesh) parts.push(part);
-      });
-      for (const part of parts) part.add(new THREE.Mesh(part.geometry, wire));
-    }
+    if (look === "wire") addWires(dressed, wire);
     this.looks.set(look, dressed);
     this.group.add(dressed);
     return dressed;

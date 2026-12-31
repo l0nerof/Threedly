@@ -285,12 +285,13 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 
 `unit/mocks/live-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/scene-stage.ts` stands in for the room's WebGL. How a scene looks is a matter for a check in the browser.
 
-## Models in 3D (`model-stage.spec.ts`, `model-viewer.spec.tsx`)
+## Models in 3D (`model-stage.spec.ts`, `add-wires.spec.ts`, `model-viewer.spec.tsx`)
 
 - [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
 - [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
 - [x] A new look comes across from the left, or at once under reduced motion
 - [x] The rulers lie along the model, and their labels stay inside the stage
+- [x] The wires lie on every part of the model, also where its bones bend it, and on each of its copies
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
 - [x] It compares two looks on both sides of a line, which moves with the pointer or the arrow keys, and looks along an axis when its end is pressed
 - [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
@@ -573,6 +574,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`              | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`               | `[x] Covered` |
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`            | `[x] Covered` |
+| Wireframe of a model        | `src/business/utils/stage/addWires.ts`                                          | `add-wires.spec.ts`                | `[x] Covered` |
 | Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`       | `[x] Covered` |
 | Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                  | `[x] Covered` |
 | Account menu                | `src/business/components/Header/AccountMenu.tsx` and `AccountPanel.tsx`         | `account-menu.spec.tsx`            | `[x] Covered` |
