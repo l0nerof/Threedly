@@ -32,12 +32,12 @@ function Header() {
 
   return (
     // An open dialog hides the page's scroll bar: the class keeps the bar still.
-    <header className="right-scroll-bar-position pointer-events-none fixed inset-x-0 top-2.5 z-40 md:top-3">
+    <header className="right-scroll-bar-position bg-surface fixed inset-x-0 top-0 z-40 border-b">
       <div className="container">
-        <div className="bg-surface inset-shadow-puff pointer-events-auto relative flex h-16 items-center gap-3 rounded-full border pr-2.5 pl-3 shadow-md md:h-17">
+        <div className="relative flex h-14 items-center gap-3">
           <Link
             href="/"
-            className="group/logo focus-visible:ring-ring/50 flex h-11 items-center rounded-full pr-3 pl-1 outline-none focus-visible:ring-[3px]"
+            className="group/logo focus-visible:ring-ring/50 flex h-11 items-center rounded-lg pr-3 outline-none focus-visible:ring-[3px]"
           >
             <Logo />
           </Link>

@@ -7,7 +7,7 @@ import { cn } from "../../utils/cn";
 
 /** The pills of the top row: the triggers, and the links beside them. */
 const navigationMenuTriggerStyle =
-  "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground aria-[current]:bg-muted aria-[current]:text-foreground aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-base font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+  "text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground aria-[current]:bg-muted aria-[current]:text-foreground aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium pointer-coarse:h-11 whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 /**
  * A row of links whose panels open under the nearest `relative` ancestor, at

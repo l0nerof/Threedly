@@ -12,11 +12,11 @@ type SectionHeadingProps = {
 function SectionHeading({ id, title, link }: SectionHeadingProps) {
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 id={id} className="text-2xl sm:text-4xl">
+      <h2 id={id} className="text-2xl sm:text-3xl">
         {title}
       </h2>
       {link && (
-        <Button asChild variant="outline">
+        <Button asChild variant="ghost" className="-mr-3.5">
           <Link href={link.href}>
             {link.label}
             <ArrowRight aria-hidden />

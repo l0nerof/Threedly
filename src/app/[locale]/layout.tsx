@@ -7,17 +7,20 @@ import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { SN_Pro } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
 import { ReactNode } from "react";
 import "./globals.css";
 
-const snPro = SN_Pro({
-  variable: "--font-sans",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin", "cyrillic"],
-  adjustFontFallback: false,
-  fallback: ["SN Pro Fallback", "sans-serif"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin", "cyrillic"],
 });
 
 type Props = {
@@ -66,7 +69,7 @@ export default async function RootLayout({ children, params }: Props) {
       // The locale is "ua", while the language's code is "uk".
       lang={locale === LocaleCode.Ukrainian ? "uk" : locale}
       // The padding keeps anchors and focused elements clear of the fixed header.
-      className={`${snPro.variable} scroll-pt-24`}
+      className={`${geistSans.variable} ${geistMono.variable} scroll-pt-20`}
       suppressHydrationWarning
     >
       <body className="relative w-full antialiased">

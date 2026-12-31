@@ -78,7 +78,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="focus-visible:ring-ring/50 hover:bg-accent absolute top-2 right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full opacity-80 transition-[opacity,background-color] outline-none hover:opacity-100 focus-visible:ring-[3px] disabled:pointer-events-none">
+          <SheetPrimitive.Close className="focus-visible:ring-ring/50 hover:bg-accent absolute top-2 right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-lg opacity-80 transition-[opacity,background-color] outline-none hover:opacity-100 focus-visible:ring-[3px] disabled:pointer-events-none">
             <XIcon className="size-4" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
@@ -115,7 +115,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground font-extrabold", className)}
+      className={cn("text-foreground font-semibold", className)}
       {...props}
     />
   );

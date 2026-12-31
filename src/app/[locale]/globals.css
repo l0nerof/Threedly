@@ -4,175 +4,164 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Stands in until SN Pro loads: Arial with SN Pro's width and line height, so
- * the text does not move. next/font makes this itself for the fonts it has
- * metrics for, and SN Pro is not one of them.
- */
-@font-face {
-  font-family: "SN Pro Fallback";
-  src: local("Arial");
-  size-adjust: 102%;
-  ascent-override: 96.6%;
-  descent-override: 30.9%;
-  line-gap-override: 0%;
-}
-
-/*
- * «Глина» (clay), the approved design direction: see docs/design-direction.md.
- * Light theme: the «Ретро» palette. Dark theme (.dark): «Кольорова».
+ * «Вʼюпорт» (viewport), a design direction: see docs/design-direction.md. The
+ * site looks like a 3D editor: graphite and paper shades, thin lines, figures
+ * in mono and one selection orange.
  */
 :root {
-  --background: #f7efd7;
-  --foreground: #15274d;
-  --card: #fcf8e9;
-  --card-foreground: #15274d;
-  --surface: #fcf8e9;
-  --surface-foreground: #15274d;
-  --surface-elevated: #fdfbed;
-  --surface-muted: #f2e6cb;
-  --popover: #fcf8e9;
-  --popover-foreground: #15274d;
-  /* The clay red fills buttons and checked controls in both themes. Text
-     takes --primary-text, which keeps AA contrast (see text-primary). */
-  --primary: #c93126;
-  --primary-hover: #ba271d;
-  --primary-foreground: #fdfbed;
-  --primary-text: #ba2c22;
-  --secondary: #f2e6cb;
-  --secondary-foreground: #15274d;
-  --muted: #eee1c3;
-  --muted-foreground: #46587a;
-  --accent: #eee1c3;
-  --accent-foreground: #15274d;
-  --destructive: #b02b27;
-  --destructive-foreground: #fdfbed;
-  --border: rgb(21 39 77 / 0.14);
-  --input: rgb(21 39 77 / 0.18);
-  --ring: #15274d;
-  --overlay: rgb(21 39 77 / 0.34);
-  --chart-1: #d24e3e;
-  --chart-2: #3664be;
-  --chart-3: #eab532;
-  --chart-4: #389560;
-  --chart-5: #15274d;
-  /* Pale clay that takes ink text, as avatars do. */
-  --tone-red: #fcc5bd;
-  --tone-blue: #c3d5f6;
-  --tone-yellow: #f5e198;
-  --tone-green: #bae4c1;
-  --logo-tile: #15274d;
-  --radius: 0.75rem;
-  /* Soft clay shadows, tinted with the ink colour. */
-  --shadow-2xs: 0 1px 1px rgb(21 39 77 / 0.05);
-  --shadow-xs:
-    0 1px 1px rgb(21 39 77 / 0.05), 0 4px 10px -4px rgb(21 39 77 / 0.16);
-  --shadow-sm:
-    0 1px 1px rgb(21 39 77 / 0.05), 0 4px 10px -4px rgb(21 39 77 / 0.16);
-  --shadow:
-    0 1px 2px rgb(21 39 77 / 0.05), 0 12px 26px -12px rgb(21 39 77 / 0.26);
-  --shadow-md:
-    0 1px 2px rgb(21 39 77 / 0.05), 0 12px 26px -12px rgb(21 39 77 / 0.26);
-  --shadow-lg:
-    0 2px 4px rgb(21 39 77 / 0.06), 0 24px 44px -18px rgb(21 39 77 / 0.34);
-  --shadow-xl:
-    0 4px 12px rgb(21 39 77 / 0.08), 0 36px 80px -24px rgb(21 39 77 / 0.42);
-  --shadow-2xl:
-    0 4px 12px rgb(21 39 77 / 0.08), 0 36px 80px -24px rgb(21 39 77 / 0.42);
-  /* Clay relief: a raised "puff", a pressed-in well, and the lip and glow
-     under the red button. */
-  --clay-puff:
-    inset 0 1.5px 0 rgb(253 251 237 / 0.9), inset 0 -2px 0 rgb(21 39 77 / 0.07);
-  --clay-pressed:
-    inset 0 2px 6px rgb(21 39 77 / 0.14), inset 0 -1px 0 rgb(253 251 237 / 0.6);
-  --clay-lip: inset 0 1.5px 0 rgb(253 251 237 / 0.4), inset 0 -3px 0 #8f1617;
-  --clay-lip-pressed:
-    inset 0 3px 8px rgb(97 42 53 / 0.35), inset 0 -1px 0 #8f1617;
-  --clay-glow: 0 10px 20px -10px rgb(143 22 23 / 0.75);
-  /* The light and the shade that model a lump of clay. */
-  --clay-light: rgb(253 251 237);
-  --clay-shade: rgb(21 39 77);
+  --background: #ecebe6;
+  --foreground: #1c1d20;
+  --card: #f7f6f2;
+  --card-foreground: #1c1d20;
+  --surface: #f7f6f2;
+  --surface-foreground: #1c1d20;
+  --surface-elevated: #fdfcf9;
+  --surface-muted: #e4e3dd;
+  --popover: #fbfaf6;
+  --popover-foreground: #1c1d20;
+  /* The selection orange fills buttons and marks what is picked. Text takes
+     --primary-text, which keeps AA contrast (see text-primary). */
+  --primary: #ff6a2b;
+  --primary-hover: #ff7d45;
+  --primary-foreground: #1b0f08;
+  --primary-text: #a83a08;
+  --secondary: #e4e3dd;
+  --secondary-foreground: #1c1d20;
+  --muted: #dddcd5;
+  --muted-foreground: #56585d;
+  --accent: #e4e3dd;
+  --accent-foreground: #1c1d20;
+  --destructive: #b3261e;
+  --destructive-foreground: #fdfcf9;
+  --border: rgb(28 29 32 / 0.12);
+  --input: rgb(28 29 32 / 0.2);
+  --ring: #d9480f;
+  --overlay: rgb(28 29 32 / 0.4);
+  /* The inside of a viewport: what a model stands in front of. */
+  --stage: #dfded8;
+  --stage-edge: #cfcec7;
+  /* The three axes of the editor. They also tell the three plans apart. */
+  --axis-x: #d64045;
+  --axis-y: #3f9a5c;
+  --axis-z: #3b6fe0;
+  --tone-red: #f6dcd9;
+  --tone-blue: #d9e4f7;
+  --tone-yellow: #efe6c8;
+  --tone-green: #d6ead9;
+  --logo-tile: #26282d;
+  --radius: 0.5rem;
+  --shadow-2xs: 0 1px 1px rgb(28 29 32 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(28 29 32 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(28 29 32 / 0.08);
+  --shadow: 0 2px 8px -2px rgb(28 29 32 / 0.12);
+  --shadow-md: 0 4px 14px -4px rgb(28 29 32 / 0.16);
+  --shadow-lg: 0 12px 32px -12px rgb(28 29 32 / 0.24);
+  --shadow-xl: 0 20px 56px -16px rgb(28 29 32 / 0.3);
+  --shadow-2xl: 0 28px 72px -20px rgb(28 29 32 / 0.36);
+  --clay-puff: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  --clay-pressed: 0 0 #0000;
+  --clay-lip: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --clay-lip-pressed: 0 0 #0000;
+  --clay-glow: 0 0 #0000;
+  --clay-light: rgb(255 255 255);
+  --clay-shade: rgb(28 29 32);
   /* A 3D stage: the clay look, the wires over their solid, the floor's grid. */
-  --stage-clay: #e6d8b8;
-  --stage-solid: #f3e8cd;
-  --stage-wire: #15274d;
-  --stage-grid: #15274d;
+  --stage-clay: #d3cfc6;
+  --stage-solid: #cbc9c1;
+  --stage-wire: #3b3e45;
+  --stage-grid: #6d7078;
+  /* A cube for each download: one that is left, used up, under the pointer. */
+  --cube-plain-top: #f6f4ee;
+  --cube-plain-left: #cdcac1;
+  --cube-plain-right: #b5b2a8;
+  --cube-used-top: #ff8f5c;
+  --cube-used-left: #e65a1f;
+  --cube-used-right: #c24a16;
+  --cube-hot-top: #ffc3a5;
+  --cube-hot-left: #efa07b;
+  --cube-hot-right: #d98a66;
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
   /* Plan badge colors */
-  --plan-free-text: #15274d;
-  --plan-free-bg: #bae4c1;
-  --plan-pro-text: #15274d;
-  --plan-pro-bg: #fcc5bd;
-  --plan-max-text: #15274d;
-  --plan-max-bg: #c3d5f6;
+  --plan-free-text: #1f6b3d;
+  --plan-free-bg: #d6ead9;
+  --plan-pro-text: #2450a8;
+  --plan-pro-bg: #d9e4f7;
+  --plan-max-text: #a3282c;
+  --plan-max-bg: #f6dcd9;
 }
 
 .dark {
-  --background: #25221f;
-  --foreground: #f4edd7;
-  --card: #312e29;
-  --card-foreground: #f4edd7;
-  --surface: #312e29;
-  --surface-foreground: #f4edd7;
-  --surface-elevated: #383531;
-  --surface-muted: #2b2824;
-  --popover: #312e29;
-  --popover-foreground: #f4edd7;
-  --primary: #c93126;
-  --primary-hover: #bc291f;
-  --primary-foreground: #fdfbed;
-  --primary-text: #f18a76;
-  --secondary: #383531;
-  --secondary-foreground: #f4edd7;
-  --muted: #1a1815;
-  --muted-foreground: #bfbab1;
-  --accent: #383531;
-  --accent-foreground: #f4edd7;
-  --destructive: #f8a59b;
-  --destructive-foreground: #25221f;
-  --border: rgb(244 237 215 / 0.12);
-  --input: rgb(244 237 215 / 0.18);
-  --ring: #f4edd7;
-  --overlay: rgb(26 24 21 / 0.72);
-  --tone-red: #a8372e;
-  --tone-blue: #2f59ab;
-  --tone-yellow: #7e5904;
-  --tone-green: #1f6f3d;
-  --logo-tile: #273b67;
-  --shadow-2xs: 0 1px 1px rgb(10 9 7 / 0.35);
-  --shadow-xs: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
-  --shadow-sm: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
-  --shadow: 0 1px 2px rgb(10 9 7 / 0.35), 0 14px 30px -12px rgb(10 9 7 / 0.65);
-  --shadow-md:
-    0 1px 2px rgb(10 9 7 / 0.35), 0 14px 30px -12px rgb(10 9 7 / 0.65);
-  --shadow-lg:
-    0 2px 6px rgb(10 9 7 / 0.4), 0 26px 50px -18px rgb(10 9 7 / 0.75);
-  --shadow-xl:
-    0 4px 14px rgb(10 9 7 / 0.45), 0 40px 90px -24px rgb(10 9 7 / 0.85);
-  --shadow-2xl:
-    0 4px 14px rgb(10 9 7 / 0.45), 0 40px 90px -24px rgb(10 9 7 / 0.85);
-  --clay-puff:
-    inset 0 1.5px 0 rgb(253 251 237 / 0.07), inset 0 -2px 0 rgb(10 9 7 / 0.35);
-  --clay-pressed:
-    inset 0 2px 8px rgb(10 9 7 / 0.5), inset 0 -1px 0 rgb(253 251 237 / 0.05);
-  --clay-lip: inset 0 1.5px 0 rgb(253 251 237 / 0.12), inset 0 -3px 0 #8f1617;
-  --clay-lip-pressed:
-    inset 0 3px 8px rgb(95 30 25 / 0.35), inset 0 -1px 0 #8f1617;
-  --clay-light: rgb(253 251 237 / 0.3);
-  --clay-shade: rgb(10 9 7);
-  --stage-clay: #d9cdb2;
-  --stage-solid: #3d3933;
-  --stage-wire: #f1a08f;
-  --stage-grid: #bfbab1;
+  --background: #17181b;
+  --foreground: #ecebe6;
+  --card: #1f2024;
+  --card-foreground: #ecebe6;
+  --surface: #1f2024;
+  --surface-foreground: #ecebe6;
+  --surface-elevated: #27282d;
+  --surface-muted: #1b1c1f;
+  --popover: #232429;
+  --popover-foreground: #ecebe6;
+  --primary: #ff7a3d;
+  --primary-hover: #ff8f5c;
+  --primary-foreground: #1b0f08;
+  --primary-text: #ff9a6b;
+  --secondary: #2b2d32;
+  --secondary-foreground: #ecebe6;
+  --muted: #2b2d32;
+  --muted-foreground: #a6a7ab;
+  --accent: #2b2d32;
+  --accent-foreground: #ecebe6;
+  --destructive: #ff9b93;
+  --destructive-foreground: #1b0f08;
+  --border: rgb(236 235 230 / 0.09);
+  --input: rgb(236 235 230 / 0.16);
+  --ring: #ff9a6b;
+  --overlay: rgb(9 10 12 / 0.66);
+  --stage: #25272c;
+  --stage-edge: #33363c;
+  --axis-x: #f0666b;
+  --axis-y: #63c386;
+  --axis-z: #6f9dff;
+  --tone-red: #3a2326;
+  --tone-blue: #212f4d;
+  --tone-yellow: #38311f;
+  --tone-green: #1f3527;
+  --logo-tile: #33363c;
+  --shadow-2xs: 0 1px 1px rgb(9 10 12 / 0.3);
+  --shadow-xs: 0 1px 2px rgb(9 10 12 / 0.35);
+  --shadow-sm: 0 1px 3px rgb(9 10 12 / 0.4);
+  --shadow: 0 2px 8px -2px rgb(9 10 12 / 0.45);
+  --shadow-md: 0 6px 18px -6px rgb(9 10 12 / 0.55);
+  --shadow-lg: 0 14px 36px -12px rgb(9 10 12 / 0.65);
+  --shadow-xl: 0 24px 64px -16px rgb(9 10 12 / 0.75);
+  --shadow-2xl: 0 32px 80px -20px rgb(9 10 12 / 0.8);
+  --clay-puff: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --clay-lip: inset 0 1px 0 rgb(255 255 255 / 0.28);
+  --clay-light: rgb(255 255 255 / 0.3);
+  --clay-shade: rgb(9 10 12);
+  --stage-clay: #c9c5bd;
+  --stage-solid: #2f3238;
+  --stage-wire: #c7ccd4;
+  --stage-grid: #9aa0aa;
+  --cube-plain-top: #555960;
+  --cube-plain-left: #3b3e45;
+  --cube-plain-right: #2d3035;
+  --cube-used-top: #ff9a6b;
+  --cube-used-left: #e0652c;
+  --cube-used-right: #b84e1e;
+  --cube-hot-top: #cf9276;
+  --cube-hot-left: #94624a;
+  --cube-hot-right: #744934;
 
   /* Plan badge colors */
-  --plan-free-text: #f4edd7;
-  --plan-free-bg: #1f6f3d;
-  --plan-pro-text: #f4edd7;
-  --plan-pro-bg: #a8372e;
-  --plan-max-text: #f4edd7;
-  --plan-max-bg: #2f59ab;
+  --plan-free-text: #7fd69a;
+  --plan-free-bg: #1f3527;
+  --plan-pro-text: #8fb4ff;
+  --plan-pro-bg: #212f4d;
+  --plan-max-text: #ff8b8b;
+  --plan-max-bg: #3a2326;
 }
 
 @theme inline {
@@ -203,11 +192,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-overlay: var(--overlay);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-stage: var(--stage);
+  --color-stage-edge: var(--stage-edge);
+  --color-stage-grid: var(--stage-grid);
+  --color-stage-wire: var(--stage-wire);
+  --color-axis-x: var(--axis-x);
+  --color-axis-y: var(--axis-y);
+  --color-axis-z: var(--axis-z);
   --color-tone-red: var(--tone-red);
   --color-tone-blue: var(--tone-blue);
   --color-tone-yellow: var(--tone-yellow);
@@ -224,14 +215,18 @@
   --color-plan-max-text: var(--plan-max-text);
   --color-plan-max-bg: var(--plan-max-bg);
 
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  /* A pebble rolled by hand: an avatar's outline. */
-  --radius-blob: 58% 42% 52% 48% / 50% 46% 54% 50%;
+  /* Controls take lg, cards 2xl, panels 3xl: what is inside is rounder less. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
+  --radius-blob: 8px;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -243,39 +238,14 @@
   --shadow-2xl: var(--shadow-2xl);
   --shadow-glow: var(--clay-glow);
 
+  --inset-shadow-edge: var(--clay-lip);
   --inset-shadow-puff: var(--clay-puff);
   --inset-shadow-pressed: var(--clay-pressed);
   --inset-shadow-lip: var(--clay-lip);
   --inset-shadow-lip-pressed: var(--clay-lip-pressed);
 
-  /* A soft spring for presses and lifts. */
-  --ease-spring: linear(
-    0,
-    0.0621,
-    0.2028,
-    0.3716,
-    0.5369,
-    0.6815,
-    0.7983,
-    0.8862,
-    0.9482,
-    0.9886,
-    1.0125,
-    1.0244,
-    1.0283,
-    1.0272,
-    1.0236,
-    1.0189,
-    1.0141,
-    1.0099,
-    1.0064,
-    1.0037,
-    1.0018,
-    1.0005,
-    0.9998,
-    0.9994,
-    1
-  );
+  /* Quick at first, then it settles. */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The error pages' clay figures: a ring that hops, a pebble that its landing
      bumps, and a mark that rocks like a tumbler toy. */
@@ -467,11 +437,10 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Pages set only a heading's size. SN Pro's word spaces are wide for it. */
+  /* Pages set only a heading's size. */
   h1,
   h2 {
-    @apply font-extrabold tracking-tight;
-    word-spacing: -0.07em;
+    @apply font-semibold tracking-tight;
   }
   /* Only a link to a place on the same page scrolls smoothly. Always on, it
      would also glide through every page that opens, and on Back. */
@@ -484,7 +453,7 @@
 
 /*
  * A big soft mass of the element's own colour, lit from the upper left. On
- * pause and off the screen (see utils/clay/frameLoop.ts) it holds its breath.
+ * pause and off the screen (see utils/frameLoop.ts) it holds its breath.
  */
 @utility clay-mass {
   border-radius: 46% 54% 43% 57% / 54% 44% 56% 46%;
@@ -546,6 +515,35 @@
   &[data-form="dome"] {
     border-radius: 47% 45% 13% 15% / 86% 82% 16% 18%;
   }
+}
+
+/* The corners that a 3D editor marks the selected object with. */
+@utility selection-corners {
+  --corner: 0.875rem;
+  background-image:
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0);
+  background-position:
+    0 0,
+    0 0,
+    100% 0,
+    100% 0,
+    0 100%,
+    0 100%,
+    100% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-size:
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner);
 }
 
 @utility container {

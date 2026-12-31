@@ -16,7 +16,7 @@ type ClayNoteProps = {
   tone: NoteTone;
 };
 
-/** A slip of clay that says what has happened, for as long as it matters. */
+/** Says what has happened, for as long as it matters. */
 function ClayNote({ children, className, tone }: ClayNoteProps) {
   const { clay, Icon } = NOTE_LOOKS[tone];
 
@@ -24,12 +24,12 @@ function ClayNote({ children, className, tone }: ClayNoteProps) {
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "text-foreground inset-shadow-puff flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium text-pretty",
+        "text-foreground flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm text-pretty",
         clay,
         className,
       )}
     >
-      <Icon aria-hidden className="size-5 shrink-0" />
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0 flex-1 wrap-anywhere">{children}</div>
     </div>
   );
