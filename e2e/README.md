@@ -90,19 +90,20 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 ## Pricing (`pricing.spec.ts`)
 
 - [x] The page has its own title and three plans, and a question opens its answer
-- [x] The metronomes beat until the reader stops them, and nothing on the page moves under reduced motion
+- [x] Nothing on the page moves under reduced motion
 - [x] At 375 and 320 px nothing is wider than the screen in either language
 
 ## Home (`home.spec.ts`)
 
 - [x] The search on the first screen opens its results in the catalog
-- [x] A category picked for the turntable leads to its models
+- [x] A model picked in the room leads to its own page
 - [x] A category tile, a featured model and a popular designer lead to their own pages
-- [x] The clay breathes until the reader stops it, and nothing on the page moves under reduced motion
+- [x] The room turns until the reader stops it, and what is stopped there stands still on the other pages too
+- [x] Nothing on the page moves under reduced motion
 - [x] At 375 and 320 px nothing is wider than the screen in either language
 - [x] A member sees their own plan marked and a link to add a model (demo user session)
 
-The live figure needs WebGL, which a test browser may lack. The page works without it, so these tests do not ask for it; the unit tests cover both cases.
+The room needs WebGL, which the test browser draws without a graphics card, so a picture of it takes a while. The page without WebGL is covered by the unit tests.
 
 ## Auth (`auth.spec.ts`)
 
@@ -154,7 +155,7 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 ## Designers (`designers.spec.ts`)
 
 - [x] At 390 px nothing is wider than the screen, and the list narrows to a group and then to a plan
-- [x] A designer found by name has a page that leads back to the list
+- [x] A designer found by name has a page with all of their models in one row, which leads back to the list
 - [x] Paging shows every designer once, each page from its top
 - [x] At 390 px a designer's page fits the screen and leads to their models
 - [x] An unknown username answers 404 and leads to the list
@@ -228,7 +229,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 ## Catalog (`catalog.spec.ts`)
 
 - [x] At 390 px the filters drawer narrows the list, and the filters come off one by one or together
-- [x] A category group keeps the search, and Back returns to all the groups
+- [x] A category ticked beside the list narrows the search at once, and Back takes the tick off
 - [x] The Ukrainian word for a table finds the tables and not the chairs
 - [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
 - [x] Paging shows every model once
@@ -279,6 +280,8 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 
 - [x] Guest editor access redirects to login
 - [x] An unsupported source file is refused with what fits, and cannot enable save/publication
+- [x] A chosen model stands in 3D (real WebGL) before it is sent, offers its name as the title and gives its own cover
+- [x] A saved file comes back from the storage into 3D when it is asked for
 - [x] Searchable category/group selection supports empty results, keyboard selection, Escape/focus and clearing
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left
