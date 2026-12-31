@@ -42,6 +42,20 @@ test.describe("catalog", () => {
     await expect(catalogPage.searchInput).toHaveValue("lamp");
   });
 
+  test("the word for a table finds the tables and not the chairs", async ({
+    catalogPage,
+    page,
+  }) => {
+    await catalogPage.open();
+    await catalogPage.expectLoaded();
+
+    // «Стіл» also begins «Стільці».
+    await catalogPage.searchInput.fill("стіл");
+    await expect(page).toHaveURL(/\/ua\/catalog\?q=/);
+    await catalogPage.expectCount("14 моделей");
+    await expect(catalogPage.cards.filter({ hasText: "Chair" })).toHaveCount(0);
+  });
+
   test("a category from a link names the page until it is taken off", async ({
     catalogPage,
   }) => {

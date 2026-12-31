@@ -13,10 +13,12 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "@/src/shared/components/NavigationMenu";
+import { cn } from "@/src/shared/utils/cn";
 import { useLocale, useTranslations } from "next-intl";
 import { navItems } from "../../constants/navItems";
 import { LanguageToggle } from "../LanguageToggle";
 import Logo from "../Logo";
+import { SiteSearch } from "../SiteSearch";
 import { ThemeToggle } from "../ThemeToggle";
 import { AccountActions } from "./AccountActions";
 import { CategoryPanel } from "./CategoryPanel";
@@ -73,7 +75,15 @@ function Header() {
             </NavigationMenuList>
           </NavigationMenu>
 
-          <div className="ml-auto flex items-center gap-1">
+          <SiteSearch
+            className={cn(
+              "ml-auto max-xl:-mr-2 xl:ml-2",
+              // The account takes the place beside it when it loads.
+              session.status === "loading" && "md:max-xl:invisible",
+            )}
+          />
+
+          <div className="flex items-center gap-1 xl:ml-auto">
             {/* All at once, so that nothing moves when the account loads. */}
             {session.status !== "loading" && (
               <div className="animate-in fade-in hidden items-center gap-2 duration-300 md:flex">

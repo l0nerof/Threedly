@@ -48,6 +48,8 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 - The header is one clay bar that floats over every main page. `<html>` has a matching scroll padding, so anchors and focused fields stop below it.
 - From `lg` the bar holds the navigation, and «Категорії» opens a panel as wide as the bar with every category group and its featured categories. Below `lg` a burger opens one card over its corner with the account, the same links, the theme and the language.
+- The search of the whole site is a field from `xl` and an icon below. It opens with Ctrl+K, ⌘K or "/" too, over any page, and stands at the top of the screen. The focus stays in the field: the arrows choose a result, Enter opens it or, without a choice, all the results in the catalog.
+- Before anything is typed the search offers the fullest categories and the most downloaded models. Where nothing is found it leads on to the categories.
 - A category group keeps the same clay ball in both menus and in the catalog (`CATEGORY_GROUP_CLAYS`, `CLAY_TONES`).
 - Guests see login and signup, creators «Додати модель», and members their avatar, with the username and plan from `xl`.
 - The footer is a quiet slab: logo, copyright, legal links. The theme and language switches live only in the header.
@@ -137,7 +139,7 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 6. Designers and pricing. Designers get the shared avatar with its initials and tone.
 7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
 
-Separate features come later: a 3D viewer with clay, material and wireframe modes, search and favorites in the header, the download quota and the model's dimensions on its page.
+Separate features come later: favorites in the header and the download quota on the model's page.
 
 ## Owner Decisions That Stay
 

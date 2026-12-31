@@ -165,6 +165,19 @@ The real page, messages and query client; only routing, the catalog's two action
 - [x] A single model comes with its designer, its category, the facts about its file and public picture addresses
 - [x] A model that cannot be read is an error, not a missing model
 
+## Search (`model-search.spec.ts`, `site-search.spec.tsx`)
+
+The catalog's own read answers from the in-memory database of `unit/mocks/database.ts`, which understands the search's PostgREST filters. The dialog in the header asks the same database.
+
+- [x] A word finds the models of the category that it names, in any form and in both languages, by the category's group or by a synonym
+- [x] «Стіл» finds tables and not «Стільці», which begin with the same letters
+- [x] Titles and descriptions are searched too, with other endings and any apostrophe; every word has to match; small words and signs are left out
+- [x] The dialog opens with Ctrl+K, ⌘K, the same key of a Ukrainian keyboard and "/", but not while someone types a slash or another dialog is open, and gives the focus back
+- [x] Before anything is typed it offers the fullest categories and the most downloaded models
+- [x] The arrows walk through the results and the field, Enter opens the chosen one or all of them in the catalog, even before the answer
+- [x] An old answer neither replaces a newer one nor can be chosen from with the arrows
+- [x] Nothing found leads on to the categories, and a failure can be tried again
+
 ## Catalog Filters and Categories (`catalog-filters-utils.spec.ts`, `category-utils.spec.ts`)
 
 - [x] Single categories in the address win over whole groups, and unknown plans and formats are dropped
@@ -476,6 +489,8 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Session proxy               | `src/proxy.ts` and `src/business/utils/supabase/proxy.ts`                       | `session-proxy.spec.ts`           | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
 | Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
+| Search                      | `src/business/utils/modelSearch.ts`                                             | `model-search.spec.ts`            | `[x] Covered` |
+| Search in the header        | `src/business/components/SiteSearch`                                            | `site-search.spec.tsx`            | `[x] Covered` |
 | Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |
 | Category names              | `src/business/utils/categories.ts`                                              | `category-utils.spec.ts`          | `[x] Covered` |
 | Plural forms                | `src/business/utils/pluralForm.ts`                                              | `plural-form.spec.ts`             | `[x] Covered` |
