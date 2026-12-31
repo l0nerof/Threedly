@@ -68,6 +68,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - The picture stands in a well. The well is neutral in the light theme. In the dark one it takes a clay tone picked by the model's slug (`pickClay`), so a model keeps its colour on every page.
 - The catalog has no sidebar at any width: a title, the search, the category groups as chips, the filters that are on, then the models. A single picked group or category names the page.
 - Chips act at once. The drawer behind «Фільтри» waits for its red button, which says how many models the picks leave.
+- Members on Free and Pro have one more pill, «Доступні на моєму плані Pro», which leaves in the list what they can download. It stands beside «Фільтри» from `lg`, where it acts at once, and among the plans in the drawer at every width. All it does is pick those plans, so the address and the filters that are on stay the usual ones.
 - Groups and categories without published models are not offered, unless the address already picks them.
 - Under a mouse that stays on a card, its model comes alive in the place of the cover and turns after the pointer (`ModelCover`).
 - «Прев’ю» on a card opens the model over the list (`QuickView`): in 3D where it has a preview file, with its facts, its designer, the same download button and heart as on its page, and the way to that page. The address stays, and closing it leads back to the same card. A toast lies over it and can be pressed without closing it.

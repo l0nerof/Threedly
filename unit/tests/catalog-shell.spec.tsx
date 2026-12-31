@@ -5,6 +5,7 @@ import type {
   CatalogModelsResult,
 } from "@/src/business/types/catalog";
 import type { CategoryGroupOption } from "@/src/business/types/category";
+import type { Enums } from "@/src/business/types/database.generated";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { vi } from "vitest";
@@ -19,6 +20,12 @@ import {
   waitFor,
   within,
 } from "../fixtures";
+import {
+  addDesigner,
+  addDownload,
+  database,
+  resetDatabase,
+} from "../mocks/database";
 import {
   urlFiltersNavigation as navigation,
   resetUrlFiltersNavigation,
@@ -39,10 +46,8 @@ vi.mock(
   },
 );
 
-vi.mock("@/src/business/utils/supabase/client", () => ({
-  createClient: () => ({
-    auth: { getUser: async () => ({ data: { user: null }, error: null }) },
-  }),
+vi.mock("@/src/business/utils/supabase/client", async () => ({
+  createClient: (await import("../mocks/database")).createDatabaseClientMock,
 }));
 
 vi.mock("next/navigation", async () => ({
@@ -134,6 +139,14 @@ function renderCatalog(search = "", groups = categoryGroups) {
   );
 }
 
+/** Someone with the first model of the page downloaded this month. */
+function signIn(plan_key: Enums<"plan_key">) {
+  const id = "00000000-0000-4000-8000-000000000001";
+  addDesigner("reader", { id, plan_key });
+  addDownload(id, firstPage.models[0].id);
+  database.viewerId = id;
+}
+
 /** The search params that the page was last sent to. */
 function pushedParams() {
   const url = String(navigation.push.mock.calls.at(-1)?.[0]);
@@ -170,6 +183,7 @@ function openFilters() {
 }
 
 beforeEach(() => {
+  resetDatabase();
   actions.fetchCatalogModels.mockReset().mockResolvedValue(firstPage);
   actions.fetchCatalogModelsCount.mockReset().mockResolvedValue(12);
 });
@@ -367,6 +381,69 @@ describe("CatalogShell", () => {
       renderCatalog();
 
       expect(openFilters().drawer.queryByRole("searchbox")).toBeNull();
+    });
+  });
+
+  describe("what the member's plan opens", () => {
+    it("is all that stays in the list at one press, and another brings the rest back", async () => {
+      signIn("pro");
+      const name = "Included in my Pro plan";
+      const { unmount } = renderCatalog(
+        "q=oak&plans=pro,max&formats=glb&page=2",
+      );
+      fireEvent.click(
+        await screen.findByRole("checkbox", { name, checked: false }),
+      );
+      expect(pushedParams()).toEqual({
+        q: "oak",
+        plans: "free,pro",
+        formats: "glb",
+      });
+      unmount();
+
+      renderCatalog("plans=pro,free&formats=glb");
+      fireEvent.click(
+        await screen.findByRole("checkbox", { name, checked: true }),
+      );
+      expect(pushedParams()).toEqual({ formats: "glb" });
+    });
+
+    it("is picked in the drawer together with its plans", async () => {
+      signIn("pro");
+      const name = "Included in my Pro plan";
+      renderCatalog();
+      await screen.findByRole("checkbox", { name });
+      const { drawer, toggle, isPicked } = openFilters();
+      toggle("GLB");
+
+      toggle(name);
+      expect(["Free", "Pro", "Max"].map(isPicked)).toEqual([true, true, false]);
+      toggle("Free");
+      expect(isPicked(name)).toBe(false);
+      toggle("Free");
+      expect(isPicked(name)).toBe(true);
+      expect(navigation.push).not.toHaveBeenCalled();
+      fireEvent.click(
+        await drawer.findByRole("button", { name: "Show 12 models" }),
+      );
+
+      expect(pushedParams()).toEqual({ plans: "pro,free", formats: "glb" });
+    });
+
+    it("is not asked about on the plan that opens everything", async () => {
+      signIn("max");
+      renderCatalog();
+      // By then the plan is known.
+      await screen.findByRole("button", { name: "Download again" });
+
+      expect(screen.queryByRole("checkbox")).toBeNull();
+    });
+
+    it("is not asked about of guests", async () => {
+      renderCatalog();
+      await screen.findAllByRole("link", { name: "Sign in to download" });
+
+      expect(screen.queryByRole("checkbox")).toBeNull();
     });
   });
 

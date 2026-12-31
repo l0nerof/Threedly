@@ -116,7 +116,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 | Product foundation    | UA/EN, marketing pages, theme, shared UI components                                                                 |
 | Authentication        | Supabase login/signup, email confirmation, password recovery, protected profile routes                              |
 | Profile               | Settings, avatar, actual plan and overview statistics; current quota from history, separate read errors             |
-| Catalog               | Database queries, search, categories/groups, filters, sorting, pagination                                           |
+| Catalog               | Database queries, search, categories/groups, filters (the member's own plan at one press), sorting, pagination      |
 | Model details         | Real data, creator, file list and Download with server checks; main Chromium flow passed, demo models stand in 3D   |
 | Designers             | Directory, search/filters/sorting, public profile and creator models                                                |
 | Creator upload        | New editor with manual Save Draft / Publish, one source and cover; no autosave or 3D-preview input                  |

@@ -149,6 +149,7 @@ The real page, messages and query client; only routing, the catalog's two action
 - [x] Whole groups and single categories replace each other
 - [x] The drawer's Reset clears the picks without applying them
 - [x] The search through categories appears from 12 of them and matches the names of categories and groups
+- [x] Members on Free and Pro leave in the list what their plan opens, at one press on the page or in the drawer; guests and Max members are not asked
 - [x] Applied filters come off one by one or together, without the search, the order and a single group
 - [x] Clearing the search keeps the focus in its field, and Enter leads to the models
 - [x] The sort menu marks the current order and keeps the usual one out of the address

@@ -26,6 +26,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import CatalogAppliedFilters from "../CatalogAppliedFilters";
 import CatalogFilters from "../CatalogFilters";
+import { MyPlanFilter } from "../CatalogFilters/MyPlanFilter";
 import CatalogResults from "../CatalogResults";
 
 type CatalogShellProps = {
@@ -106,6 +107,13 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
           onSubmit={focusResults}
         />
         <div className="flex gap-2.5">
+          <MyPlanFilter
+            plans={filters.plans}
+            onChange={(plans) =>
+              applyFilter(catalogFilterParams({ ...filters, plans }))
+            }
+            className="h-12 text-base max-lg:hidden"
+          />
           <CatalogFilters
             groups={groups}
             filters={filters}

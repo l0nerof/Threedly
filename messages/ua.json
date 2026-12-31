@@ -198,7 +198,8 @@
           "free": "Free",
           "pro": "Pro",
           "max": "Max"
-        }
+        },
+        "mine": "Доступні на моєму плані {plan}"
       },
       "format": {
         "title": "Формат",

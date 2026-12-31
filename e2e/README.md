@@ -236,6 +236,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
 - [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
+- [x] A Pro member leaves in the list what their plan opens at one press, a reload keeps it, and at 390 px the drawer offers the same
 - [x] The quick view of a model stands in 3D (real WebGL) over the list, gives the focus back to its card and leads on to the model's page
 - [x] A guest's heart leads to the login, which knows the way back to the filtered list
 
