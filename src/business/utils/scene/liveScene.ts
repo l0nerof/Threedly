@@ -248,10 +248,12 @@ export class LiveScene {
     const isSwaying =
       this.isPlaying && !this.options.isCalm && this.places.size > 0;
     if (isSwaying && !this.press) this.time += dt;
-    const pace = this.options.isCalm ? 1 : 1 - Math.exp(-FOLLOW * dt);
+    // No graphics card: a frame takes long, so nothing glides to its place.
+    const isAtOnce = this.options.isCalm || this.isFrugal;
+    const pace = 1 - Math.exp(-FOLLOW * dt);
     let isMoving = false;
     const follow = (from: number, to: number) => {
-      if (Math.abs(to - from) < 5e-4) return to;
+      if (isAtOnce || Math.abs(to - from) < 5e-4) return to;
       isMoving = true;
       return from + (to - from) * pace;
     };

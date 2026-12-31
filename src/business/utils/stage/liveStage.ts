@@ -42,6 +42,8 @@ export class LiveStage {
   private readonly host: HTMLElement;
   private readonly options: LiveStageOptions;
   private readonly canvas = document.createElement("canvas");
+  /** No graphics card: a frame takes long, so nothing glides to its place. */
+  private readonly isFrugal = !hasGraphicsCard();
   private readonly stage: ModelStage;
   private readonly loop: FrameLoop;
   private readonly resizeObserver: ResizeObserver;
@@ -59,7 +61,7 @@ export class LiveStage {
   constructor(host: HTMLElement, options: LiveStageOptions) {
     this.host = host;
     this.options = options;
-    this.stage = new ModelStage(this.canvas, !hasGraphicsCard());
+    this.stage = new ModelStage(this.canvas, this.isFrugal);
     this.canvas.className = "size-full";
     this.canvas.addEventListener("webglcontextlost", options.onLost);
     host.append(this.canvas);
@@ -108,10 +110,13 @@ export class LiveStage {
     this.loop.wake();
   }
 
-  /** The new look comes from the left, over the one that is there. */
+  /**
+   * The new look comes from the left, over the one that is there. That draws
+   * both of them, so a processor has the new one on at once.
+   */
   setLook(look: StageLook, isCalm = false) {
     if (look === this.look) return;
-    const isSwept = !isCalm && !this.split;
+    const isSwept = !isCalm && !this.isFrugal && !this.split;
     this.sweep = isSwept ? { from: this.look, progress: 0 } : null;
     this.look = look;
     if (!isSwept) this.dress();
@@ -203,7 +208,9 @@ export class LiveStage {
     }
     const pace = 1 - Math.exp(-FOLLOW * dt);
     const follow = (from: number, to: number) =>
-      Math.abs(to - from) < 1e-4 ? to : from + (to - from) * pace;
+      this.isFrugal || Math.abs(to - from) < 1e-4
+        ? to
+        : from + (to - from) * pace;
     this.view = {
       azimuth: follow(this.view.azimuth, this.goal.azimuth),
       elevation: follow(this.view.elevation, this.goal.elevation),

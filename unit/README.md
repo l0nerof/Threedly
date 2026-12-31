@@ -298,7 +298,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
 - [x] It compares two looks on both sides of a line, which moves with the pointer or the arrow keys, and looks along an axis when its end is pressed
 - [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
-- [x] Without a graphics card the stages spare work and pixels, and a room is rendered at once; the browser is asked about the card once
+- [x] Without a graphics card the stages spare work and pixels, a room is rendered at once, and what is turned or moved is there in one frame; the browser is asked about the card once
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
 
 `unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.

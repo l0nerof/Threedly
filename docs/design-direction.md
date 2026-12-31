@@ -90,7 +90,7 @@ Tokens live in `src/app/[locale]/globals.css`.
 - Under `prefers-reduced-motion` nothing moves by itself and the switch is not there.
 - What is off the screen stands still. No drawing asks for frames that change nothing.
 - A picture holds the place until the live scene is there, and stays without WebGL. No text or link waits for a scene.
-- Where there is no graphics card, a scene is drawn by the processor and must not make the page wait: it looks the same, with rougher edges, fewer pixels and a simpler shadow on the floor, and the room is rendered at once and without the light of its lamp.
+- Where there is no graphics card, a scene is drawn by the processor and must not make the page wait: it looks the same, with rougher edges, fewer pixels and a simpler shadow on the floor, and the room is rendered at once and without the light of its lamp. Nothing glides there: a model that is turned, moved or shown in another look is there in the next frame.
 - A scene is hidden from screen readers. Everything in it is also said by the page, and what can be picked in the home page's room has buttons under it.
 - On a touch screen a finger that goes up or down scrolls the page.
 - The pictures of `public/scenes` are taken by `npm run scenes:render` from `scripts/scenes.mjs`, each rendered and in wires. A category without its own row (`CATEGORY_SCENES`) shows the row of the whole catalog.

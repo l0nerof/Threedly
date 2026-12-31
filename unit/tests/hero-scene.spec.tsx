@@ -198,6 +198,10 @@ describe("the room of the first screen", () => {
 
     // Held off its middle, it does not jump under the pointer.
     await drag(at(before.x + 0.2, before.z), at(before.x + 1.2, before.z + 1));
+    await browser.play(0.1);
+    const onItsWay = room().placeOf(SOFA);
+    expect(onItsWay.x).toBeGreaterThan(before.x);
+    expect(onItsWay.x).toBeLessThan(before.x + 0.9);
     await browser.play(3);
     const moved = room().placeOf(SOFA);
     expect(moved.x).toBeCloseTo(before.x + 1);
@@ -300,6 +304,11 @@ describe("the room of the first screen", () => {
 
     press("Повернути");
     expect(room().placeOf(SOFA).turn).toBeCloseTo(Math.PI / 4);
+
+    const floor = at(-3, -2.5);
+    await drag(floor, { ...floor, clientX: floor.clientX + WIDTH / 4 });
+    await browser.play(0.01);
+    expect(room().camera!.azimuth).toBeCloseTo(azimuth - Math.PI / 4);
   });
 
   it.each([

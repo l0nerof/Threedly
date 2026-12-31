@@ -91,7 +91,9 @@ export class CoverStage {
   }
 
   private readonly advance = (dt: number) => {
-    this.angle += (this.goal - this.angle) * (1 - Math.exp(-FOLLOW * dt));
+    // No graphics card: a frame takes long, so nothing glides to its place.
+    const pace = hasGraphicsCard() ? 1 - Math.exp(-FOLLOW * dt) : 1;
+    this.angle += (this.goal - this.angle) * pace;
     const isThere = Math.abs(this.goal - this.angle) < AT_REST;
     if (isThere) this.angle = this.goal;
     this.draw();
