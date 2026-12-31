@@ -64,6 +64,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - The catalog has no sidebar at any width: a title, the search, the category groups as chips, the filters that are on, then the models. A single picked group or category names the page.
 - Chips act at once. The drawer behind «Фільтри» waits for its red button, which says how many models the picks leave.
 - Groups and categories without published models are not offered, unless the address already picks them.
+- Under a mouse that stays on a card, its model comes alive in the place of the cover and turns after the pointer (`ModelCover`).
 - An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
 
 ## Designers
@@ -76,8 +77,9 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 ## Model Page
 
-- The breadcrumbs lead to the whole catalog and to the model's category. The picture stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
-- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note above it says which plans include the model. The disabled «Прев'ю» stays until there is a 3D viewer.
+- The breadcrumbs lead to the whole catalog and to the model's category. The model stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
+- A model with a preview file stands there in 3D (`ModelViewer`): it turns by itself until it is stopped, follows a drag, shows itself as a render, as clay and as wires, and tells its size. The cover holds its place until it loads, and keeps it without WebGL. Where the viewer is small, the model stands clear of its buttons, and a finger does the turning.
+- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note above it says which plans include the model.
 - The facts are clay labels stuck on a little crooked, in one tone per model. What is not known has no label.
 - Nothing hides behind tabs: every file is listed, with a button of its own.
 - Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.

@@ -9,7 +9,7 @@ import { STORAGE_STATE_PATH, isDemoSessionAvailable } from "../global-setup";
 
 test("guest cannot open the publication editor", async ({ page }) => {
   await page.goto("/ua/profile/uploads/new");
-  await expect(page).toHaveURL(/\/ua\/login$/);
+  await expect(page).toHaveURL(/\/ua\/login\?next=%2Fprofile%2Fuploads%2Fnew$/);
 });
 
 test.describe("publication editor — local demo", () => {

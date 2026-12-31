@@ -887,7 +887,8 @@
         "emailNotConfirmed": "Please confirm your email before logging in.",
         "generic": "Unable to sign in. Please try again."
       },
-      "submit": "Log in"
+      "submit": "Log in",
+      "enterCode": "Enter the code from the email"
     },
     "forgotPassword": {
       "title": "Reset your password",
@@ -952,7 +953,8 @@
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to create account. Please try again."
       },
-      "submit": "Create account"
+      "submit": "Create account",
+      "logInWithEmail": "Log in with it"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -971,7 +973,7 @@
         "requiredFields": "Email and code are required.",
         "missingEmailContext": "Email context is missing. Please sign up again.",
         "invalidCode": "The verification code is invalid.",
-        "codeExpired": "The verification code has expired.",
+        "codeExpired": "This code is wrong or has expired. Check it or send a new one.",
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to verify code. Please try again."
       }

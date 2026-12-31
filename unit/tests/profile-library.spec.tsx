@@ -363,7 +363,7 @@ describe("profile library page", () => {
         error: null,
       });
       await expect(renderPage(locale)).rejects.toThrow(
-        `Redirect: /${locale}/login`,
+        `Redirect: /${locale}/login?next=%2Fprofile%2Flibrary%3Ftab%3Ddownloaded%26page%3D1`,
       );
     },
   );

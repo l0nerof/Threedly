@@ -18,7 +18,7 @@ import { cn } from "@/src/shared/utils/cn";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { resendEmailOtp, verifyEmailOtp } from "../../verify-email/actions";
 
@@ -27,23 +27,32 @@ const OTP_LENGTH = 6;
 
 type VerifyEmailFormProps = {
   initialEmail: string;
+  /** A new code can be asked for at once by those who were not sent one just now. */
+  isCodeSent?: boolean;
+  /** The page to come back to. */
+  next?: string | null;
 };
 
-function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
+function VerifyEmailForm({
+  initialEmail,
+  isCodeSent = true,
+  next,
+}: VerifyEmailFormProps) {
   const t = useTranslations("Auth.verifyEmail");
   const locale = useLocale();
   const router = useRouter();
 
+  const otpRef = useRef<HTMLInputElement>(null);
   const [email] = useState(initialEmail);
   const [otp, setOtp] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [cooldownEndsAt, setCooldownEndsAt] = useState(
-    () => Date.now() + RESEND_COOLDOWN_SECONDS * 1000,
-  );
   const [cooldownSecondsLeft, setCooldownSecondsLeft] = useState(
-    RESEND_COOLDOWN_SECONDS,
+    isCodeSent ? RESEND_COOLDOWN_SECONDS : 0,
+  );
+  const [cooldownEndsAt, setCooldownEndsAt] = useState(
+    () => Date.now() + cooldownSecondsLeft * 1000,
   );
 
   useEffect(() => {
@@ -103,8 +112,8 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
     return t("resendCountdown", { seconds: cooldownSecondsLeft });
   }, [canResend, cooldownSecondsLeft, t]);
 
-  const onVerifySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const verify = async (token: string) => {
+    if (isVerifying) return;
 
     setErrorMessage(null);
 
@@ -116,7 +125,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
     setIsVerifying(true);
 
     const result = await settleAction(
-      verifyEmailOtp({ email, token: otp, locale }),
+      verifyEmailOtp({ email, token, locale, next }),
     );
 
     setIsVerifying(false);
@@ -126,8 +135,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
       return;
     }
 
-    const nextPath = result.nextPath ?? `/${locale}`;
-    router.push(nextPath);
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
   };
 
@@ -156,11 +164,20 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setCooldownEndsAt(Date.now() + RESEND_COOLDOWN_SECONDS * 1000);
     setCooldownSecondsLeft(RESEND_COOLDOWN_SECONDS);
+    // The old code does not work any more.
+    setOtp("");
+    otpRef.current?.focus();
     toast.success(t("resentSuccess"));
   };
 
   return (
-    <form onSubmit={onVerifySubmit} className="flex flex-col gap-6">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(otp);
+      }}
+      className="flex flex-col gap-6"
+    >
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="verify-otp" className="text-base">
@@ -168,9 +185,12 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
           </FieldLabel>
           <FieldContent>
             <InputOTP
+              ref={otpRef}
               id="verify-otp"
               value={otp}
               onChange={setOtp}
+              onComplete={verify}
+              autoFocus={hasEmail}
               maxLength={OTP_LENGTH}
               pattern={REGEXP_ONLY_DIGITS}
               autoComplete="one-time-code"

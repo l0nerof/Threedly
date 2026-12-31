@@ -1,4 +1,6 @@
 import { expect, test } from "../fixtures";
+import { demoCredentials } from "../fixtures/model-publication";
+import { isDemoSessionAvailable } from "../global-setup";
 
 test.describe("login page", () => {
   test("renders the form", async ({ loginPage }) => {
@@ -59,6 +61,43 @@ test.describe("login page", () => {
     await loginPage.page.waitForURL("**/ua/forgot-password", {
       timeout: 15_000,
     });
+  });
+});
+
+test.describe("the way back after signing in", () => {
+  test.skip(!isDemoSessionAvailable(), "Demo user session is unavailable");
+
+  test("a private page opens for the guest who was asked to sign in", async ({
+    loginPage,
+    page,
+  }) => {
+    await page.goto("/ua/profile/library?tab=favoriteModels");
+    await loginPage.expectLoaded();
+    await loginPage.fillAndSubmit(
+      demoCredentials.email,
+      demoCredentials.password,
+    );
+    await expect(page).toHaveURL(/\/ua\/profile\/library\?tab=favoriteModels$/);
+  });
+
+  test("the header leads back to the same list in the same language, and Back past the form", async ({
+    enLoginPage,
+    headerNav,
+    page,
+  }) => {
+    await page.goto("/en/designers");
+    await page.goto("/en/catalog?category=chairs");
+    await headerNav.openLink("Login");
+    await enLoginPage.expectLoaded();
+    await enLoginPage.fillAndSubmit(
+      demoCredentials.email,
+      demoCredentials.password,
+    );
+    await expect(page).toHaveURL(/\/en\/catalog\?category=chairs$/);
+    await headerNav.expectMember();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/en\/catalog\?category=chairs$/);
   });
 });
 

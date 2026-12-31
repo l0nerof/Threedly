@@ -18,7 +18,7 @@ type ModelCoverProps = Pick<
 };
 
 /** A model's cover. The pointer over its card turns the model around. */
-function ModelCover({ className, previewUrl, ...image }: ModelCoverProps) {
+function ModelCover({ alt, className, previewUrl, ...image }: ModelCoverProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,6 +80,7 @@ function ModelCover({ className, previewUrl, ...image }: ModelCoverProps) {
     <div ref={ref} className="group/cover absolute inset-0">
       <Image
         {...image}
+        alt={alt}
         fill
         className={cn(
           "object-cover group-data-live/cover:invisible",

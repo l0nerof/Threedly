@@ -8,6 +8,7 @@ export class LoginPage extends BasePage {
   readonly submitButton: Locator;
   readonly togglePasswordButton: Locator;
   readonly forgotPasswordLink: Locator;
+  readonly enterCodeLink: Locator;
   readonly signupLink: Locator;
   readonly formAlerts: Locator;
 
@@ -27,6 +28,7 @@ export class LoginPage extends BasePage {
     this.forgotPasswordLink = page.getByRole("link", {
       name: /забули пароль/i,
     });
+    this.enterCodeLink = page.getByRole("link", { name: "Ввести код з листа" });
     this.signupLink = page.getByRole("link", { name: /зареєструватися/i });
     this.formAlerts = page.locator("form").getByRole("alert");
   }
@@ -92,18 +94,22 @@ export class SignupPage extends BasePage {
     await this.submitButton.click();
   }
 
-  async register(account: {
+  async fillAndSubmit(account: {
     username: string;
     email: string;
     password: string;
   }) {
-    await this.open();
     await this.usernameInput.fill(account.username);
     await this.emailInput.fill(account.email);
     await this.passwordInput.fill(account.password);
     await this.termsCheckbox.check();
     await this.submitButton.click();
     await this.expectPathname("/ua/verify-email");
+  }
+
+  async register(account: Parameters<SignupPage["fillAndSubmit"]>[0]) {
+    await this.open();
+    await this.fillAndSubmit(account);
   }
 }
 
@@ -178,18 +184,16 @@ export class VerifyEmailPage extends BasePage {
     await expect(this.codeInput).toBeVisible();
   }
 
+  /** The last digit sends the code. */
   async submitCode(code: string) {
     await this.codeInput.fill("");
     await expect(this.submitButton).toBeDisabled();
     await this.codeInput.fill(code);
-    await expect(this.codeInput).toHaveValue(code);
-    await expect(this.submitButton).toBeEnabled();
-    await this.submitButton.click();
   }
 
   async expectRejected() {
     await expect(this.formAlerts).toContainText(
-      /Код підтвердження недійсний\.|Термін дії коду підтвердження минув\./,
+      "Код не підійшов або вже не діє. Перевірте його чи надішліть новий.",
     );
     await expect(this.submitButton).toBeEnabled();
   }

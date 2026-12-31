@@ -1,9 +1,10 @@
 "use client";
 
 import { loginWithEmailPassword } from "@/src/app/[locale]/(auth)/login/actions";
-import ClayNote from "@/src/business/components/ClayNote";
+import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
 import { loginSchema } from "@/src/business/schemas/login";
 import type { LoginFormValues } from "@/src/business/types/login";
+import { authHref } from "@/src/business/utils/returnPath";
 import { settleAction } from "@/src/business/utils/settleAction";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -15,15 +16,24 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthField from "../AuthField";
 
+type ServerError = "invalidCredentials" | "emailNotConfirmed" | "generic";
+
 type LoginFormProps = {
+  /** Known already, so only the password is left to type. */
+  email?: string;
+  /** The page to come back to. */
+  next?: string | null;
   successMessage?: string;
 };
 
-function LoginForm({ successMessage }: LoginFormProps) {
+function LoginForm({ email, next, successMessage }: LoginFormProps) {
   const t = useTranslations("Auth.login");
   const locale = useLocale();
   const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{
+    email: string;
+    error: ServerError;
+  } | null>(null);
 
   const {
     register,
@@ -35,37 +45,25 @@ function LoginForm({ successMessage }: LoginFormProps) {
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    setServerError(null);
+    setFailure(null);
 
     const result = await settleAction(
       loginWithEmailPassword({
         email: values.email,
         password: values.password,
         locale,
+        next,
       }),
     );
 
     if (!result.ok) {
-      setServerError(resolveServerError(result.error));
+      setFailure({ email: values.email, error: result.error ?? "generic" });
       return;
     }
 
-    router.push(result.nextPath ?? `/${locale}`);
+    // Back then leads past the form that is done with.
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
-  };
-
-  const resolveServerError = (
-    code?: "invalidCredentials" | "emailNotConfirmed" | "generic",
-  ) => {
-    const errorMessagesByCode = {
-      invalidCredentials: t("errors.invalidCredentials"),
-      emailNotConfirmed: t("errors.emailNotConfirmed"),
-      generic: t("errors.generic"),
-    } as const;
-
-    return (
-      errorMessagesByCode[code ?? "generic"] ?? errorMessagesByCode.generic
-    );
   };
 
   const resolveErrorMessage = (message?: string) => {
@@ -95,6 +93,7 @@ function LoginForm({ successMessage }: LoginFormProps) {
           label={t("emailLabel")}
           autoComplete="email"
           placeholder={t("emailPlaceholder")}
+          defaultValue={email}
           error={resolveErrorMessage(errors.email?.message)}
           {...register("email")}
         />
@@ -104,11 +103,28 @@ function LoginForm({ successMessage }: LoginFormProps) {
           label={t("passwordLabel")}
           autoComplete="current-password"
           placeholder={t("passwordPlaceholder")}
+          autoFocus={Boolean(email)}
           error={resolveErrorMessage(errors.password?.message)}
           {...register("password")}
         />
       </FieldGroup>
-      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
+      {failure && (
+        <ClayNote tone="error">
+          {t(`errors.${failure.error}`)}{" "}
+          {failure.error === "emailNotConfirmed" && (
+            <Link
+              href={authHref("/verify-email", {
+                email: failure.email,
+                from: "login",
+                next,
+              })}
+              className={NOTE_LINK}
+            >
+              {t("enterCode")}
+            </Link>
+          )}
+        </ClayNote>
+      )}
       <div className="flex flex-col items-center gap-2">
         <Button
           type="submit"
@@ -119,7 +135,9 @@ function LoginForm({ successMessage }: LoginFormProps) {
           {t("submit")}
         </Button>
         <Button asChild variant="link" className="font-semibold">
-          <Link href="/forgot-password">{t("forgotPassword")}</Link>
+          <Link href={authHref("/forgot-password", { next })}>
+            {t("forgotPassword")}
+          </Link>
         </Button>
       </div>
     </form>

@@ -50,6 +50,8 @@ export class EnPricingPage extends BasePage {
 
 export class EnLoginPage extends BasePage {
   readonly heading: Locator;
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
   readonly submitButton: Locator;
 
   constructor(page: Page) {
@@ -59,6 +61,8 @@ export class EnLoginPage extends BasePage {
       name: "Welcome back",
       exact: true,
     });
+    this.emailInput = page.getByLabel("Email", { exact: true });
+    this.passwordInput = page.getByLabel("Password", { exact: true });
     this.submitButton = page.getByRole("button", { name: /log in/i });
   }
 
@@ -70,5 +74,11 @@ export class EnLoginPage extends BasePage {
     await this.expectPathname("/en/login");
     await expect(this.heading).toBeVisible();
     await expect(this.submitButton).toBeVisible();
+  }
+
+  async fillAndSubmit(email: string, password: string) {
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+    await this.submitButton.click();
   }
 }

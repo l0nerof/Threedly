@@ -23,7 +23,7 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 - Resend stays disabled before 60 seconds and becomes available at the deadline.
 - A single delayed timer callback uses elapsed time instead of requiring all missed callbacks.
 - Focus and visibility changes refresh the remaining time immediately; partial seconds round up without enabling early.
-- A successful resend starts its new 60 seconds after the response, prevents duplicate pending clicks and preserves the typed OTP.
+- A successful resend starts its new 60 seconds after the response, prevents duplicate pending clicks and empties the field for the new OTP.
 - A failed resend displays feedback, keeps the expired cooldown available and permits retry.
 - Missing email remains blocked after the deadline.
 - Unmount removes the interval and focus/visibility subscriptions.
@@ -38,7 +38,20 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 - [x] Each of them says so when the server cannot be reached, and can be sent again
 - [x] The form for the code from the email does not stay busy then either, whether the code is checked or asked for again
 
+- [x] Signing in goes on to the page that a guest came from, and signing up passes it to the form for the code
+- [x] An error shows the way on: from login to the code for an email that is not confirmed, from signup to login with the email that has an account
+- [x] With a known email only the password is left to type
+- [x] The last digit of the code sends it, once; a wrong code stays to be corrected, and a new one gets an empty field (`verify-email-form.spec.tsx`)
+- [x] Those who come from login can ask for a new code at once (`verify-email-form.spec.tsx`)
+
 For the first check the forms are rendered to HTML, typed into and only then brought to life, as on a slow connection. Only the server actions, toasts, Next's routing, the clock and `ResizeObserver` are controlled.
+
+## The Way Back (`return-path.spec.ts`, `session-proxy.spec.ts`, `auth-actions.spec.ts`)
+
+- [x] Only a page of this site is a way back: other sites, also written the way only a browser reads them, and the auth pages themselves lead home
+- [x] Guests are sent from the profile to sign in, with the page and its query kept, also when its address is written in codes
+- [x] Every other address lets a guest in, an unknown one too
+- [x] Login and the code from the email lead to that page in the language of the form, and signup keeps it for the code
 
 ## Dependency Verification — 27 October 2026
 
@@ -235,6 +248,18 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The figures stand in the middle of the floor, have a picture for each theme and the colours of the design tokens
 
 `unit/mocks/clay-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/turntable.ts` stands in for WebGL. CSS animations belong to `e2e/tests/home.spec.ts`, and how the clay looks to a check in the browser.
+
+## Models in 3D (`model-stage.spec.ts`, `model-viewer.spec.tsx`)
+
+- [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
+- [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
+- [x] A new look comes across from the left, or at once under reduced motion
+- [x] The rulers lie along the model, and their labels stay inside the stage
+- [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
+- [x] It takes the colours of the theme, tells the size only of a model with units, and hands its stage to who needs a picture of it
+- [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
+
+`unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
 
 ## Missing Data (`load-or-null.spec.ts`)
 
@@ -447,6 +472,8 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Area                        | Source                                                                          | Spec                              | Status        |
 | --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
 | Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`             | `[x] Covered` |
+| Way back after signing in   | `src/business/utils/returnPath.ts` and the auth actions                         | `return-path.spec.ts`             | `[x] Covered` |
+| Session proxy               | `src/proxy.ts` and `src/business/utils/supabase/proxy.ts`                       | `session-proxy.spec.ts`           | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
 | Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
 | Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |
@@ -461,6 +488,8 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
 | Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`           | `[x] Covered` |
 | Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
+| Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`             | `[x] Covered` |
+| 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`           | `[x] Covered` |
 | Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |

@@ -84,6 +84,21 @@ test.describe("catalog", () => {
     await catalogPage.expectListFromItsTop();
   });
 
+  test("a card's model comes alive under the mouse, one at a time", async ({
+    catalogPage,
+    page,
+  }) => {
+    await catalogPage.open();
+    await catalogPage.expectLoaded();
+    await catalogPage.expectNoLiveCover();
+
+    await catalogPage.expectLiveCover(0);
+    await catalogPage.expectLiveCover(1);
+
+    await page.mouse.move(0, 0);
+    await catalogPage.expectNoLiveCover();
+  });
+
   test("fits the widths between a phone and a laptop", async ({
     catalogPage,
     page,

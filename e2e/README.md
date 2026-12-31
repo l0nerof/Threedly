@@ -116,6 +116,11 @@ The live figure needs WebGL, which a test browser may lack. The page works witho
 - [x] Navigates to signup via link at the first press, right from a field
 - [x] Navigates to forgot-password via link
 
+### The Way Back
+
+- [x] A private page opens, with its query, for the guest who was asked to sign in
+- [x] The header leads back to the same filtered list in the same language, and Back goes past the form
+
 ### Signup
 
 - [x] Form renders with all fields
@@ -136,7 +141,7 @@ The live figure needs WebGL, which a test browser may lack. The page works witho
 
 Eight scenarios exercise real local Auth mail through Mailpit and the application. They require the local-write opt-in, `auth.email.enable_confirmations = true`, the checked-in confirmation template, and a restarted local stack. The shared status reader accepts only the local API on port 54321 and Mailpit on 54324. No mail, SDK, browser, network or timer behavior is mocked.
 
-- Signup sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission.
+- Signup from a model's page sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. Login leads such an account to the code's page, where a new code can be asked for at once. The last digit sends the code. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission, and leads back to the model.
 - A used signup code cannot establish a session in another browser context.
 - Resend is disabled during the real 60-second cooldown. A subsequent received message contains a working code and the button enters cooldown again. The test waits for the button state, without overriding time.
 - Verification without an email cannot submit or resend; a direct reset route without a session shows the invalid-link state.
@@ -193,6 +198,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Not Found (`not-found.spec.ts`)
 
+- [x] Unknown addresses answer 404 to guests in both languages, and do not ask them to sign in
 - [x] Unknown UA route renders 404 page between the header and the footer
 - [x] Deeply nested unknown route renders 404 page
 - [x] Home link is visible and has a valid href
@@ -219,10 +225,12 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Every page opens from the top of the list, a short last one too
 - [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
+- [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
 
 ## Model Page (`model.spec.ts`)
 
 - [x] The page shows a model with its facts and its file, and the breadcrumbs open its category
+- [x] The model stands in 3D (real WebGL): it turns, goes back to its first side, changes its look and tells its size
 - [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
 - [x] A related model opens its own page
 - [x] A guest is asked to sign in instead of downloading

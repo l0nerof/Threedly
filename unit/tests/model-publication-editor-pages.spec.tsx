@@ -173,7 +173,7 @@ describe("publication editor routes", () => {
         error: null,
       });
       await expect(existing(locale)).rejects.toMatchObject({
-        digest: `NEXT_REDIRECT;replace;/${locale}/login;307;`,
+        digest: `NEXT_REDIRECT;replace;/${locale}/login?next=%2Fprofile%2Fuploads%2F${editorFixture.draftId};307;`,
       });
     },
   );

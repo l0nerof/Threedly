@@ -1,6 +1,7 @@
 import { profileLibraryRequestSchema } from "@/src/business/schemas/profileLibrary";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import ProfileError from "../components/ProfileError";
@@ -35,7 +36,9 @@ export default async function ProfileLibraryPage({
   ]);
 
   if (!result.ok) {
-    if (result.error === "unauthorized") redirect(`/${locale}/login`);
+    const address = `/profile/library?tab=${request.tab}&page=${request.page}`;
+    if (result.error === "unauthorized")
+      redirect(`/${locale}${authHref("/login", { next: address })}`);
     return (
       <ProfileError
         title={t("library.title")}
@@ -44,10 +47,7 @@ export default async function ProfileLibraryPage({
             ? "library.loadTimeout"
             : "library.loadError",
         )}
-        retry={{
-          href: `/profile/library?tab=${request.tab}&page=${request.page}`,
-          label: t("library.retry"),
-        }}
+        retry={{ href: address, label: t("library.retry") }}
       />
     );
   }

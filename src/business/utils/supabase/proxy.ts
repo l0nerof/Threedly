@@ -2,7 +2,17 @@ import type { Database } from "@/src/business/types/database.generated";
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { LocaleCode } from "../../constants/localization";
-import { publicRoutes } from "../../constants/publicRoutes";
+import { protectedRoutes } from "../../constants/protectedRoutes";
+import { authHref, readReturnPath } from "../returnPath";
+
+/** The address as the router reads it: `/%70rofile` is `/profile` too. */
+function decodePath(pathname: string) {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -44,51 +54,20 @@ export async function updateSession(request: NextRequest) {
 
   const user = data?.claims;
 
-  const pathname = request.nextUrl.pathname;
-  const normalizePath = (path: string) =>
-    path !== "/" && path.endsWith("/") ? path.slice(0, -1) : path;
-  const normalizedPathname = normalizePath(pathname);
-  const locales = Object.values(LocaleCode);
-  const matchedLocale = locales.find(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
+  const { pathname, search } = request.nextUrl;
+  const path = decodePath(pathname);
+  const matchedLocale = Object.values(LocaleCode).find(
+    (locale) => path === `/${locale}` || path.startsWith(`/${locale}/`),
   );
-  const isPathMatch = (route: string) => {
-    const normalizedRoute = normalizePath(route);
-    const isLocaleRoot = locales.some(
-      (locale) => normalizedRoute === `/${locale}`,
-    );
+  const page = matchedLocale ? path.slice(matchedLocale.length + 1) : path;
+  const isProtected = protectedRoutes.some(
+    (route) => page === route || page.startsWith(`${route}/`),
+  );
 
-    if (normalizedRoute === "/" || isLocaleRoot) {
-      return normalizedPathname === normalizedRoute;
-    }
-
-    return (
-      normalizedPathname === normalizedRoute ||
-      normalizedPathname.startsWith(`${normalizedRoute}/`)
-    );
-  };
-
-  // Public routes accessible without authentication
-  const isPublicRoute = publicRoutes.some((route) => {
-    if (isPathMatch(route)) {
-      return true;
-    }
-
-    if (!matchedLocale) {
-      return false;
-    }
-
-    return isPathMatch(`/${matchedLocale}${route}`);
-  });
-
-  if (!user && !isPublicRoute) {
-    // no user, potentially respond by redirecting the user to the login page
-    const url = request.nextUrl.clone();
-    const fallbackLocale = LocaleCode.Ukrainian;
-    url.pathname = matchedLocale
-      ? `/${matchedLocale}/login`
-      : `/${fallbackLocale}/login`;
-    return NextResponse.redirect(url);
+  if (!user && isProtected) {
+    const next = readReturnPath(pathname + search);
+    const login = `/${matchedLocale ?? LocaleCode.Ukrainian}${authHref("/login", { next })}`;
+    return NextResponse.redirect(new URL(login, request.url));
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're

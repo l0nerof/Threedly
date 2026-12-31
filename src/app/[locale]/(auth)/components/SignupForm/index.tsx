@@ -1,9 +1,10 @@
 "use client";
 
 import { signupWithEmailPassword } from "@/src/app/[locale]/(auth)/signup/actions";
-import ClayNote from "@/src/business/components/ClayNote";
+import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
 import { signupSchema } from "@/src/business/schemas/signup";
 import type { SignupFormValues } from "@/src/business/types/signup";
+import { authHref } from "@/src/business/utils/returnPath";
 import { settleAction } from "@/src/business/utils/settleAction";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -21,11 +22,17 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import AuthField from "../AuthField";
 
-function SignupForm() {
+type SignupFormProps = {
+  /** The page to come back to. */
+  next?: string | null;
+};
+
+function SignupForm({ next }: SignupFormProps) {
   const t = useTranslations("Auth.signup");
   const locale = useLocale();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [knownEmail, setKnownEmail] = useState<string | null>(null);
   const [usernameServerError, setUsernameServerError] = useState<string | null>(
     null,
   );
@@ -43,6 +50,7 @@ function SignupForm() {
 
   const onSubmit = async (values: SignupFormValues) => {
     setServerError(null);
+    setKnownEmail(null);
     setUsernameServerError(null);
     const normalizedUsername = values.username.trim().toLowerCase();
 
@@ -52,6 +60,7 @@ function SignupForm() {
         email: values.email,
         password: values.password,
         locale,
+        next,
       }),
     );
 
@@ -64,13 +73,14 @@ function SignupForm() {
         return;
       }
 
+      if (result.error === "alreadyRegistered") setKnownEmail(values.email);
       setServerError(resolveServerError(result.error));
       return;
     }
 
     router.push(
       result.nextPath ??
-        `/${locale}/verify-email?email=${encodeURIComponent(values.email)}`,
+        `/${locale}${authHref("/verify-email", { email: values.email, next })}`,
     );
     router.refresh();
   };
@@ -188,7 +198,19 @@ function SignupForm() {
         </Field>
       </FieldGroup>
 
-      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
+      {serverError && (
+        <ClayNote tone="error">
+          {serverError}{" "}
+          {knownEmail && (
+            <Link
+              href={authHref("/login", { email: knownEmail, next })}
+              className={NOTE_LINK}
+            >
+              {t("logInWithEmail")}
+            </Link>
+          )}
+        </ClayNote>
+      )}
 
       <Button
         type="submit"
