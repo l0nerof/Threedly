@@ -71,7 +71,7 @@ function SheetContent({
             "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto rounded-t-3xl border-t",
           // Without a scroll bar the page is wider, but the bar stays put.
           side === "corner" &&
-            "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:zoom-out-95 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=open]:slide-in-from-right-4 inset-shadow-puff top-2.5 right-[calc(1rem+var(--removed-body-scroll-bar-size,0px))] left-4 max-h-[calc(100dvh-1.25rem)] origin-top-right rounded-3xl border ease-out data-[state=closed]:duration-200 data-[state=open]:duration-300 sm:left-auto sm:w-96 md:top-3",
+            "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:zoom-out-95 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=open]:slide-in-from-right-4 top-2.5 right-[calc(1rem+var(--removed-body-scroll-bar-size,0px))] left-4 max-h-[calc(100dvh-1.25rem)] origin-top-right rounded-2xl border ease-out data-[state=closed]:duration-200 data-[state=open]:duration-300 sm:left-auto sm:w-96 md:top-3",
           className,
         )}
         {...props}

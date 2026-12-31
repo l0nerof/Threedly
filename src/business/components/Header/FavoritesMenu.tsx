@@ -42,7 +42,7 @@ function SavedList({ models, onLeave }: SavedListProps) {
           <Link
             href={`/catalog/${model.slug}`}
             onClick={onLeave}
-            className="hover:bg-muted focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1.5 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
+            className="hover:bg-muted focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-md p-1.5 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
           >
             <CoverThumb src={model.cover_image_path} />
             <span className="flex min-w-0 flex-1 flex-col">

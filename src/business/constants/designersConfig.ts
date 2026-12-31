@@ -11,5 +11,8 @@ export const DESIGNERS_GRID_CLASS =
 /** Fills whole rows of the grid at every width. */
 export const DESIGNERS_PAGE_SIZE = 12;
 
+/** The cards whose covers are in sight when the list opens. */
+export const DESIGNERS_EAGER_CARDS = 3;
+
 /** How many covers a designer's card shows. */
 export const DESIGNER_COVERS_COUNT = 3;

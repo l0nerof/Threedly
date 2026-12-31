@@ -19,7 +19,7 @@ export function ProfileLink({ profile }: ProfileLinkProps) {
     <Link
       href="/profile"
       aria-current={ariaCurrent(pathname, "/profile")}
-      className="hover:bg-muted aria-[current]:bg-muted aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 flex h-11 items-center gap-2 rounded-full p-1 transition-colors duration-150 outline-none focus-visible:ring-[3px] xl:pr-2.5"
+      className="hover:bg-muted aria-[current]:bg-muted focus-visible:ring-ring/50 flex h-11 items-center gap-2 rounded-full p-1 transition-colors duration-150 outline-none focus-visible:ring-[3px] xl:pr-2.5"
     >
       <ProfileAvatar
         avatarPath={profile?.avatar_path}
@@ -57,7 +57,7 @@ export function ProfileCard({
       href="/profile"
       aria-current={ariaCurrent(pathname, "/profile")}
       onClick={onNavigate}
-      className="bg-surface-elevated hover:border-foreground/25 aria-[current]:bg-muted aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 flex items-center gap-3 rounded-3xl border p-2.5 pr-4 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
+      className="bg-surface-elevated hover:border-foreground/25 aria-[current]:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-3xl border p-2.5 pr-4 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
     >
       <ProfileAvatar
         avatarPath={profile?.avatar_path}

@@ -58,10 +58,8 @@
   --shadow-lg: 0 12px 32px -12px rgb(28 29 32 / 0.24);
   --shadow-xl: 0 20px 56px -16px rgb(28 29 32 / 0.3);
   --shadow-2xl: 0 28px 72px -20px rgb(28 29 32 / 0.36);
-  --clay-puff: inset 0 1px 0 rgb(255 255 255 / 0.5);
-  --clay-pressed: 0 0 #0000;
-  --clay-lip: inset 0 1px 0 rgb(255 255 255 / 0.3);
-  --clay-lip-pressed: 0 0 #0000;
+  /* The light along the top of the accent's button. */
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.3);
   /* A 3D stage: the clay look, the wires over their solid, the floor's grid. */
   --stage-clay: #d3cfc6;
   --stage-solid: #cbc9c1;
@@ -134,8 +132,7 @@
   --shadow-lg: 0 14px 36px -12px rgb(9 10 12 / 0.65);
   --shadow-xl: 0 24px 64px -16px rgb(9 10 12 / 0.75);
   --shadow-2xl: 0 32px 80px -20px rgb(9 10 12 / 0.8);
-  --clay-puff: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  --clay-lip: inset 0 1px 0 rgb(255 255 255 / 0.28);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.28);
   --stage-clay: #c9c5bd;
   --stage-solid: #2f3238;
   --stage-wire: #c7ccd4;
@@ -229,11 +226,7 @@
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 
-  --inset-shadow-edge: var(--clay-lip);
-  --inset-shadow-puff: var(--clay-puff);
-  --inset-shadow-pressed: var(--clay-pressed);
-  --inset-shadow-lip: var(--clay-lip);
-  --inset-shadow-lip-pressed: var(--clay-lip-pressed);
+  --inset-shadow-edge: var(--edge);
 
   /* Quick at first, then it settles. */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);

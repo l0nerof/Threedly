@@ -32,7 +32,7 @@ import { type ReactNode, useId, useMemo, useState } from "react";
 import { Controller } from "react-hook-form";
 import StepPanel from "./StepPanel";
 
-const LOCKED = "bg-muted inset-shadow-none";
+const LOCKED = "bg-muted";
 
 type FieldProps = { editor: PublicationEditorHandle; id: string };
 

@@ -1,6 +1,7 @@
 import DesignerCard from "@/src/business/components/DesignerCard";
 import { ListResults } from "@/src/business/components/ListPage/ListResults";
 import {
+  DESIGNERS_EAGER_CARDS,
   DESIGNERS_GRID_CLASS,
   DESIGNERS_PAGE_SIZE,
 } from "@/src/business/constants/designersConfig";
@@ -38,8 +39,13 @@ function DesignersResults({
       isError={isError}
       isStale={isPlaceholderData}
       gridClassName={DESIGNERS_GRID_CLASS}
-      renderItem={(designer) => (
-        <DesignerCard designer={designer} showPlan titleHeadingLevel={2} />
+      renderItem={(designer, index) => (
+        <DesignerCard
+          designer={designer}
+          showPlan
+          titleHeadingLevel={2}
+          imageLoading={index < DESIGNERS_EAGER_CARDS ? "eager" : "lazy"}
+        />
       )}
       skeleton={<DesignersResultsSkeleton />}
       texts={{

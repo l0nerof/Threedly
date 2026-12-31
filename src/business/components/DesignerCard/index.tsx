@@ -18,6 +18,8 @@ type DesignerCardProps = {
   /** Whether to name the designer's own plan. */
   showPlan?: boolean;
   titleHeadingLevel?: 2 | 3;
+  /** "eager" for the cards that a page opens with. */
+  imageLoading?: "eager" | "lazy";
 };
 
 /** The whole card leads to the designer's page. */
@@ -26,6 +28,7 @@ function DesignerCard({
   from,
   showPlan = false,
   titleHeadingLevel = 3,
+  imageLoading = "lazy",
 }: DesignerCardProps) {
   const t = useTranslations("Catalog.resultsArea");
   const locale = useLocale();
@@ -35,7 +38,7 @@ function DesignerCard({
   return (
     <article
       className={cn(
-        "bg-card relative flex h-full flex-col gap-4 rounded-2xl border p-4",
+        "bg-card @container relative flex h-full flex-col gap-4 rounded-2xl border p-4",
         CARD,
       )}
     >
@@ -52,7 +55,7 @@ function DesignerCard({
               <Username username={username} />
             </Link>
           </TitleTag>
-          <div className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
+          <div className="text-muted-foreground flex items-center gap-2 font-mono text-xs whitespace-nowrap">
             {t("count", {
               count: model_count,
               form: pluralForm(model_count, locale),
@@ -62,11 +65,7 @@ function DesignerCard({
             )}
           </div>
         </div>
-        <FollowDesignerButton
-          designerId={id}
-          labelClassName="inline"
-          className="relative z-20"
-        />
+        <FollowDesignerButton designerId={id} className="relative z-20" />
       </div>
       {bio && (
         <p className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
@@ -85,6 +84,7 @@ function DesignerCard({
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 140px, 30vw"
+                loading={imageLoading}
                 className="object-cover"
               />
             </span>
