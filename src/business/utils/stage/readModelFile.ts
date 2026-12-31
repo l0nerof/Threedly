@@ -1,4 +1,8 @@
 import type { ViewableModelExtension } from "@/src/business/types/modelUpload";
+import {
+  type ModelSize,
+  measureModel,
+} from "@/src/business/utils/stage/measureModel";
 import * as THREE from "three";
 
 /** The axis of the file that looks up. */
@@ -8,6 +12,7 @@ export type ModelUp = "y" | "z";
 export type ReadModel = {
   /** Stands as it should and is in metres, as far as the file tells. */
   object: THREE.Object3D;
+  size: ModelSize;
   up: ModelUp;
   /** Whether the file tells what its units and its upper axis are. */
   isMetric: boolean;
@@ -142,13 +147,13 @@ function stand(content: THREE.Object3D, up: ModelUp, unit: number) {
   object.add(content);
   object.scale.setScalar(unit);
   object.rotation.x = up === "z" ? -Math.PI / 2 : 0;
-  return object;
+  return { object, size: measureModel(object), up };
 }
 
 /** The same model with the other axis up. */
 export function turnUp(model: ReadModel, up: ModelUp): ReadModel {
   const { children, scale } = model.object;
-  return { ...model, up, object: stand(children[0], up, scale.x) };
+  return { ...model, ...stand(children[0], up, scale.x) };
 }
 
 /**
@@ -191,16 +196,13 @@ export async function readModelFile(
     const counts = dressParts(object);
     const model: ReadModel = {
       ...counts,
-      object: stand(object, "y", unit ?? 1),
-      up: "y",
+      ...stand(object, "y", unit ?? 1),
       isMetric: unit !== undefined,
       isUpKnown: isUpKnown ?? false,
       missing: [...missing],
     };
-    const reach = new THREE.Box3()
-      .setFromObject(model.object)
-      .getSize(new THREE.Vector3())
-      .length();
+    const { width, depth, height } = model.size;
+    const reach = Math.hypot(width, depth, height);
     if (!counts.triangles || !(reach > 0) || !Number.isFinite(reach))
       throw new Error("The file has no surfaces");
     return model;
