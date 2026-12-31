@@ -6,7 +6,11 @@ import { routing } from "@/src/i18n/routing";
 import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import { SN_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
@@ -27,8 +31,8 @@ type Props = {
 
 const metadataByLocale: Record<LocaleCode, Metadata> = {
   [LocaleCode.Ukrainian]: {
-    title: "Threedly - 3D моделі для дизайнерів",
-    description: "Знайдіть найкращі 3D моделі для ваших проектів",
+    title: "Threedly - 3D-моделі для дизайнерів",
+    description: "Знайдіть найкращі 3D-моделі для ваших проєктів",
   },
   [LocaleCode.English]: {
     title: "Threedly - 3D models for designers",
@@ -60,6 +64,7 @@ export default async function RootLayout({ children, params }: Props) {
   // Providing all messages to the client
   // side is the easiest way to get started
   const messages = await getMessages();
+  const t = await getTranslations("Toasts");
 
   return (
     <html
@@ -80,7 +85,7 @@ export default async function RootLayout({ children, params }: Props) {
             <NextIntlClientProvider messages={messages}>
               <NavigationGuardProvider>
                 {children}
-                <Toaster />
+                <Toaster containerAriaLabel={t("label")} />
               </NavigationGuardProvider>
             </NextIntlClientProvider>
           </QueryProvider>

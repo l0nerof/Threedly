@@ -32,7 +32,7 @@ The exact commercial rules can evolve, but this is the current business framing 
 - `Supabase` for auth and application data
 - `next-intl` for localization
 - `motion` for animation
-- `three` for the clay figures on the home page and future 3D interactions
+- `three` for the models in 3D and the clay figures on the home page
 - `zod`, `react-hook-form`, `lucide-react`
 
 Notes:

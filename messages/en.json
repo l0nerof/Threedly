@@ -1102,5 +1102,8 @@
     "open": "Preview: {title}",
     "close": "Close the preview",
     "page": "Open the page"
+  },
+  "Toasts": {
+    "label": "Notifications"
   }
 }
