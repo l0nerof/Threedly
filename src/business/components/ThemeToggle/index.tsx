@@ -16,16 +16,7 @@ import { themeOptions } from "../../constants/themeOptions";
 
 const emptySubscribe = () => () => {};
 
-type ThemeToggleProps = {
-  /** Shows the current choice beside the icon. */
-  isLabelled?: boolean;
-  className?: string;
-};
-
-export function ThemeToggle({
-  isLabelled = false,
-  className,
-}: ThemeToggleProps) {
+export function ThemeToggle() {
   const { setTheme, theme } = useTheme();
   const t = useTranslations("Header");
 
@@ -41,16 +32,11 @@ export function ThemeToggle({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant={isLabelled ? "outline" : "ghost"}
-          size={isLabelled ? "default" : "icon"}
-          className={className}
-        >
+        <Button variant="ghost" size="icon">
           {currentOption && (
             <currentOption.Icon aria-hidden className="size-5" />
           )}
           <span className="sr-only">{t("theme.toggle")}</span>
-          {isLabelled && currentOption && t(currentOption.label)}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

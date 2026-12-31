@@ -8,6 +8,7 @@ import type {
 import { placeRulers } from "@/src/business/utils/stage/placeRulers";
 import { stageColors } from "@/src/business/utils/stage/stageColors";
 import { Button } from "@/src/shared/components/Button";
+import { Segments } from "@/src/shared/components/Segments";
 import { usePrefersReducedMotion } from "@/src/shared/hooks/use-prefers-reduced-motion";
 import { cn } from "@/src/shared/utils/cn";
 import {
@@ -241,25 +242,16 @@ function ModelViewer({
 
       {stage && (
         <>
-          <div
-            role="group"
-            aria-label={t("looks.label")}
-            className="bg-surface absolute top-3 left-3 flex gap-0.5 rounded-full border p-1 shadow-xs"
-          >
-            {LOOKS.map((value) => (
-              <Button
-                key={value}
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-pressed={value === look}
-                onClick={() => setLook(value)}
-                className="aria-pressed:bg-foreground aria-pressed:text-background px-3 has-[>svg]:px-3"
-              >
-                {t(`looks.${value}`)}
-              </Button>
-            ))}
-          </div>
+          <Segments
+            label={t("looks.label")}
+            value={look}
+            options={LOOKS.map((value) => ({
+              value,
+              label: t(`looks.${value}`),
+            }))}
+            onChange={setLook}
+            className="absolute top-3 left-3 shadow-xs"
+          />
 
           <div
             role="group"

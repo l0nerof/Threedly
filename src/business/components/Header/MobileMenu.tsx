@@ -21,11 +21,11 @@ import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { navItems } from "../../constants/navItems";
-import { LanguageToggle } from "../LanguageToggle";
-import { ThemeToggle } from "../ThemeToggle";
 import { AccountActions } from "./AccountActions";
+import { AccountCard, AccountLinks } from "./AccountPanel";
 import { ClayBall } from "./ClayBall";
-import { ProfileCard } from "./ProfileLink";
+import { Preferences } from "./Preferences";
+import { QuotaMeter } from "./QuotaMeter";
 
 const rowStyle =
   "hover:bg-muted aria-[current]:bg-muted aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 flex min-h-12 w-full items-center rounded-2xl px-3.5 text-xl font-extrabold tracking-tight transition-colors duration-150 outline-none focus-visible:ring-[3px]";
@@ -83,7 +83,15 @@ export function MobileMenu({ categoryGroups, session }: MobileMenuProps) {
         {/* The padding leaves room for the focus rings of a scrolling box. */}
         <div className="-mx-2.5 -mb-2.5 flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-2.5 pt-1 pb-2.5">
           {session.status === "member" && (
-            <ProfileCard profile={session.profile} onNavigate={close} />
+            <>
+              <AccountCard profile={session.profile} onNavigate={close} />
+              <QuotaMeter onNavigate={close} />
+              <AccountLinks
+                profile={session.profile}
+                onNavigate={close}
+                className="grid grid-cols-2"
+              />
+            </>
           )}
 
           <nav aria-label={t("nav.label")} className="flex flex-col gap-0.5">
@@ -144,12 +152,8 @@ export function MobileMenu({ categoryGroups, session }: MobileMenuProps) {
             )}
           </nav>
 
-          <div className="flex flex-wrap gap-2 border-t pt-3">
-            <ThemeToggle isLabelled className="flex-1 px-3 has-[>svg]:px-3" />
-            <LanguageToggle
-              isLabelled
-              className="flex-1 px-3 has-[>svg]:px-3"
-            />
+          <div className="border-t pt-3">
+            <Preferences />
           </div>
           <div className="flex flex-wrap gap-2 pb-1 empty:hidden">
             <AccountActions

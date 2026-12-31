@@ -21,10 +21,10 @@ import Logo from "../Logo";
 import { SiteSearch } from "../SiteSearch";
 import { ThemeToggle } from "../ThemeToggle";
 import { AccountActions } from "./AccountActions";
+import { AccountMenu } from "./AccountMenu";
 import { CategoryPanel } from "./CategoryPanel";
 import { FavoritesMenu } from "./FavoritesMenu";
 import { MobileMenu } from "./MobileMenu";
-import { ProfileLink } from "./ProfileLink";
 
 function Header() {
   const t = useTranslations("Header");
@@ -88,10 +88,13 @@ function Header() {
             {/* All at once, so that nothing moves when the account loads. */}
             {session.status !== "loading" && (
               <div className="animate-in fade-in flex items-center gap-2 duration-300">
-                <div className="hidden lg:flex">
-                  <LanguageToggle />
-                  <ThemeToggle />
-                </div>
+                {session.status === "guest" && (
+                  // Members have these in the menu behind their picture.
+                  <div className="hidden lg:flex">
+                    <LanguageToggle />
+                    <ThemeToggle />
+                  </div>
+                )}
                 {session.status === "member" && (
                   // The narrowest phones have no room for it.
                   <FavoritesMenu className="max-[22rem]:hidden" />
@@ -99,7 +102,7 @@ function Header() {
                 <div className="hidden items-center gap-2 md:flex">
                   <AccountActions session={session} />
                   {session.status === "member" && (
-                    <ProfileLink profile={session.profile} />
+                    <AccountMenu profile={session.profile} />
                   )}
                 </div>
               </div>

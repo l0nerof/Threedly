@@ -17,18 +17,22 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "toggle": "Toggle theme"
+      "toggle": "Toggle theme",
+      "label": "Theme"
     },
     "language": {
       "en": "English",
       "ua": "Ukrainian",
-      "toggle": "Switch language"
+      "toggle": "Switch language",
+      "label": "Language"
     },
     "login": "Login",
     "signup": "Sign up",
     "profile": "Profile",
     "addModel": "Add a model",
-    "allCategories": "All categories"
+    "allCategories": "All categories",
+    "account": "Account menu",
+    "signOutError": "Unable to sign out. Please try again."
   },
   "Hero": {
     "designers": "{form, select, one {{count} designer} other {{count} designers}}",

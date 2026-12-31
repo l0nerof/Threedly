@@ -36,6 +36,30 @@ test.describe("marketplace access — isolated local accounts", () => {
     expect((await localMarketplace.readerState()).downloads).toHaveLength(1);
   });
 
+  test("signing out in the header leaves a public page open and a private one to the login", async ({
+    headerNav,
+    localMarketplace,
+    loginPage,
+    marketplaceAccessPage,
+    modelPage,
+    page,
+  }) => {
+    const model = await localMarketplace.createModel("free", "sign-out");
+    const { email, password } = localMarketplace.reader;
+    await marketplaceAccessPage.login(localMarketplace.reader);
+    await marketplaceAccessPage.openModel(model);
+    await headerNav.signOut();
+    await expect(modelPage.downloadLink("Увійти й завантажити")).toBeVisible();
+    await modelPage.expectLoaded(model.title_ua);
+
+    await page.goto("/ua/profile/settings");
+    await loginPage.expectLoaded();
+    await loginPage.fillAndSubmit(email, password);
+    await expect(page).toHaveURL(/\/ua\/profile\/settings$/);
+    await headerNav.signOut();
+    await loginPage.expectLoaded();
+  });
+
   test("Free is led from a Pro model to the plans and consumes no quota", async ({
     localMarketplace,
     marketplaceAccessPage,

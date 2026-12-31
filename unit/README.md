@@ -306,11 +306,21 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 
 - [x] Guests are offered login and signup, creators a link to add a model, other members neither
 - [x] Members have their favorites at hand, guests do not
-- [x] A username saved in the settings form shows in the header at once, in lower case as the action saves it
+- [x] A username saved in the settings form shows at once on the member's picture and in the menu behind it, in lower case as the action saves it
 - [x] The catalog link is marked on the catalog and on the pages under it
 - [x] Another language keeps the catalog's filters, and choosing the current one does not navigate
 - [x] The mobile menu lists category groups without their categories
 - [x] The mobile menu closes when the page changes without a click on its links, as with browser Back or the editor's leave dialog
+
+### The Account's Menu (`account-menu.spec.tsx`)
+
+Opened from the header, both behind the member's picture and in the menu that phones have.
+
+- [x] The profile with its plan and the sections, «My models» only for those who can upload
+- [x] What is left of the month's downloads, and the way to the plans when nothing is
+- [x] Signing out leaves the page to a guest; a failed one says so and changes nothing
+- [x] The theme and the language change at one press, and the catalog's filters stay
+- [x] No way out of the account in the editor, where work may be unsaved
 
 ## Error Page (`error-page.spec.tsx`)
 
@@ -525,6 +535,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`           | `[x] Covered` |
 | Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`      | `[x] Covered` |
 | Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                 | `[x] Covered` |
+| Account menu                | `src/business/components/Header/AccountMenu.tsx` and `AccountPanel.tsx`         | `account-menu.spec.tsx`           | `[x] Covered` |
 | Error pages                 | `src/app/[locale]/(main-pages)/error.tsx`, a model's and a designer's 404       | `error-page.spec.tsx`             | `[x] Covered` |
 | Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                  | `[x] Covered` |
 | Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`      | `[x] Covered` |
