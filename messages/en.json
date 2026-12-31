@@ -269,6 +269,29 @@
       "storageUnavailable": "File storage is temporarily unavailable. Please try again later.",
       "timeout": "Preparing the file took too long. Try again: the same model will not use another download this month.",
       "generic": "Unable to prepare the download. Please try again."
+    },
+    "label": "Download",
+    "signIn": "Sign in to download",
+    "signInShort": "Sign in",
+    "again": "Download again",
+    "againFile": "Download {name} again",
+    "againShort": "Again",
+    "plans": "See the plans",
+    "planShort": "{plan} plan",
+    "needsPlan": "Requires the {plan} plan.",
+    "dateShort": "From {date}",
+    "needsDate": "Available from {date}: the monthly limit is used up.",
+    "note": {
+      "access": "{plan, select, free {Available on every plan.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}} Downloading it again this month does not use up your limit.",
+      "guest": "{plan, select, free {A free account gives {limit} downloads a month.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}}",
+      "left": "{left} of {limit} {form, select, one {download} other {downloads}} left this month.",
+      "again": "You have already downloaded this model this month. Doing it again does not use up your limit.",
+      "plan": "{plan, select, pro {Requires the Pro or Max plan} other {Requires the Max plan}}, and yours is {current}.",
+      "limit": "You have used {limit} of {limit} downloads this month. The limit resets on {date}."
+    },
+    "done": {
+      "title": "The download has started",
+      "library": "My library"
     }
   },
   "ModelPage": {
@@ -281,11 +304,6 @@
       "catalog": "Catalog"
     },
     "designerModels": "All models by this designer",
-    "download": {
-      "label": "Download",
-      "access": "{plan, select, free {Available on every plan.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}} Downloading it again this month does not use up your limit.",
-      "previewButton": "Preview"
-    },
     "specs": {
       "title": "Specifications",
       "format": "Format",

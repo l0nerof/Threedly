@@ -1,4 +1,5 @@
 import DownloadModelButton from "@/src/business/components/DownloadModelButton";
+import DownloadNote from "@/src/business/components/DownloadNote";
 import FavoriteModelButton from "@/src/business/components/FavoriteModelButton";
 import FollowDesignerButton from "@/src/business/components/FollowDesignerButton";
 import ModelAuthor from "@/src/business/components/ModelAuthor";
@@ -79,11 +80,14 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
       )}
 
       <ModelDownloadPanel
-        plan={model.minimum_plan}
+        note={
+          <DownloadNote modelId={model.id} minimumPlan={model.minimum_plan} />
+        }
         favorite={<FavoriteModelButton modelId={model.id} showLabel />}
       >
         <DownloadModelButton
           modelId={model.id}
+          minimumPlan={model.minimum_plan}
           details={[format, size].filter(Boolean).join(" · ")}
           size="lg"
           className="h-auto min-h-12 w-full py-2 text-balance whitespace-normal has-[>svg]:px-2"

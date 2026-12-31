@@ -71,18 +71,20 @@ test.describe("model page", () => {
     await modelPage.expectLoaded(title);
   });
 
-  test("asks a guest to sign in instead of downloading", async ({
+  test("leads a guest from the download to the login", async ({
+    loginPage,
     modelPage,
     page,
   }) => {
     await modelPage.open("curved-studio-sofa");
+    await modelPage.expectDownloadNote("Потрібен план Pro або Max.");
 
-    await modelPage.downloadButton.click();
+    await modelPage.downloadLink("Увійти й завантажити").click();
 
-    await expect(
-      page.getByText("Увійдіть в акаунт, щоб завантажувати моделі."),
-    ).toBeVisible();
-    await expect(modelPage.downloadButton).toBeEnabled();
+    await loginPage.expectLoaded();
+    expect(new URL(page.url()).searchParams.get("next")).toBe(
+      "/catalog/curved-studio-sofa",
+    );
   });
 
   test("answers 404 for a missing model and leads to the catalog", async ({

@@ -140,7 +140,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 ### 2. File Delivery and Quotas
 
 - [x] Replaced static `FilesTab` examples with actual `model_files` records: name, format, size and primary file, with separate empty/error states. The server checks model publication, limits the list to 100 files and does not expose private paths or keys to the UI.
-- [x] Download on cards, the hero and individual file rows is connected to server checks for the user, model status and required plan. Pending state, duplicate-click protection and independent card buttons/links are present.
+- [x] Download on cards, the hero and individual file rows is connected to server checks for the user, model status and required plan. Pending state, duplicate-click protection and independent card buttons/links are present. The buttons know the viewer: they lead a guest to the login and back, name the plan that is missing or the day when the limit resets, and say what is left of the month.
 - [x] The server action issues a 60-second private-file link only after a successful quota RPC; the UI starts the attachment download only on success, refreshing catalog/designer caches and server data for the current route.
 - [x] Agreed rule: one model consumes one quota unit per UTC calendar month; repeats and other formats of the same model within that month are free, but the current plan is checked every time.
 - [x] Beta limits: Free 5 / Pro 25 / Max 100. Signup and the Free default changed from 0 to 5; old Free quotas of 0 are raised to 5, while positive individual limits are retained. Pro/Max are assigned manually.

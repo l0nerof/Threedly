@@ -3,7 +3,8 @@ import { BasePage } from "./base.page";
 
 export class ModelPage extends BasePage {
   readonly breadcrumbs: Locator;
-  /** The one for the whole model, not for one of its files. */
+  /** How to get the whole model, not one of its files. */
+  readonly downloadPanel: Locator;
   readonly downloadButton: Locator;
   readonly related: Locator;
   /** The model itself, once it stands there in 3D. */
@@ -16,9 +17,13 @@ export class ModelPage extends BasePage {
       name: "Ви тут",
       exact: true,
     });
-    this.downloadButton = page
-      .getByRole("region", { name: "Завантаження", exact: true })
-      .getByRole("button", { name: /^Завантажити/ });
+    this.downloadPanel = page.getByRole("region", {
+      name: "Завантаження",
+      exact: true,
+    });
+    this.downloadButton = this.downloadPanel.getByRole("button", {
+      name: /^Завантажити/,
+    });
     this.related = page
       .locator("section")
       .filter({ has: page.getByRole("heading", { name: "Схожі моделі" }) })
@@ -33,6 +38,15 @@ export class ModelPage extends BasePage {
     await expect(
       this.page.getByRole("heading", { level: 1, name: title, exact: true }),
     ).toBeVisible();
+  }
+
+  /** Another way than the download, for those who cannot have the model yet. */
+  downloadLink(name: string) {
+    return this.downloadPanel.getByRole("link", { name });
+  }
+
+  async expectDownloadNote(note: string) {
+    await expect(this.downloadPanel.getByText(note)).toBeVisible();
   }
 
   async pressViewer(name: string) {
