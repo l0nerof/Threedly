@@ -14,7 +14,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { COVER_FRAME, COVER_ROOM } from "./coverFrame";
+import { COVER_FRAME, COVER_PLACE, COVER_ROOM } from "./coverFrame";
 
 type CoverCameraProps = {
   /** The button that takes the picture. */
@@ -71,53 +71,58 @@ function CoverCamera({
 
   return (
     <div className={COVER_ROOM}>
-      <div data-over={isOver || undefined} className={COVER_FRAME}>
-        <div
-          ref={hostRef}
-          role="img"
-          aria-label={viewer("label", { title })}
-          className={cn(
-            "absolute inset-0 touch-pan-y transition-opacity duration-300 select-none",
-            stage ? "cursor-grab active:cursor-grabbing" : "opacity-0",
-          )}
-        />
-        <span
-          aria-hidden
-          className="selection-corners text-primary pointer-events-none absolute inset-3"
-        />
-        {stage ? (
-          <StageTools
-            stage={stage}
-            className="absolute bottom-4 left-1/2 -translate-x-1/2"
-          />
-        ) : isBroken ? (
+      <div className={COVER_PLACE}>
+        <div data-over={isOver || undefined} className={COVER_FRAME}>
           <div
-            role="alert"
-            className="text-muted-foreground absolute inset-0 grid place-content-center justify-items-center gap-3 p-8 text-center text-sm"
-          >
-            {viewer("error")}
-            {model.canRetry && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={model.read}
-                className="text-foreground"
-              >
-                {t("retry")}
-              </Button>
+            ref={hostRef}
+            role="img"
+            aria-label={viewer("label", { title })}
+            className={cn(
+              "absolute inset-0 touch-pan-y transition-opacity duration-300 select-none",
+              stage ? "cursor-grab active:cursor-grabbing" : "opacity-0",
             )}
+          />
+          <span
+            aria-hidden
+            className="selection-corners text-primary pointer-events-none absolute inset-3"
+          />
+          {isBroken ? (
+            <div
+              role="alert"
+              className="text-muted-foreground absolute inset-0 grid place-content-center justify-items-center gap-3 p-8 text-center text-sm"
+            >
+              {viewer("error")}
+              {model.canRetry && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={model.read}
+                  className="text-foreground"
+                >
+                  {t("retry")}
+                </Button>
+              )}
+            </div>
+          ) : (
+            !stage && (
+              <p
+                role="status"
+                className="text-muted-foreground absolute inset-0 flex items-center justify-center gap-2 text-sm"
+              >
+                <LoaderCircle
+                  aria-hidden
+                  className="size-4 motion-safe:animate-spin"
+                />
+                {viewer("loading")}
+              </p>
+            )
+          )}
+        </div>
+        {/* Over the picture they would hide the foot of a tall model. */}
+        {!isBroken && (
+          <div className="min-h-9.5 pointer-coarse:min-h-12.5">
+            {stage && <StageTools stage={stage} className="justify-center" />}
           </div>
-        ) : (
-          <p
-            role="status"
-            className="text-muted-foreground absolute inset-0 flex items-center justify-center gap-2 text-sm"
-          >
-            <LoaderCircle
-              aria-hidden
-              className="size-4 motion-safe:animate-spin"
-            />
-            {viewer("loading")}
-          </p>
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-stretch gap-3 sm:items-start">

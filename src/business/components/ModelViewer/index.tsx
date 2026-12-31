@@ -156,7 +156,7 @@ function ModelViewer({
             />
           )}
 
-          <div className="absolute top-3 left-3 flex gap-1.5">
+          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
             <LookSwitch
               look={look}
               onChange={setLook}
@@ -170,7 +170,7 @@ function ModelViewer({
               aria-pressed={split !== null}
               title={t("compare")}
               onClick={() => setSplit(split === null ? 50 : null)}
-              className="aria-pressed:bg-surface-elevated aria-pressed:border-primary h-9.5"
+              className="aria-pressed:bg-surface-elevated aria-pressed:border-primary h-9.5 pointer-coarse:h-12.5"
             >
               <SquareSplitHorizontal aria-hidden />
               <span className="@max-md/viewer:hidden">{t("compare")}</span>

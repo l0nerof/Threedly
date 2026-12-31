@@ -16,7 +16,7 @@ import CoverCamera from "./CoverCamera";
 import CoverPicture from "./CoverPicture";
 import { ChosenFile, DropWell, FileDrop } from "./FileDrop";
 import StepPanel from "./StepPanel";
-import { COVER_FRAME, COVER_ROOM } from "./coverFrame";
+import { COVER_FRAME, COVER_PLACE, COVER_ROOM } from "./coverFrame";
 
 type CoverStepProps = {
   cover: PublicationCover;
@@ -126,21 +126,23 @@ function CoverStep({ cover, editor, model, steps }: CoverStepProps) {
           ) : file ? (
             <div className={COVER_ROOM}>
               {cover.src && (
-                <div className={COVER_FRAME}>
-                  <CoverPicture
-                    src={cover.src}
-                    alt={t("coverAlt")}
-                    cover={cover}
-                    sizes="28rem"
-                    className="object-contain"
-                  />
-                  {isFlashing && (
-                    <span
-                      aria-hidden
-                      onAnimationEnd={() => setIsFlashing(false)}
-                      className="bg-surface-elevated dark:bg-foreground/50 animate-out fade-out fill-mode-forwards pointer-events-none absolute inset-0 duration-500 motion-reduce:hidden"
+                <div className={COVER_PLACE}>
+                  <div className={COVER_FRAME}>
+                    <CoverPicture
+                      src={cover.src}
+                      alt={t("coverAlt")}
+                      cover={cover}
+                      sizes="28rem"
+                      className="object-contain"
                     />
-                  )}
+                    {isFlashing && (
+                      <span
+                        aria-hidden
+                        onAnimationEnd={() => setIsFlashing(false)}
+                        className="bg-surface-elevated dark:bg-foreground/50 animate-out fade-out fill-mode-forwards pointer-events-none absolute inset-0 duration-500 motion-reduce:hidden"
+                      />
+                    )}
+                  </div>
                 </div>
               )}
               <div className="min-w-0 flex-1">
