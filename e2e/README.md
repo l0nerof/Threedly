@@ -179,7 +179,8 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 - [x] Sidebar navigation: overview → uploads
 - [x] Sidebar shows sign-out button
 - [x] Sign out redirects to home
-- [x] Favorite and designer-follow changes persist in library tabs and restore their initial values
+- [x] A saved model comes first in the header's list and stands in the library, until its heart is pressed again in that list
+- [x] A followed designer stands in the library, and the initial value is restored
 - [x] Profile bio changes survive reload, appear on the public designer page and are restored after the test
 
 ## Profile Settings (`profile-settings.spec.ts`)
@@ -233,6 +234,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
 - [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
+- [x] A guest's heart leads to the login, which knows the way back to the filtered list
 
 ## Model Page (`model.spec.ts`)
 

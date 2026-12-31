@@ -1,3 +1,4 @@
+import CoverThumb from "@/src/business/components/CoverThumb";
 import PlanBadge from "@/src/business/components/PlanBadge";
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
 import Username from "@/src/business/components/Username";
@@ -9,7 +10,6 @@ import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { pluralForm } from "@/src/business/utils/pluralForm";
 import { ArrowRightIcon, type LucideIcon, ShapesIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import type { ReactNode, Ref } from "react";
 import { SearchOption } from "./SearchOption";
 
@@ -112,17 +112,7 @@ export function SearchResults({
             key={model.id}
             {...optionProps(model.id)}
             href={`/catalog/${model.slug}`}
-            picture={
-              <span className="bg-muted relative size-14 shrink-0 overflow-hidden rounded-2xl">
-                <Image
-                  src={model.cover_image_path}
-                  alt=""
-                  fill
-                  sizes="56px"
-                  className="object-cover"
-                />
-              </span>
-            }
+            picture={<CoverThumb src={model.cover_image_path} />}
             title={localizedModelText(model, locale).title}
             caption={model.category && localizedName(model.category, locale)}
             note={

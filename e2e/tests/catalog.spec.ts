@@ -113,6 +113,25 @@ test.describe("catalog", () => {
     await catalogPage.expectNoLiveCover();
   });
 
+  test("a guest's heart leads to the login, which knows the way back", async ({
+    catalogPage,
+    loginPage,
+    page,
+  }) => {
+    await catalogPage.open("?category=sofas");
+    await catalogPage.expectLoaded("Дивани");
+
+    await catalogPage.cards
+      .first()
+      .getByRole("link", { name: /^Додати в улюблені/ })
+      .click();
+
+    await loginPage.expectLoaded();
+    expect(new URL(page.url()).searchParams.get("next")).toBe(
+      "/catalog?category=sofas",
+    );
+  });
+
   test("fits the widths between a phone and a laptop", async ({
     catalogPage,
     page,

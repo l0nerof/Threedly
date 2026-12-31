@@ -34,35 +34,54 @@ test.describe("profile — local interactions", () => {
     await expect(page).toHaveURL(/\/ua\/?$/);
   });
 
-  test("favorite toggle persists in the library and can be restored", async ({
+  test("a saved model is in the header's list and in the library until its heart is pressed again", async ({
+    catalogPage,
+    headerNav,
     page,
   }) => {
-    await page.goto("/ua/catalog");
-    const card = page.getByRole("article").first();
-    const button = card.locator("button[aria-pressed]");
-    await expect(button).toBeEnabled();
-    await expect(button).toHaveAttribute("aria-pressed", /^(true|false)$/);
-    const initial = await button.getAttribute("aria-pressed");
-    const title = await card.getByRole("heading").innerText();
+    await catalogPage.open();
+    const title = await catalogPage.findUnsaved();
+    const inLibrary = page
+      .getByRole("main")
+      .getByRole("link", { name: title, exact: true });
     try {
-      await button.click();
-      await expect(button).toHaveAttribute(
+      await catalogPage.heartOf(title).click();
+      await expect(catalogPage.heartOf(title)).toHaveAttribute(
         "aria-pressed",
-        String(initial !== "true"),
+        "true",
       );
-      await expect(button).toHaveAttribute("aria-busy", "false");
-      await page.goto("/ua/profile/library?tab=favoriteModels");
-      const favorite = page.getByRole("link", { name: title, exact: true });
-      if (initial === "true") await expect(favorite).toHaveCount(0);
-      else await expect(favorite).toBeVisible();
+
+      await headerNav.openFavorites();
+      await expect(headerNav.favorites.getByRole("link").first()).toContainText(
+        title,
+      );
+      await headerNav.favorites
+        .getByRole("link", { name: "Усі улюблені моделі" })
+        .click();
+      await expect(page).toHaveURL(
+        /\/ua\/profile\/library\?tab=favoriteModels$/,
+      );
+      await expect(inLibrary).toBeVisible();
+
+      await headerNav.openFavorites();
+      await headerNav.favorites
+        .getByRole("listitem")
+        .first()
+        .getByRole("button", { name: "Прибрати з улюблених" })
+        .click();
+      await expect(
+        headerNav.favorites.getByRole("button", { name: "Додати в улюблені" }),
+      ).toBeEnabled();
+      await headerNav.closeFavorites();
+      await expect(inLibrary).toHaveCount(0);
     } finally {
-      await page.goto("/ua/catalog");
-      await expect(button).toBeEnabled();
-      await expect(button).toHaveAttribute("aria-pressed", /^(true|false)$/);
-      if ((await button.getAttribute("aria-pressed")) !== initial)
-        await button.click();
-      await expect(button).toHaveAttribute("aria-pressed", initial ?? "false");
-      await expect(button).toHaveAttribute("aria-busy", "false");
+      await catalogPage.open();
+      const heart = catalogPage.heartOf(title);
+      await expect(heart).toBeEnabled();
+      if ((await heart.getAttribute("aria-pressed")) === "true")
+        await heart.click();
+      await expect(heart).toHaveAttribute("aria-pressed", "false");
+      await expect(heart).toHaveAttribute("aria-busy", "false");
     }
   });
 

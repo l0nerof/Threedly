@@ -52,6 +52,8 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Before anything is typed the search offers the fullest categories and the most downloaded models. Where nothing is found it leads on to the categories.
 - A category group keeps the same clay ball in both menus and in the catalog (`CATEGORY_GROUP_CLAYS`, `CLAY_TONES`).
 - Guests see login and signup, creators «Додати модель», and members their avatar, with the username and plan from `xl`.
+- Members have a heart with a count in the bar. It opens the five models that they saved last, and the hearts there take a model out and put it back.
+- What needs an account is shown to guests too: hearts, «Підписатися» and the download lead to the login and from there back to the page.
 - The footer is a quiet slab: logo, copyright, legal links. The theme and language switches live only in the header.
 
 ## Error Pages
@@ -139,8 +141,6 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 5. Home page, with living clay backgrounds instead of the WebGL colour bends.
 6. Designers and pricing. Designers get the shared avatar with its initials and tone.
 7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
-
-Separate features come later: favorites in the header.
 
 ## Owner Decisions That Stay
 

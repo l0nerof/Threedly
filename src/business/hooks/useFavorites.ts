@@ -82,7 +82,7 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
       (allowNewSession || isCurrentSession(variables));
     if (!isOwner()) return;
     const key = ownerQueryKey(variables.userId);
-    await queryClient.invalidateQueries({ queryKey: key, exact: true });
+    await queryClient.invalidateQueries({ queryKey: key });
     if (isOwner() && queryClient.getQueryState(key)?.status === "success")
       router.refresh();
   }
@@ -117,7 +117,7 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
             : ids.filter((id) => id !== variables.targetId)
           : undefined,
       );
-      await queryClient.invalidateQueries({ queryKey: key, exact: true });
+      await queryClient.invalidateQueries({ queryKey: key });
       if (isCurrentSession(variables)) router.refresh();
     },
     onError: async (error, variables) => {
@@ -144,7 +144,10 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
     (currentUser.isError || resource.isError);
   const readError = currentUser.error ?? resource.error;
   const isPending =
-    currentUser.isFetching || resource.isFetching || pendingMutations > 0;
+    !isHydrated ||
+    currentUser.isFetching ||
+    resource.isFetching ||
+    pendingMutations > 0;
 
   async function retry() {
     const needsAuthCheck =
@@ -160,10 +163,9 @@ function useSavedResource(kind: FavoriteResourceKind, targetId: string) {
   }
 
   return {
-    isAuthenticated: Boolean(
-      isHydrated && userId && !isSelf && !currentUser.isFetching,
-    ),
-    isSelected: resource.data?.includes(targetId) ?? false,
+    isGuest: isHydrated && userId === null,
+    isSelf: isHydrated && isSelf,
+    isSelected: isHydrated && Boolean(resource.data?.includes(targetId)),
     isPending,
     isReadError,
     readErrorCode: getFavoritesErrorCode(readError),

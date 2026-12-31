@@ -5,6 +5,7 @@ type DatabaseTables = {
   categories: Tables<"categories">;
   category_groups: Tables<"category_groups">;
   downloads: Tables<"downloads">;
+  favorites: Tables<"favorites">;
   models: Tables<"models">;
   profiles: Tables<"profiles">;
 };
@@ -18,6 +19,7 @@ function emptyTables(): { [Name in TableName]: DatabaseTables[Name][] } {
     categories: [],
     category_groups: [],
     downloads: [],
+    favorites: [],
     models: [],
     profiles: [],
   };
@@ -102,6 +104,15 @@ export function addDownload(
   downloads.push({ id, user_id, model_id, created_at });
 }
 
+/** Each later one is saved a second after the one before. */
+export function addFavorite(user_id: string, model_id: string) {
+  const { favorites } = database.tables;
+  const created_at = new Date(
+    Date.parse(SOME_DAY) + favorites.length * 1000,
+  ).toISOString();
+  favorites.push({ user_id, model_id, created_at });
+}
+
 /** Published ones, called «Model 1», «Model 2» and so on. */
 export function addModels(
   count: number,
@@ -177,6 +188,19 @@ function compare(left: unknown, right: unknown) {
   return String(left) < String(right) ? -1 : 1;
 }
 
+/** The model that a favorite is of. */
+function modelOf({ model_id }: Row) {
+  const { categories, models } = database.tables;
+  const model = models.find(({ id }) => id === model_id);
+
+  return model
+    ? {
+        ...model,
+        category: categories.find(({ id }) => id === model.category_id) ?? null,
+      }
+    : null;
+}
+
 /** Filters, sorts and counts rows as PostgREST does. */
 class MemoryQuery {
   private readonly table: TableName;
@@ -187,6 +211,8 @@ class MemoryQuery {
   private isCountOnly = false;
   /** Which of a category's embedded models count. */
   private modelStatus: unknown;
+  private newRow: Row | null = null;
+  private isDelete = false;
   private readonly gate = database.gate;
 
   constructor(table: TableName) {
@@ -199,9 +225,30 @@ class MemoryQuery {
     return this;
   }
 
+  /** Changes nothing when the same row is there. */
+  upsert(row: Row) {
+    this.newRow = row;
+    return this;
+  }
+
+  delete() {
+    this.isDelete = true;
+    return this;
+  }
+
   eq(column: string, value: unknown) {
     if (column === "models.status") this.modelStatus = value;
-    else this.rows = this.rows.filter((row) => row[column] === value);
+    else
+      this.rows = this.rows.filter((row) =>
+        column === "model.status"
+          ? modelOf(row)?.status === value
+          : row[column] === value,
+      );
+    return this;
+  }
+
+  gt(column: string, value: string) {
+    this.rows = this.rows.filter((row) => compare(row[column], value) > 0);
     return this;
   }
 
@@ -269,6 +316,10 @@ class MemoryQuery {
       const error = { message: `${this.table} cannot be read` };
       return { data: null, count: null, error };
     }
+    if (this.newRow || this.isDelete) {
+      this.change();
+      return { data: null, count: null, error: null };
+    }
     if (this.firstRow > 0 && this.firstRow >= this.rows.length) {
       return { data: null, count: this.rows.length, error: PAST_THE_END };
     }
@@ -293,9 +344,38 @@ class MemoryQuery {
     return { data, count: this.rows.length, error: null };
   }
 
+  private change() {
+    const table: Row[] = database.tables[this.table];
+    const { newRow } = this;
+
+    for (const row of this.isDelete ? this.rows : []) {
+      table.splice(table.indexOf(row), 1);
+    }
+    if (
+      newRow &&
+      !table.some((row) =>
+        Object.entries(newRow).every(
+          ([column, value]) => row[column] === value,
+        ),
+      )
+    ) {
+      table.push({ created_at: new Date().toISOString(), ...newRow });
+    }
+  }
+
   /** With the rows of other tables that the queries ask for. */
   private embed(row: Row): Row {
     const { categories, category_groups } = database.tables;
+
+    if (this.table === "category_groups") {
+      return {
+        ...row,
+        categories: categories.filter(({ group_id }) => group_id === row.id),
+      };
+    }
+    if (this.table === "favorites") {
+      return { ...row, model: modelOf(row) };
+    }
 
     if (this.table === "categories") {
       return {
@@ -355,6 +435,9 @@ export function createDatabaseClientMock() {
       getUser: async () => ({
         data: { user: database.viewerId ? { id: database.viewerId } : null },
         error: null,
+      }),
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: () => {} } },
       }),
     },
     from: (table: TableName) => new MemoryQuery(table),

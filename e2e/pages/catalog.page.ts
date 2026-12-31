@@ -1,4 +1,4 @@
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { ListPage } from "./list.page";
 
 export class CatalogPage extends ListPage {
@@ -8,6 +8,26 @@ export class CatalogPage extends ListPage {
       search: "Пошук у каталозі",
       results: "Моделі каталогу",
     });
+  }
+
+  /** A model that the member has not saved yet. */
+  async findUnsaved() {
+    const heart = this.page.getByRole("button", {
+      name: "Додати в улюблені",
+      exact: true,
+      disabled: false,
+    });
+    return this.cards
+      .filter({ has: heart })
+      .first()
+      .getByRole("heading")
+      .innerText();
+  }
+
+  heartOf(title: string): Locator {
+    return this.cards
+      .filter({ has: this.page.getByRole("heading", { name: title }) })
+      .locator("[aria-pressed]");
   }
 
   /** With the mouse on it a card shows its model in 3D, and only then. */
