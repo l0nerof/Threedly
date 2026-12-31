@@ -21,7 +21,7 @@ import {
   waitFor,
   within,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import {
   boxFbx,
   demoModel,
@@ -64,14 +64,14 @@ vi.mock("next/navigation", async (importOriginal) => ({
 
 const words = en.Profile.uploads.editor;
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 let cleanupEditor: () => void;
 let client: QueryClient;
 
 beforeEach(() => {
   resetEditorMocks(true);
   cleanupEditor = installEditorBrowserApis();
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
   installPictures();
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:55321");
   vi.spyOn(crypto, "randomUUID").mockReturnValue(

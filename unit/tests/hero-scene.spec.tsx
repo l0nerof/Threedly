@@ -19,7 +19,7 @@ import {
   screen,
   within,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import { gltfFile } from "../mocks/model-stage";
 import { FakeSceneStage } from "../mocks/scene-stage";
 
@@ -42,11 +42,11 @@ const pieces: HeroPiece[] = LIVING_ROOM.pieces.map((piece) => ({
   author: "demo_studio",
 }));
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 let fetchMock: ReturnType<typeof vi.fn<(url: string) => Promise<Response>>>;
 
 beforeEach(() => {
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
   fetchMock = vi.fn(
     async (url) =>
       new Response(gltfFile(url.replace("/demo/", "").replace(".glb", ""))),

@@ -105,7 +105,7 @@ function show(ui: ReactNode, locale = LocaleCode.English) {
   );
 }
 
-/** What the clay labels say, by their names. */
+/** What the specifications say, by their names. */
 function facts() {
   const texts = (role: "definition" | "term") =>
     screen

@@ -1,7 +1,7 @@
 "use client";
 
 import { sendPasswordResetEmail } from "@/src/app/[locale]/(auth)/forgot-password/actions";
-import ClayNote from "@/src/business/components/ClayNote";
+import Note from "@/src/business/components/Note";
 import { forgotPasswordSchema } from "@/src/business/schemas/forgotPassword";
 import type { ForgotPasswordFormValues } from "@/src/business/types/forgotPassword";
 import { settleAction } from "@/src/business/utils/settleAction";
@@ -78,7 +78,7 @@ function ForgotPasswordForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-6"
     >
-      {successMessage && <ClayNote tone="success">{successMessage}</ClayNote>}
+      {successMessage && <Note tone="success">{successMessage}</Note>}
       <FieldGroup>
         <AuthField
           id="email"
@@ -91,7 +91,7 @@ function ForgotPasswordForm() {
         />
       </FieldGroup>
 
-      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
+      {serverError && <Note tone="error">{serverError}</Note>}
 
       <Button
         type="submit"

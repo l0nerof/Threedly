@@ -1,6 +1,6 @@
 "use client";
 
-import ClayNote from "@/src/business/components/ClayNote";
+import Note from "@/src/business/components/Note";
 import { useFavoritesUser } from "@/src/business/hooks/useFavoritesSession";
 import { usePublicationCover } from "@/src/business/hooks/usePublicationCover";
 import { usePublicationEditor } from "@/src/business/hooks/usePublicationEditor";
@@ -55,7 +55,7 @@ export default function PublicationEditor(props: PublicationEditorProps) {
           </p>
         ) : (
           <div className="flex flex-col items-start gap-4">
-            <ClayNote tone="error">{t("sessionUnavailable")}</ClayNote>
+            <Note tone="error">{t("sessionUnavailable")}</Note>
             <Button variant="outline" onClick={() => void identity.refetch()}>
               {t("retry")}
             </Button>
@@ -108,9 +108,7 @@ function EditorContents(props: PublicationEditorProps) {
   return (
     <section className="flex flex-col gap-7">
       <EditorHeader title={t(props.initial ? "editTitle" : "newTitle")} />
-      {!editor.canUpload && (
-        <ClayNote tone="info">{t("noUploadAccess")}</ClayNote>
-      )}
+      {!editor.canUpload && <Note tone="info">{t("noUploadAccess")}</Note>}
       <form
         noValidate
         aria-busy={!!editor.pending}

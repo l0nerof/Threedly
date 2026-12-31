@@ -21,7 +21,6 @@ import {
   screen,
   within,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
 import {
   addCategory,
   addDesigner,
@@ -34,6 +33,7 @@ import {
   favoriteMockState,
   resetFavoriteMocks,
 } from "../mocks/favorites";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 
 vi.mock("@/src/business/utils/supabase/server", async () => {
   const { createDatabaseClientMock } = await import("../mocks/database");
@@ -62,10 +62,10 @@ vi.mock("next-intl/server", async () =>
   (await import("../mocks/intl-server")).createIntlServerMock(),
 );
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 
 beforeEach(() => {
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
   resetDatabase();
   resetFavoriteMocks();
   favoriteMockState.user = null;

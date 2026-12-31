@@ -2,8 +2,8 @@
 
 import { fetchPublicationDraftsPageAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/draft-actions";
 import { deletePublicationDraftAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/publication-actions";
-import ClayNote from "@/src/business/components/ClayNote";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
+import Note from "@/src/business/components/Note";
 import { PUBLICATION_PAGE_SIZE } from "@/src/business/constants/modelPublication";
 import { PUBLICATION_EDITOR_REQUEST_TIMEOUT_MS } from "@/src/business/constants/modelPublicationEditor";
 import { useFavoritesUser } from "@/src/business/hooks/useFavoritesSession";
@@ -298,7 +298,7 @@ function DraftList({
       {deletedId && <p role="status">{t("draftList.deleted")}</p>}
       {!result.ok ? (
         <div className="flex flex-col items-start gap-3">
-          <ClayNote tone="error">{t("draftList.loadError")}</ClayNote>
+          <Note tone="error">{t("draftList.loadError")}</Note>
           <Button variant="outline" onClick={() => router.refresh()}>
             {t("retry")}
           </Button>

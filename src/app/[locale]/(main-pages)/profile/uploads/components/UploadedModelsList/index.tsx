@@ -1,8 +1,8 @@
 "use client";
 
-import ClayNote from "@/src/business/components/ClayNote";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
+import Note from "@/src/business/components/Note";
 import { UPLOADS_PAGE_SIZE } from "@/src/business/constants/profileConfig";
 import { useFavoritesUser } from "@/src/business/hooks/useFavoritesSession";
 import type { CategoryGroupOption } from "@/src/business/types/category";
@@ -104,13 +104,13 @@ export default function UploadedModelsList({
 
     return (
       <div className="flex flex-col items-start gap-3">
-        <ClayNote tone="info">
+        <Note tone="info">
           {t(
             isChecking
               ? "management.sessionChecking"
               : "management.sessionUnavailable",
           )}
-        </ClayNote>
+        </Note>
         {!identity.isFetching && (
           <Button variant="outline" onClick={() => void identity.refetch()}>
             {t("management.retry")}

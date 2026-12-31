@@ -1,7 +1,7 @@
 "use client";
 
 import { signupWithEmailPassword } from "@/src/app/[locale]/(auth)/signup/actions";
-import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
+import Note, { NOTE_LINK } from "@/src/business/components/Note";
 import { signupSchema } from "@/src/business/schemas/signup";
 import type { SignupFormValues } from "@/src/business/types/signup";
 import { authHref } from "@/src/business/utils/returnPath";
@@ -199,7 +199,7 @@ function SignupForm({ next }: SignupFormProps) {
       </FieldGroup>
 
       {serverError && (
-        <ClayNote tone="error">
+        <Note tone="error">
           {serverError}{" "}
           {knownEmail && (
             <Link
@@ -209,7 +209,7 @@ function SignupForm({ next }: SignupFormProps) {
               {t("logInWithEmail")}
             </Link>
           )}
-        </ClayNote>
+        </Note>
       )}
 
       <Button

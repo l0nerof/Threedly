@@ -1,4 +1,4 @@
-import ClayNote from "@/src/business/components/ClayNote";
+import Note from "@/src/business/components/Note";
 import { ownedModelsRequestSchema } from "@/src/business/schemas/modelManagement";
 import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
@@ -107,16 +107,16 @@ export default async function ProfileUploadsPage({
         )}
       </ProfileHeader>
       {!models.canUpload && (
-        <ClayNote tone="info">
+        <Note tone="info">
           {t(
             hasDrafts
               ? "uploads.editor.noUploadAccess"
               : "uploads.editor.noAccessDescription",
           )}
-        </ClayNote>
+        </Note>
       )}
       {!categoryOptions && (
-        <ClayNote tone="error">
+        <Note tone="error">
           {t("uploads.management.categoriesUnavailable")}{" "}
           <Link
             href="/profile/uploads"
@@ -124,7 +124,7 @@ export default async function ProfileUploadsPage({
           >
             {t("uploads.management.retry")}
           </Link>
-        </ClayNote>
+        </Note>
       )}
       <PublicationDrafts
         ownerId={models.profileId}

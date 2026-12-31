@@ -16,7 +16,7 @@ import {
   render,
   screen,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import { FakeModelStage, gltfFile } from "../mocks/model-stage";
 
 vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
@@ -24,7 +24,7 @@ vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
   ModelStage: (await import("../mocks/model-stage")).FakeModelStage,
 }));
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 let fetchMock: ReturnType<typeof vi.fn<(url: string) => Promise<Response>>>;
 /** Read files are kept for good, so every test has models of its own. */
 let run = 0;
@@ -52,7 +52,7 @@ const answerOf = (parts: Partial<SearchAnswer>): SearchAnswer => ({
 });
 
 beforeEach(() => {
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   fetchMock = vi.fn(async () => new Response(gltfFile("sofa")));
   vi.stubGlobal("fetch", fetchMock);

@@ -1,4 +1,4 @@
-import ClayNote from "@/src/business/components/ClayNote";
+import Note from "@/src/business/components/Note";
 import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicationEditor";
 import { Button } from "@/src/shared/components/Button";
 import { useTranslations } from "next-intl";
@@ -29,13 +29,13 @@ function EditorMessages({ editor, onConfirm }: EditorMessagesProps) {
   return (
     <div ref={ref} className="flex scroll-my-24 flex-col gap-3 empty:hidden">
       {error && (
-        <ClayNote tone="error">
+        <Note tone="error">
           <p>{t(`errors.${error}`)}</p>
           {notice === "partial" && <p>{t("notices.partial")}</p>}
-        </ClayNote>
+        </Note>
       )}
       {!error && (notice === "cancelled" || notice === "cleaned") && (
-        <ClayNote tone="success">{t(`notices.${notice}`)}</ClayNote>
+        <Note tone="success">{t(`notices.${notice}`)}</Note>
       )}
       {needsReview && (
         <>

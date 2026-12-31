@@ -20,12 +20,12 @@ import {
   render,
   screen,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 
 beforeEach(() => {
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
 });
 
 afterEach(() => {

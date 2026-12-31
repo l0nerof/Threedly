@@ -11,10 +11,10 @@ export type FakeAnimation = {
 };
 
 /**
- * What the living clay needs from a browser and jsdom lacks. Nothing is on the
+ * What living scenes need from a browser and jsdom lacks. Nothing is on the
  * screen until `show()`, and time stands until `play()`.
  */
-export function installClayBrowser({ isStill = false } = {}) {
+export function installLiveBrowser({ isStill = false } = {}) {
   const box = { width: 800, height: 600 };
   const animations: FakeAnimation[] = [];
   const frames = new Map<number, FrameRequestCallback>();
@@ -201,4 +201,4 @@ export function installClayBrowser({ isStill = false } = {}) {
   };
 }
 
-export type ClayBrowser = ReturnType<typeof installClayBrowser>;
+export type LiveBrowser = ReturnType<typeof installLiveBrowser>;

@@ -18,8 +18,8 @@ import {
   waitFor,
   within,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
 import { resetDatabase } from "../mocks/database";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import { FakeModelStage, gltfFile } from "../mocks/model-stage";
 
 vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
@@ -68,7 +68,7 @@ const chair: CatalogModel = {
   },
 };
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 
 /** Presses the preview button of the model's card. */
 async function open(model: CatalogModel) {
@@ -91,7 +91,7 @@ const factsOf = (dialog: HTMLElement) =>
 
 describe("Quick view", () => {
   beforeEach(() => {
-    browser = installClayBrowser();
+    browser = installLiveBrowser();
     resetDatabase();
   });
 

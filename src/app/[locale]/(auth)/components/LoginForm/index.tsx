@@ -1,7 +1,7 @@
 "use client";
 
 import { loginWithEmailPassword } from "@/src/app/[locale]/(auth)/login/actions";
-import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
+import Note, { NOTE_LINK } from "@/src/business/components/Note";
 import { loginSchema } from "@/src/business/schemas/login";
 import type { LoginFormValues } from "@/src/business/types/login";
 import { authHref } from "@/src/business/utils/returnPath";
@@ -85,7 +85,7 @@ function LoginForm({ email, next, successMessage }: LoginFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-6"
     >
-      {successMessage && <ClayNote tone="success">{successMessage}</ClayNote>}
+      {successMessage && <Note tone="success">{successMessage}</Note>}
       <FieldGroup className="gap-5">
         <AuthField
           id="email"
@@ -109,7 +109,7 @@ function LoginForm({ email, next, successMessage }: LoginFormProps) {
         />
       </FieldGroup>
       {failure && (
-        <ClayNote tone="error">
+        <Note tone="error">
           {t(`errors.${failure.error}`)}{" "}
           {failure.error === "emailNotConfirmed" && (
             <Link
@@ -123,7 +123,7 @@ function LoginForm({ email, next, successMessage }: LoginFormProps) {
               {t("enterCode")}
             </Link>
           )}
-        </ClayNote>
+        </Note>
       )}
       <div className="flex flex-col items-center gap-2">
         <Button

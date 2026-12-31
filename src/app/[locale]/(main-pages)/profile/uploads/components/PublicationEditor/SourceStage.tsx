@@ -1,6 +1,6 @@
 import BoundingBox from "@/src/business/components/BoundingBox";
-import ClayNote from "@/src/business/components/ClayNote";
 import ModelViewer from "@/src/business/components/ModelViewer";
+import Note from "@/src/business/components/Note";
 import type { PublicationModel } from "@/src/business/hooks/usePublicationModel";
 import { intlLocale } from "@/src/business/utils/intlLocale";
 import {
@@ -166,7 +166,7 @@ function SourceStage({ model, title }: SourceStageProps) {
       )}
       {model.data && <SourceFacts model={model.data} onTurnUp={model.turnUp} />}
       {model.data && files && (
-        <ClayNote tone="info">{t("stage.missing", { files })}</ClayNote>
+        <Note tone="info">{t("stage.missing", { files })}</Note>
       )}
     </div>
   );

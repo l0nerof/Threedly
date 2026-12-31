@@ -9,7 +9,7 @@ import { placeRulers } from "@/src/business/utils/stage/placeRulers";
 import { Group } from "three";
 import { vi } from "vitest";
 import { afterEach, beforeEach, describe, expect, it } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import { FakeModelStage, gltfFile } from "../mocks/model-stage";
 
 vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
@@ -127,11 +127,11 @@ describe("the rulers of a model", () => {
 });
 
 describe("the 3D stages", () => {
-  let browser: ClayBrowser;
+  let browser: LiveBrowser;
   let host: HTMLElement;
 
   beforeEach(() => {
-    browser = installClayBrowser();
+    browser = installLiveBrowser();
     host = document.createElement("div");
     document.body.append(host);
   });

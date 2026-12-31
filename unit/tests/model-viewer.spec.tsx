@@ -20,7 +20,7 @@ import {
   render,
   screen,
 } from "../fixtures";
-import { type ClayBrowser, installClayBrowser } from "../mocks/clay-browser";
+import { type LiveBrowser, installLiveBrowser } from "../mocks/live-browser";
 import { FakeModelStage, gltfFile } from "../mocks/model-stage";
 
 vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
@@ -28,14 +28,14 @@ vi.mock("@/src/business/utils/stage/modelStage", async (importOriginal) => ({
   ModelStage: (await import("../mocks/model-stage")).FakeModelStage,
 }));
 
-let browser: ClayBrowser;
+let browser: LiveBrowser;
 let fetchMock: ReturnType<typeof vi.fn<(url: string) => Promise<Response>>>;
 let fileNumber = 0;
 /** Read files are kept for good, so every test has one of its own. */
 let url = "";
 
 beforeEach(() => {
-  browser = installClayBrowser();
+  browser = installLiveBrowser();
   fetchMock = vi.fn(async () => new Response(gltfFile("sofa")));
   vi.stubGlobal("fetch", fetchMock);
   fileNumber += 1;

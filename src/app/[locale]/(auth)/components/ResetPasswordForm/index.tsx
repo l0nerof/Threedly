@@ -1,6 +1,6 @@
 "use client";
 
-import ClayNote from "@/src/business/components/ClayNote";
+import Note from "@/src/business/components/Note";
 import { resetPasswordSchema } from "@/src/business/schemas/resetPassword";
 import type { ResetPasswordFormValues } from "@/src/business/types/resetPassword";
 import { createClient } from "@/src/business/utils/supabase/client";
@@ -140,7 +140,7 @@ function ResetPasswordForm() {
   if (recoveryState === "invalid") {
     return (
       <div className="flex flex-col gap-6">
-        <ClayNote tone="error">{t("errors.invalidRecoveryState")}</ClayNote>
+        <Note tone="error">{t("errors.invalidRecoveryState")}</Note>
         <Button asChild size="lg">
           <Link href="/forgot-password">{t("requestNewLink")}</Link>
         </Button>
@@ -175,7 +175,7 @@ function ResetPasswordForm() {
         />
       </FieldGroup>
 
-      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
+      {serverError && <Note tone="error">{serverError}</Note>}
 
       <Button
         type="submit"
