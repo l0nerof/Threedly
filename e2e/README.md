@@ -219,10 +219,12 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Every page opens from the top of the list, a short last one too
 - [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
+- [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
 
 ## Model Page (`model.spec.ts`)
 
 - [x] The page shows a model with its facts and its file, and the breadcrumbs open its category
+- [x] The model stands in 3D (real WebGL): it turns, goes back to its first side, changes its look and tells its size
 - [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
 - [x] A related model opens its own page
 - [x] A guest is asked to sign in instead of downloading

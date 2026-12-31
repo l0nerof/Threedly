@@ -18,6 +18,31 @@ test.describe("model page", () => {
     await catalogPage.expectLoaded("Дивани");
   });
 
+  test("stands in 3D, turns, changes its look and tells its size", async ({
+    modelPage,
+    page,
+  }) => {
+    // Then it stands still by itself, and its pictures can be compared.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await modelPage.open("curved-studio-sofa");
+    const home = await modelPage.stagePicture();
+
+    await modelPage.pressViewer("Повернути ліворуч");
+    await expect.poll(() => modelPage.stagePicture()).not.toBe(home);
+    await modelPage.pressViewer("Початковий вигляд");
+    await modelPage.expectStagePicture(home);
+
+    await modelPage.pressViewer("Каркас");
+    await expect.poll(() => modelPage.stagePicture()).not.toBe(home);
+    await modelPage.pressViewer("Рендер");
+    await modelPage.expectStagePicture(home);
+
+    await modelPage.pressViewer("Габарити");
+    for (const side of ["253 см", "139 см", "74 см"]) {
+      await expect(page.getByText(side, { exact: true })).toBeVisible();
+    }
+  });
+
   test("on a phone fits the screen and leads to its designer and back", async ({
     designerProfilePage,
     modelPage,

@@ -1,5 +1,6 @@
 export {
   act,
+  cleanup,
   createEvent,
   fireEvent,
   render,

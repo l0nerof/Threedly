@@ -236,6 +236,18 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 
 `unit/mocks/clay-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/turntable.ts` stands in for WebGL. CSS animations belong to `e2e/tests/home.spec.ts`, and how the clay looks to a check in the browser.
 
+## Models in 3D (`model-stage.spec.ts`, `model-viewer.spec.tsx`)
+
+- [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
+- [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
+- [x] A new look comes across from the left, or at once under reduced motion
+- [x] The rulers lie along the model, and their labels stay inside the stage
+- [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
+- [x] It takes the colours of the theme, tells the size only of a model with units, and hands its stage to who needs a picture of it
+- [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
+
+`unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
+
 ## Missing Data (`load-or-null.spec.ts`)
 
 - [x] A part of a page can do without data that cannot be read: the reason is logged, and a redirect still goes through
@@ -461,6 +473,8 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
 | Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`           | `[x] Covered` |
 | Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
+| Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`             | `[x] Covered` |
+| 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`           | `[x] Covered` |
 | Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |
