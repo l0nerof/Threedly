@@ -49,6 +49,11 @@ export class ListPage extends BasePage {
     await this.expectCardsReady();
   }
 
+  /** How many there are in all, beside the title. */
+  async expectCount(count: string) {
+    await expect(this.page.getByText(count, { exact: true })).toBeVisible();
+  }
+
   async openGroup(name: string) {
     await this.groups.getByRole("link", { name, exact: true }).click();
   }

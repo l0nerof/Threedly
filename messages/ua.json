@@ -177,7 +177,7 @@
     },
     "title": "Каталог",
     "searchLabel": "Пошук у каталозі",
-    "searchPlaceholder": "Пошук за назвою",
+    "searchPlaceholder": "Наприклад, кутовий диван",
     "filtersPanel": {
       "show": "Показати моделі",
       "showCount": "Показати {form, select, one {{count} модель} few {{count} моделі} other {{count} моделей}}"
@@ -1025,5 +1025,23 @@
     "centimetres": "{value} см",
     "loading": "Завантажуємо 3D…",
     "error": "3D-перегляд не завантажився"
+  },
+  "Search": {
+    "open": "Пошук",
+    "title": "Пошук моделей, категорій і дизайнерів",
+    "placeholder": "Диван, лампа, автор",
+    "close": "Закрити",
+    "results": "Результати пошуку",
+    "categories": "Категорії",
+    "popular": "Найчастіше завантажують",
+    "models": "Моделі",
+    "designers": "Дизайнери",
+    "allResults": "Усі результати",
+    "found": "Знайдено моделей: {count}",
+    "nothing": {
+      "title": "За запитом «{text}» нічого немає",
+      "description": "Спробуйте інше слово або подивіться за категоріями."
+    },
+    "error": "Пошук не спрацював"
   }
 }

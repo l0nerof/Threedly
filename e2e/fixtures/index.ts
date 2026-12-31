@@ -24,6 +24,7 @@ import {
 } from "../pages/profile.page";
 import { PublicationRecoveryPage } from "../pages/publication-recovery.page";
 import { PublicationPage } from "../pages/publication.page";
+import { SiteSearch } from "../pages/search.page";
 import { type LocalEmailAuth, createLocalEmailAuth } from "./local-email-auth";
 import {
   type LocalMarketplace,
@@ -39,6 +40,7 @@ type AppFixtures = {
   catalogPage: CatalogPage;
   modelPage: ModelPage;
   headerNav: HeaderNav;
+  siteSearch: SiteSearch;
   homePage: HomePage;
   pricingPage: PricingPage;
   loginPage: LoginPage;
@@ -131,6 +133,9 @@ export const test = base.extend<AppFixtures>({
   },
   headerNav: async ({ page }, use) => {
     await use(new HeaderNav(page));
+  },
+  siteSearch: async ({ page }, use) => {
+    await use(new SiteSearch(page));
   },
   homePage: async ({ page }, runFixture) => {
     await runFixture(new HomePage(page));

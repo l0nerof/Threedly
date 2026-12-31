@@ -177,7 +177,7 @@
     },
     "title": "Catalog",
     "searchLabel": "Search catalog",
-    "searchPlaceholder": "Search by name",
+    "searchPlaceholder": "For example, corner sofa",
     "filtersPanel": {
       "show": "Show models",
       "showCount": "Show {form, select, one {{count} model} other {{count} models}}"
@@ -1025,5 +1025,23 @@
     "centimetres": "{value} cm",
     "loading": "Loading 3D…",
     "error": "The 3D view did not load"
+  },
+  "Search": {
+    "open": "Search",
+    "title": "Search models, categories and designers",
+    "placeholder": "Sofa, lamp, designer",
+    "close": "Close",
+    "results": "Search results",
+    "categories": "Categories",
+    "popular": "Downloaded most often",
+    "models": "Models",
+    "designers": "Designers",
+    "allResults": "All results",
+    "found": "Models found: {count}",
+    "nothing": {
+      "title": "Nothing matches “{text}”",
+      "description": "Try another word or look through the categories."
+    },
+    "error": "The search did not work"
   }
 }

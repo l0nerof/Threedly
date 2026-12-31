@@ -209,6 +209,12 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] At 390 px the mobile menu does the same and closes
 - [x] A page opens at its top and Back returns to the old place, both without a glide
 
+## Search (`search.spec.ts`)
+
+- [x] Ctrl+K opens the search, a Ukrainian word finds its category, and Enter shows all of its models in the catalog
+- [x] "/" opens it too, the arrows choose a model and Enter opens its page
+- [x] At 390 px an empty answer leads on to a category
+
 ## Locale (`locale.spec.ts`)
 
 - [x] Pages name their language for screen readers: `uk` under `/ua`, `en` under `/en`
@@ -220,6 +226,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 - [x] At 390 px the filters drawer narrows the list, and the filters come off one by one or together
 - [x] A category group keeps the search, and Back returns to all the groups
+- [x] The Ukrainian word for a table finds the tables and not the chairs
 - [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
 - [x] Paging shows every model once
 - [x] Every page opens from the top of the list, a short last one too

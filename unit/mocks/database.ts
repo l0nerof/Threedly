@@ -20,22 +20,25 @@ export const database = {
   viewerId: null as string | null,
   /** These tables answer with an error. */
   broken: new Set<TableName>(),
+  /** What is asked from now on is answered only after this. */
+  gate: null as Promise<void> | null,
   tables: emptyTables(),
 };
 
 export function resetDatabase() {
   database.viewerId = null;
   database.broken.clear();
+  database.gate = null;
   database.tables = emptyTables();
 }
 
 /** Its id is its slug. */
-export function addCategoryGroup(slug: string) {
+export function addCategoryGroup(slug: string, name_ua = slug, name_en = slug) {
   database.tables.category_groups.push({
     id: slug,
     slug,
-    name_ua: slug,
-    name_en: slug,
+    name_ua,
+    name_en,
     created_at: SOME_DAY,
     sort_order: database.tables.category_groups.length,
   });
@@ -123,6 +126,33 @@ const PAST_THE_END = {
   message: "Requested range not satisfiable",
 };
 
+/** Postgres's regular expression, for the letters of any alphabet. */
+function toRegExp(pattern: string) {
+  return new RegExp(
+    pattern
+      .replaceAll("\\m", "(?<![\\p{L}\\p{N}_])")
+      .replaceAll("\\M", "(?![\\p{L}\\p{N}_])"),
+    "iu",
+  );
+}
+
+/** One condition of an `or`, such as `title_en.imatch.sofa`. */
+function meets(row: Row, condition: string) {
+  const [column, operator] = condition.split(".", 2);
+  const value = condition.slice(`${column}.${operator}.`.length);
+
+  switch (operator) {
+    case "imatch":
+      return row[column] !== null && toRegExp(value).test(String(row[column]));
+    case "in":
+      return value.slice(1, -1).split(",").includes(String(row[column]));
+    case "is":
+      return value === "null" && row[column] === null;
+    default:
+      throw new Error(`Unknown operator: ${operator}`);
+  }
+}
+
 function compare(left: unknown, right: unknown) {
   if (left === right) return 0;
   return String(left) < String(right) ? -1 : 1;
@@ -138,6 +168,7 @@ class MemoryQuery {
   private isCountOnly = false;
   /** Which of a category's embedded models count. */
   private modelStatus: unknown;
+  private readonly gate = database.gate;
 
   constructor(table: TableName) {
     this.table = table;
@@ -160,8 +191,21 @@ class MemoryQuery {
     return this;
   }
 
+  or(conditions: string) {
+    // The commas inside of brackets belong to a list of values.
+    const all = conditions.split(/,(?![^(]*\))/);
+    this.rows = this.rows.filter((row) =>
+      all.some((condition) => meets(row, condition)),
+    );
+    return this;
+  }
+
+  abortSignal() {
+    return this;
+  }
+
   ilike(column: string, pattern: string) {
-    const part = pattern.replaceAll("%", "").toLowerCase();
+    const part = pattern.replaceAll(/%|\\/g, "").toLowerCase();
     this.rows = this.rows.filter((row) =>
       String(row[column]).toLowerCase().includes(part),
     );
@@ -191,7 +235,9 @@ class MemoryQuery {
 
   // Awaited as it is, like the real one.
   then<Result>(use: (answer: ReturnType<MemoryQuery["answer"]>) => Result) {
-    return Promise.resolve(this.answer()).then(use);
+    return Promise.resolve(this.gate)
+      .then(() => this.answer())
+      .then(use);
   }
 
   private answer() {
@@ -218,13 +264,29 @@ class MemoryQuery {
     });
     const data = sorted
       .slice(this.firstRow, this.firstRow + this.maxRows)
-      .map((row) =>
-        this.table === "categories"
-          ? { ...row, models: [{ count: this.countModels(row.id) }] }
-          : row,
-      );
+      .map((row) => this.embed(row));
 
     return { data, count: this.rows.length, error: null };
+  }
+
+  /** With the rows of other tables that the queries ask for. */
+  private embed(row: Row): Row {
+    const { categories, category_groups } = database.tables;
+
+    if (this.table === "categories") {
+      return {
+        ...row,
+        group: category_groups.find(({ id }) => id === row.group_id) ?? null,
+        models: [{ count: this.countModels(row.id) }],
+      };
+    }
+    if (this.table === "models") {
+      return {
+        ...row,
+        category: categories.find(({ id }) => id === row.category_id) ?? null,
+      };
+    }
+    return row;
   }
 
   private countModels(categoryId: unknown) {

@@ -4,6 +4,7 @@ import {
   CATALOG_PAGE_SIZE,
   catalogSortValues,
 } from "@/src/business/constants/catalogConfig";
+import { fetchSearchCategories } from "@/src/business/queries/searchCategories";
 import type {
   CatalogFormatValue,
   CatalogModelsResult,
@@ -11,6 +12,7 @@ import type {
   CatalogSortValue,
   ModelDetails,
 } from "@/src/business/types/catalog";
+import { modelSearchFilters } from "@/src/business/utils/modelSearch";
 import {
   resolveModelCoverImageUrl,
   resolveModelPreviewUrl,
@@ -82,13 +84,8 @@ export async function fetchCatalogModels(
     query = query.eq("creator_id", creatorId);
   }
 
-  if (search) {
-    const safeSearch = search.replace(/[,()]/g, " ").trim();
-    if (safeSearch) {
-      query = query.or(
-        `title_ua.ilike.%${safeSearch}%,title_en.ilike.%${safeSearch}%`,
-      );
-    }
+  for (const filter of await resolveSearchFilters(supabase, search)) {
+    query = query.or(filter);
   }
 
   if (plans && plans.length > 0) {
@@ -188,13 +185,8 @@ export async function fetchCatalogModelsCount({
     .select("id", { count: "exact", head: true })
     .eq("status", "published");
 
-  if (search) {
-    const safeSearch = search.replace(/[,()]/g, " ").trim();
-    if (safeSearch) {
-      query = query.or(
-        `title_ua.ilike.%${safeSearch}%,title_en.ilike.%${safeSearch}%`,
-      );
-    }
+  for (const filter of await resolveSearchFilters(supabase, search)) {
+    query = query.or(filter);
   }
 
   if (plans && plans.length > 0) {
@@ -229,6 +221,15 @@ export async function fetchCatalogModelsCount({
 }
 
 type CatalogSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+async function resolveSearchFilters(
+  supabase: CatalogSupabaseClient,
+  search: string | undefined,
+): Promise<string[]> {
+  if (!search) return [];
+
+  return modelSearchFilters(search, await fetchSearchCategories(supabase));
+}
 
 async function resolveCategoryIds({
   categories,

@@ -5,7 +5,7 @@ import { parsePage } from "@/src/shared/utils/parsePage";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const SEARCH_MIN_CHARS = 2;
+export const SEARCH_MIN_CHARS = 2;
 const SEARCH_DEBOUNCE_MS = 350;
 
 export function splitParam(value: string | null): string[] {

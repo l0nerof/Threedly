@@ -129,6 +129,13 @@ The Supabase environment values are used by:
 - Only the sections in `src/business/constants/protectedRoutes.ts` ask a guest to sign in. Any other address is open, so an unknown one shows the 404 page, and a new private section needs a line there next to its own server checks.
 - Signing in and up lead back to the page they were called from. The way travels as `next` through the proxy, the header, login, signup, the code from the email and password recovery (up to its email). `readReturnPath` accepts only pages of this site without their locale; `authHref` builds the links, and `useReturnPath` gives the open page to what only guests see.
 
+## Search
+
+- The catalog and the search in the header share one matching, `src/business/utils/modelSearch.ts`, so both find the same models. Every word has to be in a model's title, in its description or name its category.
+- Titles are mostly English, so a word that names a category or its group, in Ukrainian or English and in any form, finds all of its models. Everyday words that the names do not begin with, such as «стіл» for «Столи», live in `src/business/constants/searchWords.ts` by the category's slug.
+- The filters are PostgREST regular expressions (`imatch`), one `or` for every word. Only letters and digits get into them.
+- The header asks from the browser (`src/business/queries/search.ts`): server actions wait for each other, and a search should not.
+
 ## Architectural Conventions
 
 ### `src/app`
