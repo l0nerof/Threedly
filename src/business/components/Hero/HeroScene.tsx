@@ -101,7 +101,7 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
         <div className="container flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
           <ul
             aria-label={t("models")}
-            className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1"
+            className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1 max-md:basis-full"
           >
             {pieces.map(({ cover, href, slug, title }) => {
               const picture = (

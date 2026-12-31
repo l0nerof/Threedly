@@ -5,9 +5,8 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { useMotion } from "./useMotion";
 
-/** The tag keeps this far from the edges of the scene, and off the header (px). */
+/** The tag keeps this far from the edges of the scene (px). */
 const TAG_MARGIN = 16;
-const HEADER = 56;
 
 type UseLiveSceneOptions = {
   /** Brings the models in. The scene is made anew when it changes. */
@@ -58,7 +57,11 @@ export function useLiveScene({
         Math.max(top.x, tag.offsetWidth * 0.8 + TAG_MARGIN),
         host.clientWidth - tag.offsetWidth * 0.2 - TAG_MARGIN,
       );
-      const y = Math.max(top.y, tag.offsetHeight + HEADER + TAG_MARGIN);
+      // It never covers what stands above the scene.
+      const y = Math.max(
+        top.y,
+        frame.offsetTop + tag.offsetHeight + TAG_MARGIN,
+      );
       tag.style.setProperty("--tag-x", `${x.toFixed(1)}px`);
       tag.style.setProperty("--tag-y", `${y.toFixed(1)}px`);
     };

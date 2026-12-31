@@ -20,7 +20,10 @@ type SceneTagProps = {
   onTurn: () => void;
 };
 
-/** What the picked model of a scene is, and the way to its page. */
+/**
+ * What the picked model of a scene is, and the way to its page. On a phone,
+ * where the scene is small, it is only a name with an arrow.
+ */
 function SceneTag({
   ref,
   title,
@@ -41,20 +44,20 @@ function SceneTag({
   return (
     <div
       ref={ref}
-      className="bg-popover absolute top-0 left-0 flex w-64 translate-x-[calc(var(--tag-x)-80%)] translate-y-[calc(var(--tag-y)-100%-0.875rem)] flex-col gap-3 rounded-xl border p-3 shadow-lg will-change-transform"
+      className="bg-popover absolute top-0 left-0 flex max-w-64 translate-x-[calc(var(--tag-x)-80%)] translate-y-[calc(var(--tag-y)-100%-0.875rem)] items-center gap-2 rounded-xl border p-1.5 pl-3 shadow-lg will-change-transform md:w-64 md:flex-col md:items-stretch md:gap-3 md:p-3"
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{title}</p>
           {author && (
-            <p className="text-muted-foreground truncate text-xs">
+            <p className="text-muted-foreground truncate text-xs max-md:hidden">
               <Username username={author} />
             </p>
           )}
         </div>
-        {plan && <PlanBadge plan={plan} />}
+        {plan && <PlanBadge plan={plan} className="max-md:hidden" />}
       </div>
-      <dl className="text-muted-foreground flex gap-3 font-mono text-xs tabular-nums">
+      <dl className="text-muted-foreground flex gap-3 font-mono text-xs tabular-nums max-md:hidden">
         {sides.map(({ axis, className, metres }) => (
           <div key={axis} className="flex gap-1">
             <dt className={className}>{axis}</dt>
@@ -69,7 +72,7 @@ function SceneTag({
       <div className="flex gap-1.5">
         <Button asChild size="sm" className="flex-1">
           <Link href={href}>
-            {t("open")}
+            <span className="max-md:sr-only">{t("open")}</span>
             <ArrowRight aria-hidden />
           </Link>
         </Button>
@@ -80,6 +83,7 @@ function SceneTag({
           aria-label={t("turn")}
           title={t("turn")}
           onClick={onTurn}
+          className="max-md:hidden"
         >
           <RotateCw aria-hidden />
         </Button>

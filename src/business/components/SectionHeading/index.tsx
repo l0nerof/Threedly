@@ -16,7 +16,7 @@ function SectionHeading({ id, title, link }: SectionHeadingProps) {
         {title}
       </h2>
       {link && (
-        <Button asChild variant="ghost" className="-mr-3.5">
+        <Button asChild variant="ghost" className="-mx-3.5">
           <Link href={link.href}>
             {link.label}
             <ArrowRight aria-hidden />
