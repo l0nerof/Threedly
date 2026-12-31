@@ -180,7 +180,7 @@ const copy = vi.fn();
 const remove = vi.fn();
 const createSignedUrl = vi.fn();
 const download = vi.fn();
-const storageFrom = vi.fn((_bucket: string) => ({
+const storageFrom = vi.fn(() => ({
   upload,
   copy,
   remove,
