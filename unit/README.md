@@ -283,8 +283,8 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
 - [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
 - [x] A new look comes across from the left, or at once under reduced motion
-- [x] The rulers lie along the model, and their labels stay inside the stage
 - [x] The wires lie on every part of the model, also where its bones bend it, and on each of its copies
+- [x] The rulers lie along the model, and their labels stay inside the stage
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
 - [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
@@ -323,6 +323,12 @@ Opened from a real model card.
 ## Designer Seed Data (`designer-seed.spec.ts`)
 
 - [x] Seeded public designers include model assignments for profile-page QA
+
+## Demo Seed Data (`demo-seed.spec.ts`)
+
+- [x] Polygons and sizes of the demo models are those of their files in `public/demo`
+- [x] Every demo model has an author, since a download asks for one
+- [x] A demo file goes where a download looks for it: over nothing, a placeholder or its older version, never over what its creator published
 
 ## Main Pages Layout (`main-pages-layout.spec.tsx`)
 
@@ -558,13 +564,14 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Title from a file name      | `src/business/utils/titleFromFileName.ts`                                       | `title-from-file-name.spec.ts`     | `[x] Covered` |
 | Editor in 3D                | `src/business/hooks/usePublicationModel.ts` and the editor's stage and camera   | `model-publication-stage.spec.tsx` | `[x] Covered` |
 | Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`              | `[x] Covered` |
+| Wireframe of a model        | `src/business/utils/stage/addWires.ts`                                          | `add-wires.spec.ts`                | `[x] Covered` |
 | 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`            | `[x] Covered` |
 | Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`              | `[x] Covered` |
 | Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`             | `[x] Covered` |
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`              | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`               | `[x] Covered` |
 | Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`            | `[x] Covered` |
-| Wireframe of a model        | `src/business/utils/stage/addWires.ts`                                          | `add-wires.spec.ts`                | `[x] Covered` |
+| Demo seed data              | `scripts/post-seed-demo-files.mjs`, `supabase/seeds/02_models.sql`              | `demo-seed.spec.ts`                | `[x] Covered` |
 | Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`       | `[x] Covered` |
 | Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                  | `[x] Covered` |
 | Account menu                | `src/business/components/Header/AccountMenu.tsx` and `AccountPanel.tsx`         | `account-menu.spec.tsx`            | `[x] Covered` |

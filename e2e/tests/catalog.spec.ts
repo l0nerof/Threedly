@@ -127,7 +127,7 @@ test.describe("catalog", () => {
     await quickView.open(title);
     await expect(modelPage.stage.locator("canvas")).toBeVisible();
     await modelPage.expectFact("Формат", "GLB");
-    await modelPage.expectFact("Полігони", "84 000");
+    await modelPage.expectFact("Полігони", "19 404");
 
     await page.keyboard.press("Escape");
     await quickView.expectClosed();
