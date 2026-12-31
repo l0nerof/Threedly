@@ -1,5 +1,6 @@
 "use client";
 
+import { settleAction } from "@/src/business/utils/settleAction";
 import { Button } from "@/src/shared/components/Button";
 import {
   Field,
@@ -13,10 +14,11 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/src/shared/components/InputOTP";
+import { cn } from "@/src/shared/utils/cn";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { resendEmailOtp, verifyEmailOtp } from "../../verify-email/actions";
 
@@ -25,23 +27,32 @@ const OTP_LENGTH = 6;
 
 type VerifyEmailFormProps = {
   initialEmail: string;
+  /** A new code can be asked for at once by those who were not sent one just now. */
+  isCodeSent?: boolean;
+  /** The page to come back to. */
+  next?: string | null;
 };
 
-function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
+function VerifyEmailForm({
+  initialEmail,
+  isCodeSent = true,
+  next,
+}: VerifyEmailFormProps) {
   const t = useTranslations("Auth.verifyEmail");
   const locale = useLocale();
   const router = useRouter();
 
+  const otpRef = useRef<HTMLInputElement>(null);
   const [email] = useState(initialEmail);
   const [otp, setOtp] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [cooldownEndsAt, setCooldownEndsAt] = useState(
-    () => Date.now() + RESEND_COOLDOWN_SECONDS * 1000,
-  );
   const [cooldownSecondsLeft, setCooldownSecondsLeft] = useState(
-    RESEND_COOLDOWN_SECONDS,
+    isCodeSent ? RESEND_COOLDOWN_SECONDS : 0,
+  );
+  const [cooldownEndsAt, setCooldownEndsAt] = useState(
+    () => Date.now() + cooldownSecondsLeft * 1000,
   );
 
   useEffect(() => {
@@ -101,8 +112,8 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
     return t("resendCountdown", { seconds: cooldownSecondsLeft });
   }, [canResend, cooldownSecondsLeft, t]);
 
-  const onVerifySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const verify = async (token: string) => {
+    if (isVerifying) return;
 
     setErrorMessage(null);
 
@@ -113,11 +124,9 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setIsVerifying(true);
 
-    const result = await verifyEmailOtp({
-      email,
-      token: otp,
-      locale,
-    });
+    const result = await settleAction(
+      verifyEmailOtp({ email, token, locale, next }),
+    );
 
     setIsVerifying(false);
 
@@ -126,8 +135,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
       return;
     }
 
-    const nextPath = result.nextPath ?? `/${locale}`;
-    router.push(nextPath);
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
   };
 
@@ -145,10 +153,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setIsResending(true);
 
-    const result = await resendEmailOtp({
-      email,
-      locale,
-    });
+    const result = await settleAction(resendEmailOtp({ email, locale }));
 
     setIsResending(false);
 
@@ -159,52 +164,77 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setCooldownEndsAt(Date.now() + RESEND_COOLDOWN_SECONDS * 1000);
     setCooldownSecondsLeft(RESEND_COOLDOWN_SECONDS);
+    // The old code does not work any more.
+    setOtp("");
+    otpRef.current?.focus();
     toast.success(t("resentSuccess"));
   };
 
   return (
-    <form onSubmit={onVerifySubmit} className="flex flex-col gap-6">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(otp);
+      }}
+      className="flex flex-col gap-6"
+    >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="verify-otp">{t("otpLabel")}</FieldLabel>
-          <FieldContent className="items-start">
+          <FieldLabel htmlFor="verify-otp" className="text-base">
+            {t("otpLabel")}
+          </FieldLabel>
+          <FieldContent>
             <InputOTP
+              ref={otpRef}
               id="verify-otp"
               value={otp}
               onChange={setOtp}
+              onComplete={verify}
+              autoFocus={hasEmail}
               maxLength={OTP_LENGTH}
               pattern={REGEXP_ONLY_DIGITS}
               autoComplete="one-time-code"
-              className="w-full justify-start"
-              containerClassName="w-full justify-start"
               aria-invalid={Boolean(errorMessage)}
+              aria-describedby={
+                errorMessage
+                  ? "verify-otp-hint verify-otp-error"
+                  : "verify-otp-hint"
+              }
             >
               <InputOTPGroup className="w-full">
-                <InputOTPSlot index={0} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={1} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={2} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={3} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={4} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={5} className="h-11 w-full flex-1" />
+                {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    className={cn(errorMessage && "border-destructive")}
+                  />
+                ))}
               </InputOTPGroup>
             </InputOTP>
-            <p className="text-muted-foreground text-xs">{t("otpHint")}</p>
+            <p id="verify-otp-hint" className="text-muted-foreground text-sm">
+              {t("otpHint")}
+            </p>
+            <FieldError id="verify-otp-error">{errorMessage}</FieldError>
           </FieldContent>
         </Field>
       </FieldGroup>
 
-      <FieldError errors={errorMessage ? [{ message: errorMessage }] : []} />
-
-      <div className="flex flex-col gap-2">
-        <Button type="submit" className="w-full" disabled={isVerifyDisabled}>
+      <div className="flex flex-col gap-3">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isVerifyDisabled}
+        >
           {isVerifying ? t("verifying") : t("submit")}
         </Button>
 
         <Button
           type="button"
           variant="outline"
-          className="w-full"
-          disabled={!canResend || isResending || !email.trim()}
+          size="lg"
+          className="w-full tabular-nums"
+          disabled={!canResend || isResending || !hasEmail}
           onClick={onResendClick}
         >
           {isResending ? t("resending") : resendLabel}

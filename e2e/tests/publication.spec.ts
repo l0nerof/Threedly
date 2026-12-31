@@ -9,7 +9,7 @@ import { STORAGE_STATE_PATH, isDemoSessionAvailable } from "../global-setup";
 
 test("guest cannot open the publication editor", async ({ page }) => {
   await page.goto("/ua/profile/uploads/new");
-  await expect(page).toHaveURL(/\/ua\/login$/);
+  await expect(page).toHaveURL(/\/ua\/login\?next=%2Fprofile%2Fuploads%2Fnew$/);
 });
 
 test.describe("publication editor — local demo", () => {
@@ -31,20 +31,45 @@ test.describe("publication editor — local demo", () => {
     page,
   }) => {
     await publicationPage.open();
-    await expect(publicationPage.publishButton).toBeDisabled();
-    await publicationPage.sourceInput.setInputFiles(
-      publicationFixture.invalidSource,
+    await publicationPage.chooseSource(publicationFixture.invalidSource);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Цей файл не підійде. Потрібен GLB, GLTF, FBX, OBJ, MAX, BLEND або ZIP до 50 МБ.",
     );
     await expect(
-      page
-        .getByRole("alert")
-        .filter({ hasText: "Перевірте поля, тип файлу й обмеження розміру." }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Оберіть файл вашої моделі", { exact: true }),
+      page.getByText("Перетягніть модель сюди", { exact: true }),
     ).toBeVisible();
     await expect(publicationPage.saveButton).toBeDisabled();
+    await publicationPage.openStep("Публікація");
     await expect(publicationPage.publishButton).toBeDisabled();
+  });
+
+  test("a chosen model stands in 3D before it is sent and gives its own title and cover", async ({
+    publicationPage,
+    page,
+  }) => {
+    await publicationPage.open();
+    await publicationPage.chooseSource(publicationFixture.sofa);
+    await expect(publicationPage.stage).toBeVisible();
+    await publicationPage.expectFact("Розмір", "210 × 90 × 74 см");
+
+    await publicationPage.openStep("Деталі");
+    await page
+      .getByRole("button", { name: "З назви файлу: Velvet tuxedo sofa" })
+      .last()
+      .click();
+    await expect(publicationPage.titleEn).toHaveValue("Velvet tuxedo sofa");
+
+    await publicationPage.openStep("Обкладинка");
+    const filled = await publicationPage.takeCover();
+    expect(filled).toBeGreaterThan(0.1);
+    expect(filled).toBeLessThan(0.7);
+    await publicationPage.expectFile(
+      "Обкладинка",
+      "velvet-tuxedo-sofa.webp",
+      true,
+    );
+    await publicationPage.expectReadiness(3);
+    await expect(page).toHaveURL(/\/uploads\/new$/);
   });
 
   test("mobile preview preserves local content and restores keyboard focus", async ({
@@ -56,6 +81,9 @@ test.describe("publication editor — local demo", () => {
     await publicationPage.fillContent();
     await publicationPage.expectTextPadding();
     await publicationPage.expectReadiness(2);
+    await publicationPage.chooseFiles();
+    await publicationPage.expectReadiness(4);
+    await publicationPage.expectNoSideScroll();
     await publicationPage.readiness.scrollIntoViewIfNeeded();
     await page.screenshot({
       path: testInfo.outputPath("mobile-publication-readiness.png"),
@@ -64,6 +92,7 @@ test.describe("publication editor — local demo", () => {
     });
     await publicationPage.previewButton.click();
     await publicationPage.expectPreviewReturnOnLeft();
+    await publicationPage.expectNoSideScroll(publicationPage.preview);
     await expect(
       publicationPage.preview.getByRole("heading", {
         name: publicationFixture.titleUa,
@@ -86,7 +115,7 @@ test.describe("publication editor — local demo", () => {
     ).toBeVisible();
     await expect(
       publicationPage.preview.getByRole("button", {
-        name: "Скачування після публікації",
+        name: "Завантаження після публікації",
         exact: true,
       }),
     ).toBeDisabled();
@@ -117,16 +146,11 @@ test.describe("publication editor — local demo", () => {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await publicationPage.open();
       await publicationPage.expectReadiness(0);
+      await publicationPage.changeTitle(publicationFixture.titleUa);
       await publicationPage.expectTextPadding();
-      await expect(publicationPage.publishButton).toBeDisabled();
-      await publicationPage.titleUa.fill(publicationFixture.titleUa);
       await publicationPage.expectReadiness(1);
-      await page.getByRole("tab", { name: "English", exact: true }).click();
       await publicationPage.titleEn.fill(publicationFixture.titleEn);
       await publicationPage.expectReadiness(2);
-      await expect(publicationPage.descriptionEn).toHaveValue("");
-      await page.getByRole("tab", { name: "Українська", exact: true }).click();
-      await expect(publicationPage.descriptionUa).toHaveValue("");
 
       await publicationPage.category.fill("no-matching-category");
       await expect(
@@ -157,19 +181,19 @@ test.describe("publication editor — local demo", () => {
         .click();
       await expect(publicationPage.category).toHaveValue("");
       await publicationPage.expectReadiness(2);
-      await expect(publicationPage.publishButton).toBeDisabled();
 
       await publicationPage.category.fill("Стільці");
       await expect(page.getByRole("option")).toHaveCount(1);
       await publicationPage.category.press("ArrowDown");
       await publicationPage.category.press("Enter");
       await publicationPage.expectReadiness(3);
-      await publicationPage.sourceInput.setInputFiles(
-        publicationFixture.source,
-      );
+      await publicationPage.chooseSource(publicationFixture.source);
       await publicationPage.expectReadiness(4);
-      await publicationPage.coverInput.setInputFiles(publicationFixture.cover);
+      await publicationPage.openStep("Публікація");
+      await expect(publicationPage.publishButton).toBeDisabled();
+      await publicationPage.chooseCover(publicationFixture.cover);
       await publicationPage.expectReadiness(5);
+      await publicationPage.openStep("Публікація");
       await expect(publicationPage.publishButton).toBeEnabled();
       await expect(publicationPage.descriptionUa).toHaveValue("");
       await expect(publicationPage.descriptionEn).toHaveValue("");
@@ -198,7 +222,7 @@ test.describe("publication editor — local demo", () => {
       let draftPath: string | null = null;
       try {
         await publicationPage.open();
-        await publicationPage.titleUa.fill(publicationFixture.titleUa);
+        await publicationPage.changeTitle(publicationFixture.titleUa);
         draftPath = await publicationPage.save();
         await page.goto("/ua/profile/uploads");
         const row = publicationPage.draftRow(draftPath);
@@ -214,14 +238,14 @@ test.describe("publication editor — local demo", () => {
         });
         await expect(confirmation).toBeVisible();
         await confirmation
-          .getByRole("button", { name: "Залишитися", exact: true })
+          .getByRole("button", { name: "Залишити", exact: true })
           .click();
         await expect(confirmation).toBeHidden();
         await expect(row).toBeVisible();
         await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
         await remove.click();
         await confirmation
-          .getByRole("button", { name: "Продовжити", exact: true })
+          .getByRole("button", { name: "Видалити", exact: true })
           .click();
         await expect(confirmation).toBeHidden();
         await expect(row).toHaveCount(0);
@@ -240,7 +264,7 @@ test.describe("publication editor — local demo", () => {
       let draftPath: string | null = null;
       try {
         await publicationPage.open();
-        await publicationPage.titleUa.fill(publicationFixture.titleUa);
+        await publicationPage.changeTitle(publicationFixture.titleUa);
         await publicationPage.previewButton.click();
         await expect(
           publicationPage.preview.getByRole("heading", {
@@ -262,7 +286,7 @@ test.describe("publication editor — local demo", () => {
         try {
           await otherPage.goto("/ua/profile/uploads");
           await expect(
-            otherPage.getByRole("link", { name: "Створити модель" }),
+            otherPage.getByRole("heading", { name: "Чернетки", exact: true }),
           ).toBeVisible();
           await expect(
             otherPage.getByRole("article", {
@@ -292,6 +316,7 @@ test.describe("publication editor — local demo", () => {
         await expect(publicationPage.titleUa).toHaveValue(
           publicationFixture.titleUa,
         );
+        await publicationPage.openStep("Публікація");
         await expect(publicationPage.publishButton).toBeDisabled();
         await page.goto("/ua/profile/uploads");
         await page
@@ -310,7 +335,37 @@ test.describe("publication editor — local demo", () => {
       }
     });
 
+    test("a saved file comes back from the storage to be looked at", async ({
+      publicationPage,
+      page,
+    }) => {
+      let draftPath: string | null = null;
+      try {
+        await publicationPage.open();
+        await publicationPage.chooseSource(publicationFixture.sofa);
+        draftPath = await publicationPage.save();
+        // The save moves the draft to its own page, and the model stays.
+        await publicationPage.expectFile(
+          "Файл",
+          publicationFixture.sofa.name,
+          false,
+        );
+        await expect(publicationPage.stage).toBeVisible();
+
+        await page.reload();
+        await publicationPage.openStep("Файл");
+        await expect(publicationPage.stage).toHaveCount(0);
+        await page
+          .getByRole("button", { name: "Показати в 3D", exact: true })
+          .click();
+        await expect(publicationPage.stage).toBeVisible();
+      } finally {
+        if (draftPath) await publicationPage.deleteDraft(draftPath);
+      }
+    });
+
     test("real files survive save and publish; downloads preserve bytes and count once per month", async ({
+      profileOverviewPage,
       publicationPage,
       page,
     }, testInfo) => {
@@ -318,32 +373,14 @@ test.describe("publication editor — local demo", () => {
       let draftPath: string | null = null;
       let published = false;
       try {
-        await page.goto("/ua/profile");
-        const downloads = page.getByRole("group", {
-          name: "Завантаження за місяць",
-          exact: true,
-        });
-        const usedBefore = await downloads
-          .locator('[data-slot="card-title"]')
-          .innerText();
-        const remaining = await page
-          .getByRole("group", { name: "Залишилось завантажень", exact: true })
-          .locator('[data-slot="card-title"]')
-          .innerText();
-        expect(Number(remaining)).toBeGreaterThan(0);
+        await profileOverviewPage.open();
+        const before = await profileOverviewPage.downloads();
+        expect(before.remaining).toBeGreaterThan(0);
         await publicationPage.open();
         await publicationPage.fillContent();
-        await page
-          .getByRole("combobox", { name: "Категорія", exact: true })
-          .click();
-        await page
-          .getByRole("option", { name: "Стільці", exact: true })
-          .click();
+        await publicationPage.chooseCategory("Стільці");
         await publicationPage.chooseFiles();
         await publicationPage.previewButton.click();
-        await publicationPage.preview
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
         await expect(
           publicationPage.preview.getByText(publicationFixture.source.name, {
             exact: true,
@@ -352,18 +389,23 @@ test.describe("publication editor — local demo", () => {
         await publicationPage.closePreview();
         draftPath = await publicationPage.save();
         await page.reload();
+        // Nothing is missing any more: the last step is the open one.
+        await publicationPage.expectStep("Публікація");
         await expect(publicationPage.titleUa).toHaveValue(
           publicationFixture.titleUa,
         );
-        await expect(
-          page.getByText(publicationFixture.source.name, { exact: true }),
-        ).toBeVisible();
+        await publicationPage.expectFile(
+          "Файл",
+          publicationFixture.source.name,
+          false,
+        );
         await expect(
           page.getByRole("img", {
             name: publicationFixture.titleUa,
             exact: true,
           }),
         ).toBeVisible();
+        await publicationPage.openStep("Публікація");
         await expect(publicationPage.publishButton).toBeEnabled();
         await publicationPage.publishButton.click();
         await expect(
@@ -383,7 +425,7 @@ test.describe("publication editor — local demo", () => {
         });
         await page.goto("/ua/catalog");
         await page
-          .getByRole("textbox", { name: "Пошук у каталозі" })
+          .getByRole("searchbox", { name: "Пошук у каталозі" })
           .fill(publicationFixture.titleUa);
         const model = page.getByRole("article").filter({
           has: page.getByRole("heading", {
@@ -401,14 +443,12 @@ test.describe("publication editor — local demo", () => {
           }),
         ).toBeVisible();
         const modelPath = new URL(page.url()).pathname;
-        await page
-          .getByRole("tab", { name: "Файли та формати", exact: true })
-          .click();
-        const downloadButton = page.getByRole("button", {
-          name: `Завантажити ${publicationFixture.source.name}`,
-          exact: true,
-        });
-        for (let attempt = 0; attempt < 2; attempt += 1) {
+        // The second time costs nothing, and the button says so.
+        for (const label of ["Завантажити", "Завантажити ще раз"]) {
+          const downloadButton = page.getByRole("button", {
+            name: `${label} ${publicationFixture.source.name}`,
+            exact: true,
+          });
           const downloadEvent = page.waitForEvent("download");
           await downloadButton.click();
           const download = await downloadEvent;
@@ -421,15 +461,15 @@ test.describe("publication editor — local demo", () => {
           expect(await readFile(path)).toEqual(
             publicationFixture.source.buffer,
           );
-          await expect(downloadButton).toBeEnabled();
         }
         await page.screenshot({
           path: testInfo.outputPath("published-model.png"),
           fullPage: true,
         });
-        await page.goto("/ua/profile");
-        await expect(downloads.locator('[data-slot="card-title"]')).toHaveText(
-          String(Number(usedBefore) + 1),
+        await profileOverviewPage.open();
+        await profileOverviewPage.expectDownloads(
+          before.used + 1,
+          before.remaining - 1,
         );
         await page.goto("/ua/profile/library");
         await expect(

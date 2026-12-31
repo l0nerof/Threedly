@@ -1,14 +1,28 @@
+import Landings from "@/src/business/components/Landings";
+import MotionButton from "@/src/business/components/MotionButton";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Badge } from "@/src/shared/components/Badge";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import FAQ from "./components/FAQ";
-import PricingBackground from "./components/PricingBackground";
 import PricingCards from "./components/PricingCards";
+import PricingHighlights from "./components/PricingHighlights";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!isLocaleCode(locale)) {
+    return {};
+  }
+
+  const t = await getTranslations({ locale, namespace: "Pricing" });
+
+  return { title: t("metadata.title"), description: t("subtitle") };
+}
 
 export default async function PricingPage({ params }: Props) {
   const { locale } = await params;
@@ -22,49 +36,28 @@ export default async function PricingPage({ params }: Props) {
   const t = await getTranslations("Pricing");
 
   return (
-    <section className="bg-background text-foreground relative w-full overflow-hidden">
-      <PricingBackground />
-
-      <div className="relative container flex flex-col gap-14 py-32 sm:gap-16 sm:py-40">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
-          <Badge
-            variant="secondary"
-            className="bg-primary/10 text-primary rounded-full px-4 py-1.5 text-[0.72rem] tracking-[0.16em] uppercase"
-          >
+    <>
+      <header className="bg-studio border-b pt-14">
+        <div className="relative container flex flex-col gap-3 pt-12 pb-32 sm:pt-16 sm:pb-36">
+          <p className="text-muted-foreground font-mono text-sm">
             {t("eyebrow")}
-          </Badge>
-
-          <div className="space-y-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-              {t("titleStart")}{" "}
-              <span className="font-serif italic">{t("titleAccent")}</span>{" "}
-              {t("titleEnd")}
-            </h1>
-            <p className="text-muted-foreground mx-auto max-w-2xl text-base leading-7 sm:text-lg">
-              {t("subtitle")}
-            </p>
-          </div>
-
-          <div className="grid w-full gap-3 sm:grid-cols-3">
-            {["one", "two", "three"].map((itemKey) => (
-              <div
-                key={itemKey}
-                className="border-border/60 bg-surface/90 rounded-[1.4rem] border px-4 py-4 text-left shadow-[inset_0_1px_0_hsl(var(--foreground)/0.03)] backdrop-blur-sm"
-              >
-                <p className="text-muted-foreground text-[0.72rem] font-medium tracking-[0.14em] uppercase">
-                  {t(`highlights.${itemKey}.label`)}
-                </p>
-                <p className="mt-3 text-sm leading-6 font-medium sm:text-base">
-                  {t(`highlights.${itemKey}.value`)}
-                </p>
-              </div>
-            ))}
-          </div>
+          </p>
+          <h1 className="max-w-3xl text-4xl leading-none text-balance sm:text-5xl">
+            {t("titleStart")} {t("titleAccent")} {t("titleEnd")}
+          </h1>
+          <p className="text-muted-foreground max-w-2xl text-pretty">
+            {t("subtitle")}
+          </p>
+          <MotionButton className="absolute top-3 right-4" />
         </div>
-
+      </header>
+      <div className="container -mt-20 flex flex-col gap-6 pb-14 sm:pb-20">
         <PricingCards />
-        <FAQ />
+        <PricingHighlights />
       </div>
-    </section>
+      <Landings className="container pb-24">
+        <FAQ />
+      </Landings>
+    </>
   );
 }

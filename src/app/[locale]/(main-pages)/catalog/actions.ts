@@ -4,15 +4,20 @@ import {
   CATALOG_PAGE_SIZE,
   catalogSortValues,
 } from "@/src/business/constants/catalogConfig";
+import {
+  MODEL_CARD_SELECT,
+  resolveModelCard,
+} from "@/src/business/queries/modelCards";
+import { fetchSearchCategories } from "@/src/business/queries/searchCategories";
 import type {
   CatalogFormatValue,
   CatalogModelsResult,
   CatalogPlanKey,
   CatalogSortValue,
+  ModelDetails,
 } from "@/src/business/types/catalog";
-import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
+import { modelSearchFilters } from "@/src/business/utils/modelSearch";
 import { createClient } from "@/src/business/utils/supabase/server";
-import { resolveAvatarPublicUrl } from "@/src/business/utils/supabase/storage";
 
 const SORT_COLUMN: Record<
   CatalogSortValue,
@@ -26,10 +31,11 @@ const SORT_COLUMN: Record<
   downloads: [{ column: "download_count", ascending: false }],
 };
 
-const MODEL_LIST_SELECT =
-  "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, minimum_plan, file_format, download_count, is_featured, published_at";
+/** PostgREST's answer to a page past the end. */
+const RANGE_NOT_SATISFIABLE = "PGRST103";
 
-const MODEL_DETAIL_SELECT = `${MODEL_LIST_SELECT}, creator:profiles!models_creator_id_fkey(username, avatar_path)`;
+const MODEL_DETAIL_SELECT =
+  `${MODEL_CARD_SELECT}, category:categories(slug, name_ua, name_en)` as const;
 
 type FilterParams = {
   search?: string;
@@ -42,17 +48,23 @@ type FilterParams = {
 type FetchCatalogModelsParams = FilterParams & {
   page: number;
   sort?: CatalogSortValue;
+  /** Only the models of this designer. */
+  creatorId?: string;
 };
 
-export async function fetchCatalogModels({
-  page,
-  sort = catalogSortValues[0],
-  search,
-  groups,
-  categories,
-  plans,
-  formats,
-}: FetchCatalogModelsParams): Promise<CatalogModelsResult> {
+export async function fetchCatalogModels(
+  params: FetchCatalogModelsParams,
+): Promise<CatalogModelsResult> {
+  const {
+    page,
+    sort = catalogSortValues[0],
+    search,
+    groups,
+    categories,
+    plans,
+    formats,
+    creatorId,
+  } = params;
   const supabase = await createClient();
 
   const from = (page - 1) * CATALOG_PAGE_SIZE;
@@ -60,17 +72,16 @@ export async function fetchCatalogModels({
 
   let query = supabase
     .from("models")
-    .select(MODEL_LIST_SELECT, { count: "exact" })
+    .select(MODEL_CARD_SELECT, { count: "exact" })
     .eq("status", "published")
     .range(from, to);
 
-  if (search) {
-    const safeSearch = search.replace(/[,()]/g, " ").trim();
-    if (safeSearch) {
-      query = query.or(
-        `title_ua.ilike.%${safeSearch}%,title_en.ilike.%${safeSearch}%`,
-      );
-    }
+  if (creatorId) {
+    query = query.eq("creator_id", creatorId);
+  }
+
+  for (const filter of await resolveSearchFilters(supabase, search)) {
+    query = query.or(filter);
   }
 
   if (plans && plans.length > 0) {
@@ -89,7 +100,7 @@ export async function fetchCatalogModels({
 
   if (categoryIds) {
     if (categoryIds.length === 0) {
-      return { models: [], totalCount: 0 };
+      return { models: [], page: 1, totalCount: 0 };
     }
 
     query = query.in("category_id", categoryIds);
@@ -99,25 +110,28 @@ export async function fetchCatalogModels({
     query = query.order(column, { ascending });
   }
 
-  const { data, count, error } = await query;
+  // Models that sort equal could otherwise swap places between two pages: some
+  // would show twice and some never.
+  const { data, count, error } = await query.order("id");
+
+  if (error?.code === RANGE_NOT_SATISFIABLE && page > 1) {
+    return fetchCatalogModels({ ...params, page: 1 });
+  }
 
   if (error) {
     throw new Error(error.message);
   }
 
   return {
-    models:
-      data?.map((model) => ({
-        ...model,
-        cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
-      })) ?? [],
+    models: data?.map(resolveModelCard) ?? [],
+    page,
     totalCount: count ?? 0,
   };
 }
 
 export async function fetchModelBySlug(
   slug: string,
-): Promise<CatalogModelsResult["models"][number] | null> {
+): Promise<ModelDetails | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -125,22 +139,13 @@ export async function fetchModelBySlug(
     .select(MODEL_DETAIL_SELECT)
     .eq("slug", slug)
     .eq("status", "published")
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
-    return null;
+  if (error) {
+    throw new Error(error.message);
   }
 
-  return {
-    ...data,
-    cover_image_path: resolveModelCoverImageUrl(data.cover_image_path),
-    creator: data.creator
-      ? {
-          ...data.creator,
-          avatar_path: resolveAvatarPublicUrl(data.creator.avatar_path),
-        }
-      : null,
-  };
+  return data && resolveModelCard(data);
 }
 
 export async function fetchCatalogModelsCount({
@@ -157,13 +162,8 @@ export async function fetchCatalogModelsCount({
     .select("id", { count: "exact", head: true })
     .eq("status", "published");
 
-  if (search) {
-    const safeSearch = search.replace(/[,()]/g, " ").trim();
-    if (safeSearch) {
-      query = query.or(
-        `title_ua.ilike.%${safeSearch}%,title_en.ilike.%${safeSearch}%`,
-      );
-    }
+  for (const filter of await resolveSearchFilters(supabase, search)) {
+    query = query.or(filter);
   }
 
   if (plans && plans.length > 0) {
@@ -198,6 +198,15 @@ export async function fetchCatalogModelsCount({
 }
 
 type CatalogSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+async function resolveSearchFilters(
+  supabase: CatalogSupabaseClient,
+  search: string | undefined,
+): Promise<string[]> {
+  if (!search) return [];
+
+  return modelSearchFilters(search, await fetchSearchCategories(supabase));
+}
 
 async function resolveCategoryIds({
   categories,

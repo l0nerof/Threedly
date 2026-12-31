@@ -1,3 +1,7 @@
+import type {
+  publicationEditorSteps,
+  publicationReadinessFields,
+} from "@/src/business/constants/modelPublicationEditor";
 import type { CategoryGroupOption } from "@/src/business/types/category";
 import type {
   PublicationEditorData,
@@ -14,6 +18,9 @@ export type PublicationEditorFiles = {
   source: File | null;
   cover: File | null;
 };
+export type PublicationEditorStep = (typeof publicationEditorSteps)[number];
+export type PublicationReadinessField =
+  (typeof publicationReadinessFields)[number];
 export type PublicationEditorIntent =
   | "save"
   | "publish"

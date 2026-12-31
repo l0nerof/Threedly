@@ -14,9 +14,12 @@ import {
   AlertDialogTrigger,
 } from "@/src/shared/components/AlertDialog";
 import { Button } from "@/src/shared/components/Button";
+import { cn } from "@/src/shared/utils/cn";
+import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import ModelEditSheet from "../ModelEditSheet";
+import { UploadRowActions, UploadRowNotes } from "../UploadRow";
 
 export default function ModelManagementActions(
   props: ModelManagementControlsProps,
@@ -45,14 +48,14 @@ function SessionControls({
     !canUpload || control.lastError === "upload_not_allowed";
   if (control.gone)
     return (
-      <p role="status" className="text-muted-foreground text-sm">
-        {t("deleted")}
-      </p>
+      <UploadRowNotes>
+        <p role="status">{t("deleted")}</p>
+      </UploadRowNotes>
     );
   if (!control.identityMatches)
     return (
-      <div className="flex flex-wrap items-center gap-2">
-        <p role="status" className="text-muted-foreground text-sm">
+      <UploadRowNotes>
+        <p role="status">
           {t(
             control.checkingSession ? "sessionChecking" : "sessionUnavailable",
           )}
@@ -66,36 +69,11 @@ function SessionControls({
             {t("retry")}
           </Button>
         )}
-      </div>
+      </UploadRowNotes>
     );
   return (
-    <div className="flex flex-col gap-3" aria-busy={control.isPending}>
-      {effective.deletion_pending && (
-        <p role="status" className="text-muted-foreground text-sm">
-          {t("deletionPending")}
-        </p>
-      )}
-      {control.lastError && (
-        <p role="alert" className="text-destructive text-sm">
-          {t(`errors.${control.lastError}`)}
-        </p>
-      )}
-      {control.needsRecheck && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-muted-foreground text-sm">
-            {t("recheckRequired")}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={control.isPending}
-            onClick={() => void control.recheck()}
-          >
-            {t("recheck")}
-          </Button>
-        </div>
-      )}
-      <div className="flex flex-wrap gap-2">
+    <>
+      <UploadRowActions>
         {!effective.deletion_pending && (
           <>
             <Button
@@ -135,12 +113,17 @@ function SessionControls({
         >
           <AlertDialogTrigger asChild>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               disabled={disabled}
-              className="text-destructive"
+              className="text-destructive hover:text-destructive"
             >
-              {t(effective.deletion_pending ? "continueDelete" : "delete")}
+              <Trash2 aria-hidden />
+              <span
+                className={cn(!effective.deletion_pending && "max-sm:sr-only")}
+              >
+                {t(effective.deletion_pending ? "continueDelete" : "delete")}
+              </span>
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -186,22 +169,40 @@ function SessionControls({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
-      {!effective.deletion_pending && publicationDenied && (
-        <p className="text-muted-foreground text-xs">
-          {t("publishUnavailable")}
-        </p>
-      )}
-      {!categoryGroups && !effective.deletion_pending && (
-        <p className="text-muted-foreground text-xs">
-          {t("categoriesUnavailable")}
-        </p>
-      )}
-      {control.isPending && (
-        <p role="status" className="text-muted-foreground text-sm">
-          {t(control.pendingIntent === "delete" ? "deleting" : "pending")}
-        </p>
-      )}
+      </UploadRowActions>
+      <UploadRowNotes>
+        {effective.deletion_pending && (
+          <p role="status">{t("deletionPending")}</p>
+        )}
+        {control.lastError && (
+          <p role="alert" className="text-destructive">
+            {t(`errors.${control.lastError}`)}
+          </p>
+        )}
+        {control.needsRecheck && (
+          <>
+            <p>{t("recheckRequired")}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={control.isPending}
+              onClick={() => void control.recheck()}
+            >
+              {t("recheck")}
+            </Button>
+          </>
+        )}
+        {!effective.deletion_pending &&
+          effective.status !== "published" &&
+          publicationDenied && (
+            <p className="text-muted-foreground">{t("publishUnavailable")}</p>
+          )}
+        {control.isPending && (
+          <p role="status">
+            {t(control.pendingIntent === "delete" ? "deleting" : "pending")}
+          </p>
+        )}
+      </UploadRowNotes>
       <ModelEditSheet
         open={editing}
         onOpenChange={(open) => {
@@ -214,6 +215,6 @@ function SessionControls({
         canSubmit={control.canAct && !effective.deletion_pending}
         error={control.lastError}
       />
-    </div>
+    </>
   );
 }

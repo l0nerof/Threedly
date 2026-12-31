@@ -1,61 +1,73 @@
 import { type Locator, type Page, expect } from "@playwright/test";
-import { BasePage } from "./base.page";
+import { ListPage } from "./list.page";
 
-export class CatalogPage extends BasePage {
-  readonly heading: Locator;
-  readonly searchInput: Locator;
-  readonly mobileFiltersButton: Locator;
-  readonly filtersPanel: Locator;
-  readonly activeFilters: Locator;
+export class CatalogPage extends ListPage {
+  /** The filters beside the list, where the screen has room for them. */
+  private readonly panel: Locator;
 
   constructor(page: Page) {
-    super(page);
-    this.heading = page.getByRole("heading", {
-      level: 1,
-      name: /3D-моделі|3D models/i,
+    super(page, {
+      pathname: "/ua/catalog",
+      search: "Пошук у каталозі",
+      results: "Моделі каталогу",
     });
-    this.searchInput = page.getByRole("textbox", {
-      name: /Пошук у каталозі|Search catalog/i,
+    this.panel = page.getByRole("complementary", {
+      name: "Фільтри",
+      exact: true,
     });
-    this.mobileFiltersButton = page.getByRole("button", {
-      name: /^Фільтри$|^Filters$/i,
+  }
+
+  /** Puts a tick in the panel, or takes it off. */
+  async tick(name: string) {
+    await this.tickBox(name).click();
+  }
+
+  async expectTicked(name: string, state: boolean | "mixed" = true) {
+    await expect(this.tickBox(name)).toHaveAttribute(
+      "aria-checked",
+      String(state),
+    );
+  }
+
+  private tickBox(name: string) {
+    return this.panel.getByRole("checkbox", { name, exact: true });
+  }
+
+  /** A model that the member has not saved yet. */
+  async findUnsaved() {
+    const heart = this.page.getByRole("button", {
+      name: "Додати в улюблені",
+      exact: true,
+      disabled: false,
     });
-    this.filtersPanel = page.getByLabel(/Фільтри|Filters/i);
-    this.activeFilters = page.getByLabel(/Активні фільтри|Active filters/i);
+    return this.cards
+      .filter({ has: heart })
+      .first()
+      .getByRole("heading")
+      .innerText();
   }
 
-  async open(pathname = "/ua/catalog") {
-    await this.goto(pathname);
+  heartOf(title: string): Locator {
+    return this.cards
+      .filter({ has: this.page.getByRole("heading", { name: title }) })
+      .locator("[aria-pressed]");
   }
 
-  async expectLoaded() {
-    await this.expectPathname("/ua/catalog");
-    await expect(this.heading).toHaveCount(1);
-    await expect(this.searchInput).toBeVisible();
+  /** With the mouse on it a card shows its model in 3D, and only then. */
+  async expectLiveCover(index: number) {
+    const card = this.cards.nth(index);
+    const live = this.page.locator("[data-live] canvas");
+    await card.hover();
+    await expect(card.locator("[data-live] canvas")).toBeVisible();
+    await expect(live).toHaveCount(1);
   }
 
-  async expectDesktopSidebarVisible() {
-    await expect(this.filtersPanel.first()).toBeVisible();
+  async expectNoLiveCover() {
+    await expect(this.page.locator("[data-live]")).toHaveCount(0);
   }
 
-  async openMobileFilters() {
-    await this.mobileFiltersButton.click();
-  }
-
-  async expectMobileFiltersOpen() {
-    const dialog = this.page.getByRole("dialog");
-
-    await expect(dialog).toBeVisible();
-    await expect(
-      dialog.getByRole("heading", { name: /Фільтри|Filters/i }).first(),
-    ).toBeVisible();
-  }
-
-  async expectActiveCategoryChip(label: string | RegExp) {
-    const chipName = typeof label === "string" ? new RegExp(label, "i") : label;
-
-    await expect(
-      this.activeFilters.getByRole("button", { name: chipName }),
-    ).toBeVisible();
+  /** A single group or category in the address gives the page its title. */
+  async expectLoaded(title = "Каталог") {
+    await super.expectLoaded(title);
   }
 }

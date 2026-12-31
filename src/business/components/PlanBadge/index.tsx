@@ -1,5 +1,8 @@
 import { PLAN_BADGE_COLORS } from "@/src/business/constants/catalogConfig";
-import type { MarketplacePlanKey } from "@/src/business/constants/plans";
+import {
+  type MarketplacePlanKey,
+  PLAN_LABELS,
+} from "@/src/business/constants/plans";
 import { Badge } from "@/src/shared/components/Badge/index";
 import { cn } from "@/src/shared/utils/cn";
 
@@ -13,13 +16,9 @@ function PlanBadge({ plan, label, className }: PlanBadgeProps) {
   return (
     <Badge
       variant="outline"
-      className={cn(
-        "tracking-wide uppercase",
-        PLAN_BADGE_COLORS[plan],
-        className,
-      )}
+      className={cn("font-mono", PLAN_BADGE_COLORS[plan], className)}
     >
-      {label ?? plan}
+      {label ?? PLAN_LABELS[plan]}
     </Badge>
   );
 }

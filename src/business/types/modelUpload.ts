@@ -2,6 +2,7 @@ import type {
   modelCoverImageMimeTypeExtensions,
   modelPreviewExtensions,
   modelUploadExtensions,
+  viewableModelExtensions,
 } from "@/src/business/constants/modelUpload";
 import type { modelUploadMetadataSchema } from "@/src/business/schemas/modelUpload";
 import type { z } from "zod";
@@ -9,6 +10,8 @@ import type { z } from "zod";
 export type ModelUploadExtension = (typeof modelUploadExtensions)[number];
 
 export type ModelPreviewExtension = (typeof modelPreviewExtensions)[number];
+
+export type ViewableModelExtension = (typeof viewableModelExtensions)[number];
 
 export type ModelCoverImageMimeType =
   keyof typeof modelCoverImageMimeTypeExtensions;

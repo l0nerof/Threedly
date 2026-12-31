@@ -18,7 +18,6 @@ import {
   it,
   render,
   screen,
-  within,
 } from "../fixtures";
 import {
   type MatchMediaController,
@@ -66,6 +65,8 @@ let media: MatchMediaController;
 beforeEach(() => {
   resetLibraryMocks();
   media = installMatchMediaMock();
+  // jsdom lays nothing out and has no such method.
+  Element.prototype.scrollIntoView = vi.fn();
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
@@ -122,9 +123,7 @@ describe("profile library tabs", () => {
         .getByRole("tab", { name: "Downloaded 1" })
         .getAttribute("aria-selected"),
     ).toBe("true");
-    expect(
-      screen.getByRole("tab", { name: "Favorite models 26" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Favorites 26" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Subscriptions 25" })).toBeTruthy();
     expect(
       screen
@@ -146,13 +145,17 @@ describe("profile library tabs", () => {
       }),
       LocaleCode.Ukrainian,
     );
-    expect(screen.getByText("Сторінка 1 з 2")).toBeTruthy();
+    expect(screen.getByText("Показано 1–24 із 26 моделей")).toBeTruthy();
     await act(async () =>
-      fireEvent.click(screen.getByRole("link", { name: "Далі" })),
+      fireEvent.click(screen.getByRole("link", { name: "Наступна сторінка" })),
     );
     expect(mocks.push).toHaveBeenCalledWith(
       "/ua/profile/library?view=grid&page=2",
       { scroll: false },
+    );
+    // The new page is read from its beginning.
+    expect(document.activeElement).toBe(
+      screen.getByRole("tabpanel", { name: "Завантажені 26" }),
     );
   });
 
@@ -166,10 +169,10 @@ describe("profile library tabs", () => {
     const rendered = renderTabs(library);
     expect(
       screen
-        .getByRole("tab", { name: "Favorite models 26" })
+        .getByRole("tab", { name: "Favorites 26" })
         .getAttribute("aria-selected"),
     ).toBe("true");
-    expect(screen.getByText("Page 2 of 2")).toBeTruthy();
+    expect(screen.getByText("Showing 25–26 of 26 models")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Library model 26" })).toBeTruthy();
     rendered.rerender(
       providers(
@@ -220,7 +223,7 @@ describe("profile library tabs", () => {
       }),
     );
     await act(async () =>
-      fireEvent.click(screen.getByRole("link", { name: "Previous" })),
+      fireEvent.click(screen.getByRole("link", { name: "Previous page" })),
     );
     expect(mocks.push).toHaveBeenCalledWith(
       "/en/profile/library?tab=favoriteModels",
@@ -245,7 +248,7 @@ describe("profile library tabs", () => {
     expect(mocks.push).not.toHaveBeenCalled();
     expect(
       screen
-        .getByRole("link", { name: "Previous" })
+        .getByRole("link", { name: "Previous page" })
         .getAttribute("aria-disabled"),
     ).toBe("true");
   });
@@ -292,38 +295,42 @@ describe("profile library tabs", () => {
     },
   );
 
-  it("renders a real designer card and its untruncated model count", () => {
-    renderTabs(
-      createLibraryFixture({
-        active_tab: "subscriptions",
-        followed_count: 1,
-        models: [],
-        designers: [libraryDesigner],
-      }),
-    );
-    expect(
-      screen.getByRole("link", { name: /library_studio/ }).getAttribute("href"),
-    ).toContain("/en/designers/library_studio");
-    expect(screen.getByText(/1,001|1001/)).toBeTruthy();
-  });
+  it.each([
+    [1, "%2Fprofile%2Flibrary%3Ftab%3Dsubscriptions"],
+    [2, "%2Fprofile%2Flibrary%3Ftab%3Dsubscriptions%26page%3D2"],
+  ])(
+    "leads to a followed designer from page %i and back to it, with their untruncated model count",
+    (current_page, from) => {
+      renderTabs(
+        createLibraryFixture({
+          active_tab: "subscriptions",
+          current_page,
+          total_pages: 2,
+          models: [],
+          designers: [libraryDesigner],
+        }),
+      );
+      expect(
+        screen
+          .getByRole("link", { name: "@library_studio" })
+          .getAttribute("href"),
+      ).toBe(`/en/designers/library_studio?from=${from}`);
+      expect(screen.getByText(/1,001|1001/)).toBeTruthy();
+    },
+  );
 });
 
 describe("profile library page", () => {
-  it("renders full header counts and the validated active page", async () => {
+  it("renders the full counts and the validated active page", async () => {
     await renderPage();
     expect(
       screen.getByRole("heading", { name: "My Library", level: 1 }),
     ).toBeTruthy();
-    expect(
-      within(screen.getByRole("group", { name: "Favorite models" })).getByText(
-        "26",
-      ),
-    ).toBeTruthy();
-    expect(
-      within(screen.getByRole("group", { name: "Subscriptions" })).getByText(
-        "25",
-      ),
-    ).toBeTruthy();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Downloaded 1",
+      "Favorites 26",
+      "Subscriptions 25",
+    ]);
     expect(screen.getByRole("link", { name: "Library model 1" })).toBeTruthy();
   });
 
@@ -336,11 +343,7 @@ describe("profile library page", () => {
     expect(
       screen.getByRole("heading", { name: "Моя бібліотека" }),
     ).toBeTruthy();
-    expect(
-      within(screen.getByRole("group", { name: "Улюблені моделі" })).getByText(
-        /1\s234/,
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Улюблені 1\s234$/ })).toBeTruthy();
     expect(
       screen
         .getByRole("link", { name: "Модель бібліотеки 1" })
@@ -356,7 +359,7 @@ describe("profile library page", () => {
         error: null,
       });
       await expect(renderPage(locale)).rejects.toThrow(
-        `Redirect: /${locale}/login`,
+        `Redirect: /${locale}/login?next=%2Fprofile%2Flibrary%3Ftab%3Ddownloaded%26page%3D1`,
       );
     },
   );

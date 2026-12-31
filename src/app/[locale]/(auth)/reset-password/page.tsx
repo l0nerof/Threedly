@@ -1,13 +1,15 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Link } from "@/src/i18n/routing";
+import { pageTitle } from "@/src/business/utils/pageTitle";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import AuthCard from "../components/AuthCard";
+import AuthPage from "../components/AuthPage";
 import ResetPasswordForm from "../components/ResetPasswordForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+export const generateMetadata = pageTitle("Auth.resetPassword");
 
 export default async function ResetPasswordPage({ params }: Props) {
   const { locale } = await params;
@@ -21,21 +23,12 @@ export default async function ResetPasswordPage({ params }: Props) {
   const t = await getTranslations("Auth.resetPassword");
 
   return (
-    <AuthCard
+    <AuthPage
       title={t("title")}
-      description={
-        <>
-          {t("description")}{" "}
-          <Link
-            href="/login"
-            className="text-primary hover:text-primary/80 underline underline-offset-4 transition-colors duration-300"
-          >
-            {t("backToLogin")}
-          </Link>
-        </>
-      }
+      description={t("description")}
+      link={{ href: "/login", label: t("backToLogin") }}
     >
       <ResetPasswordForm />
-    </AuthCard>
+    </AuthPage>
   );
 }

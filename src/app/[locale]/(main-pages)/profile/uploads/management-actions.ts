@@ -149,7 +149,7 @@ export async function fetchOwnedModelsPageAction(
                 client
                   .from("models")
                   .select(
-                    "id, creator_id, title_ua, title_en, status, deletion_pending, file_format, file_size_bytes, created_at, updated_at",
+                    "id, creator_id, slug, cover_image_path, title_ua, title_en, status, deletion_pending, file_format, file_size_bytes, created_at, updated_at",
                   )
                   .eq("creator_id", userId)
                   .order("created_at", { ascending: false })

@@ -11,7 +11,9 @@ export class NotFoundPage extends BasePage {
   }
 
   async expectLoaded() {
+    await expect(this.page.getByRole("banner")).toBeVisible();
     await expect(this.page.getByRole("main")).toBeVisible();
+    await expect(this.page.getByRole("contentinfo")).toBeVisible();
     await expect(
       this.page.getByRole("link", { name: /повернутися|back.to.home/i }),
     ).toBeVisible();

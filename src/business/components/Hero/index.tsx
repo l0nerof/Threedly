@@ -1,90 +1,139 @@
-import { Link } from "@/src/i18n/routing";
+import { fetchDesignersCount } from "@/src/app/[locale]/(main-pages)/designers/actions";
+import { catalogFormatValues } from "@/src/business/constants/catalogConfig";
+import { LocaleCode } from "@/src/business/constants/localization";
+import { LIVING_ROOM } from "@/src/business/constants/rooms";
+import { fetchCategoriesWithModels } from "@/src/business/queries/categories";
+import { fetchRoomModels } from "@/src/business/queries/roomModels";
+import { localizedName } from "@/src/business/utils/categories";
+import { loadOrNull } from "@/src/business/utils/loadOrNull";
+import { pluralForm } from "@/src/business/utils/pluralForm";
+import { Link, getPathname } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
-import ColorBends from "@/src/shared/components/ColorBends";
-import TextType from "@/src/shared/components/TextType";
-import { ArrowRight } from "lucide-react";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/src/shared/components/InputGroup";
+import { SearchIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Form from "next/form";
+import HeroScene, { type HeroPiece } from "./HeroScene";
 
-async function Hero() {
-  const t = await getTranslations("Hero");
+type HeroProps = {
+  locale: LocaleCode;
+};
+
+async function Hero({ locale }: HeroProps) {
+  const [t, catalogT, categories, designersCount, models] = await Promise.all([
+    getTranslations("Hero"),
+    getTranslations("Catalog"),
+    loadOrNull("the categories", fetchCategoriesWithModels()),
+    loadOrNull("the number of designers", fetchDesignersCount({})),
+    loadOrNull(
+      "the models of the room",
+      fetchRoomModels(LIVING_ROOM.pieces.map(({ slug }) => slug)),
+    ),
+  ]);
+
+  const countModels = (count: number) =>
+    catalogT("resultsArea.count", { count, form: pluralForm(count, locale) });
+  const modelsCount = categories?.reduce(
+    (total, category) => total + category.modelsCount,
+    0,
+  );
+  const facts = [
+    modelsCount && countModels(modelsCount),
+    designersCount &&
+      t("designers", {
+        count: designersCount,
+        form: pluralForm(designersCount, locale),
+      }),
+  ].filter(Boolean);
+  const pieces = LIVING_ROOM.pieces.map((piece): HeroPiece => {
+    const model = models?.find(({ slug }) => slug === piece.slug);
+    const category = categories?.find(({ slug }) => slug === piece.category);
+    if (!model) {
+      return {
+        ...piece,
+        title: category ? localizedName(category, locale) : t("scene.piece"),
+        href: `/catalog?category=${piece.category}`,
+        cover: `/demo/${piece.slug}.webp`,
+      };
+    }
+    return {
+      ...piece,
+      title: locale === LocaleCode.Ukrainian ? model.title_ua : model.title_en,
+      href: `/catalog/${model.slug}`,
+      cover: model.cover_image_path,
+      plan: model.minimum_plan,
+      author: model.creator?.username,
+    };
+  });
+  const quickFilters = [
+    { href: "/catalog?plans=free", label: t("freeModels") },
+    ...catalogFormatValues.map((format) => ({
+      href: `/catalog?formats=${format}`,
+      label: catalogT(`filters.format.options.${format}`),
+    })),
+  ];
 
   return (
-    <section className="bg-background text-foreground relative w-full overflow-hidden">
-      <div aria-hidden className="absolute inset-0">
-        <ColorBends
-          className="h-full w-full opacity-90"
-          mouseInfluence={0}
-          parallax={0}
-        />
-      </div>
+    <section aria-labelledby="hero-title">
+      <HeroScene pieces={pieces}>
+        {facts.length > 0 && (
+          <p className="text-muted-foreground font-mono text-sm">
+            {facts.join(" · ")}
+          </p>
+        )}
+        <h1
+          id="hero-title"
+          className="text-4xl leading-none text-balance sm:text-6xl lg:text-5xl xl:text-6xl"
+        >
+          {t.rich("title", {
+            nobr: (chunks) => (
+              <span className="whitespace-nowrap">{chunks}</span>
+            ),
+          })}
+        </h1>
+        <p className="text-muted-foreground max-w-md text-base text-pretty sm:text-lg">
+          {t("description")}
+        </p>
 
-      <div
-        aria-hidden
-        className="bg-background/55 absolute inset-x-[8%] top-1/2 h-96 -translate-y-1/2 rounded-full blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="bg-background/65 absolute inset-x-[18%] top-1/2 h-64 -translate-y-1/2 rounded-full blur-2xl"
-      />
-      <div
-        aria-hidden
-        className="via-background/55 to-background pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-b from-transparent"
-      />
+        <Form
+          action={getPathname({ href: "/catalog", locale })}
+          role="search"
+          className="pointer-events-auto w-full max-w-lg"
+        >
+          <InputGroup className="h-12 pr-1">
+            <InputGroupAddon className="pl-4 max-[360px]:hidden">
+              <SearchIcon aria-hidden className="size-5" />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              name="q"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder={catalogT("searchPlaceholder")}
+              aria-label={catalogT("searchLabel")}
+              className="h-full pr-1 pl-2.5 max-[360px]:pl-4"
+            />
+            <Button type="submit">{t("search")}</Button>
+          </InputGroup>
+        </Form>
 
-      <div className="relative z-10 container flex min-h-[80vh] flex-col items-center justify-center py-16 text-center sm:py-20">
-        <div className="border-border/50 bg-surface/38 flex w-full max-w-4xl flex-col items-center gap-6 rounded-4xl border px-6 py-10 backdrop-blur-md sm:px-10 sm:py-12">
-          <span className="bg-foreground/10 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
-            {t("badge")}
-          </span>
-
-          <div className="flex flex-col items-center gap-4">
-            <p className="text-primary text-xs font-medium tracking-[0.18em] uppercase">
-              {t("eyebrow")}
-            </p>
-
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-              {t("titleStart")}{" "}
-              <span className="font-serif italic">{t("titleAccent")}</span>{" "}
-              {t("titleEnd")}
-            </h1>
-
-            <p className="text-foreground/76 max-w-2xl text-base leading-7 sm:text-lg">
-              {t("description")}
-            </p>
-          </div>
-
-          <TextType
-            as="p"
-            className="text-foreground/72 max-w-2xl text-sm leading-7 sm:text-base"
-            text={[t("type.one"), t("type.two"), t("type.three")]}
-            typingSpeed={45}
-            deletingSpeed={25}
-            pauseDuration={1700}
-            showCursor
-          />
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="group rounded-full px-6 transition-all duration-300 hover:scale-[1.01]"
-            >
-              <Link href="/catalog">
-                {t("primaryCta")}
-                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="secondary"
-              className="rounded-full px-6 transition-all duration-300 hover:scale-[1.01]"
-            >
-              <Link href="#how-it-works">{t("secondaryCta")}</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
+        <ul
+          aria-label={t("quickFilters")}
+          className="pointer-events-auto flex flex-wrap gap-2"
+        >
+          {quickFilters.map(({ href, label }) => (
+            <li key={href}>
+              <Button asChild variant="outline" size="sm">
+                <Link href={href}>{label}</Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </HeroScene>
     </section>
   );
 }

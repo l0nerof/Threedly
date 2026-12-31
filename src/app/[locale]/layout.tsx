@@ -6,26 +6,25 @@ import { routing } from "@/src/i18n/routing";
 import { Toaster } from "@/src/shared/components/Sonner";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
+import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NavigationGuardProvider } from "nextjs-nav-guard";
 import { ReactNode } from "react";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin", "cyrillic"],
 });
 
-const sourceSerif = Source_Serif_4({
-  variable: "--font-serif",
-  subsets: ["latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin", "cyrillic"],
 });
 
 type Props = {
@@ -35,8 +34,8 @@ type Props = {
 
 const metadataByLocale: Record<LocaleCode, Metadata> = {
   [LocaleCode.Ukrainian]: {
-    title: "Threedly - 3D моделі для дизайнерів",
-    description: "Знайдіть найкращі 3D моделі для ваших проектів",
+    title: "Threedly - 3D-моделі для дизайнерів",
+    description: "Знайдіть найкращі 3D-моделі для ваших проєктів",
   },
   [LocaleCode.English]: {
     title: "Threedly - 3D models for designers",
@@ -68,12 +67,17 @@ export default async function RootLayout({ children, params }: Props) {
   // Providing all messages to the client
   // side is the easiest way to get started
   const messages = await getMessages();
+  const t = await getTranslations("Toasts");
 
   return (
-    <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} relative w-full antialiased`}
-      >
+    <html
+      // The locale is "ua", while the language's code is "uk".
+      lang={locale === LocaleCode.Ukrainian ? "uk" : locale}
+      // The padding keeps anchors and focused elements clear of the fixed header.
+      className={`${geistSans.variable} ${geistMono.variable} scroll-pt-20`}
+      suppressHydrationWarning
+    >
+      <body className="relative w-full antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -84,7 +88,7 @@ export default async function RootLayout({ children, params }: Props) {
             <NextIntlClientProvider messages={messages}>
               <NavigationGuardProvider>
                 {children}
-                <Toaster />
+                <Toaster containerAriaLabel={t("label")} />
               </NavigationGuardProvider>
             </NextIntlClientProvider>
           </QueryProvider>

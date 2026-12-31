@@ -3,7 +3,9 @@ import { BasePage } from "./base.page";
 
 export class PricingPage extends BasePage {
   readonly heading: Locator;
-  readonly pricingCards: Locator;
+  /** Stops the cubes that stand for the downloads, and starts them again. */
+  readonly motionButton: Locator;
+  private readonly plans: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -11,7 +13,10 @@ export class PricingPage extends BasePage {
       level: 1,
       name: /оберіть/i,
     });
-    this.pricingCards = page.locator('[data-slot="card"]');
+    this.motionButton = page.getByRole("button", { name: / рух фонів$/ });
+    this.plans = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { level: 2 }) });
   }
 
   async open() {
@@ -21,10 +26,20 @@ export class PricingPage extends BasePage {
   async expectLoaded() {
     await this.expectPathname("/ua/pricing");
     await expect(this.heading).toBeVisible();
-    await expect(this.pricingCards).toHaveCount(3);
+    await expect(this.plans).toHaveCount(3);
   }
 
-  async expectFaqVisible() {
-    await expect(this.page.locator('[data-slot="accordion"]')).toBeVisible();
+  async expectCubesMotion(isMoving: boolean) {
+    await this.expectDrawingMotion(
+      isMoving,
+      this.page.getByRole("main").locator("canvas").first(),
+    );
+  }
+
+  async openAnswer(question: string) {
+    await this.page
+      .getByRole("region", { name: "Часті запитання", exact: true })
+      .getByRole("button", { name: question, exact: true })
+      .click();
   }
 }

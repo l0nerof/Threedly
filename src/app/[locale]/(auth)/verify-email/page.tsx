@@ -1,18 +1,26 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Link } from "@/src/i18n/routing";
+import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref, readReturnPath } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import AuthCard from "../components/AuthCard";
+import AuthPage from "../components/AuthPage";
 import VerifyEmailForm from "../components/VerifyEmailForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{
+    email?: string;
+    from?: string;
+    next?: string | string[];
+  }>;
 };
+
+export const generateMetadata = pageTitle("Auth.verifyEmail");
 
 export default async function VerifyEmailPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { email } = await searchParams;
+  const query = await searchParams;
+  const next = readReturnPath(query.next);
 
   if (!isLocaleCode(locale)) {
     notFound();
@@ -23,21 +31,16 @@ export default async function VerifyEmailPage({ params, searchParams }: Props) {
   const t = await getTranslations("Auth.verifyEmail");
 
   return (
-    <AuthCard
+    <AuthPage
       title={t("title")}
-      description={
-        <>
-          {t("description")}{" "}
-          <Link
-            href="/signup"
-            className="text-primary hover:text-primary/80 underline underline-offset-4 transition-colors duration-300"
-          >
-            {t("backToSignup")}
-          </Link>
-        </>
-      }
+      description={t("description")}
+      link={{ href: authHref("/signup", { next }), label: t("backToSignup") }}
     >
-      <VerifyEmailForm initialEmail={email ?? ""} />
-    </AuthCard>
+      <VerifyEmailForm
+        initialEmail={query.email ?? ""}
+        isCodeSent={query.from !== "login"}
+        next={next}
+      />
+    </AuthPage>
   );
 }

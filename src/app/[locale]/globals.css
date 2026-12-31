@@ -3,162 +3,176 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * «Вʼюпорт» (viewport), a design direction: see docs/design-direction.md. The
+ * site looks like a 3D editor: ink and mist, thin lines, figures in mono and
+ * one selection orange. The neutrals are cold because most furniture is warm.
+ */
 :root {
-  --background: oklch(0.9383 0.0042 236.4993);
-  --foreground: oklch(0.3211 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.3211 0 0);
-  --surface: oklch(0.995 0.001 247.8389);
-  --surface-foreground: oklch(0.3211 0 0);
-  --surface-elevated: oklch(1 0 0);
-  --surface-muted: oklch(0.952 0.005 247.8389);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.3211 0 0);
-  --primary: oklch(0.6397 0.172 36.4421);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.918 0.006 258.3257);
-  --secondary-foreground: oklch(0.3211 0 0);
-  --muted: oklch(0.9846 0.0017 247.8389);
-  --muted-foreground: oklch(0.551 0.0234 264.3637);
-  --accent: oklch(0.9119 0.0222 243.8174);
-  --accent-foreground: oklch(0.3791 0.1378 265.5222);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.855 0.006 247.8822);
-  --input: oklch(0.91 0.005 264.542);
-  --ring: oklch(0.6397 0.172 36.4421);
-  --chart-1: oklch(0.7156 0.0605 248.6845);
-  --chart-2: oklch(0.7875 0.0917 35.9616);
-  --chart-3: oklch(0.5778 0.0759 254.1573);
-  --chart-4: oklch(0.5016 0.0849 259.4902);
-  --chart-5: oklch(0.4241 0.0952 264.0306);
-  --sidebar: oklch(0.903 0.0046 258.3257);
-  --sidebar-foreground: oklch(0.3211 0 0);
-  --sidebar-primary: oklch(0.6397 0.172 36.4421);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.9119 0.0222 243.8174);
-  --sidebar-accent-foreground: oklch(0.3791 0.1378 265.5222);
-  --sidebar-border: oklch(0.9276 0.0058 264.5313);
-  --sidebar-ring: oklch(0.6397 0.172 36.4421);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --background: #ebeff3;
+  --foreground: #181c20;
+  --card: #f8fafd;
+  --card-foreground: #181c20;
+  --surface: #f8fafd;
+  --surface-foreground: #181c20;
+  --surface-elevated: #fcfdff;
+  --surface-muted: #e5eaee;
+  --popover: #fafcfe;
+  --popover-foreground: #181c20;
+  /* What can be pressed stands out of what it lies on, and more so under the
+     pointer. What is written into lies deeper. Labels have no fill. */
+  --control: #fdfeff;
+  --control-hover: #e3e8ed;
+  --field: #fafcfd;
+  /* The selection orange fills buttons and marks what is picked. Text takes
+     --primary-text, which keeps AA contrast (see text-primary). */
+  --primary: #ff6a2b;
+  --primary-hover: #ff7d45;
+  --primary-foreground: #1b0f08;
+  --primary-text: #a83a08;
+  --secondary: #e2e6eb;
+  --secondary-foreground: #181c20;
+  --muted: #dbe0e5;
+  --muted-foreground: #53595f;
+  --accent: #e2e6eb;
+  --accent-foreground: #181c20;
+  --destructive: #b3261e;
+  --destructive-foreground: #fafcfd;
+  --border: rgb(24 28 32 / 0.12);
+  --input: rgb(24 28 32 / 0.2);
+  --ring: #d9480f;
+  --overlay: rgb(24 28 32 / 0.4);
+  /* The inside of a viewport: what a model stands in front of, and the light
+     behind it (see bg-studio). */
+  --stage: #d8dde3;
+  --stage-light: #eef1f5;
+  --stage-edge: #c9ced4;
+  /* The three axes of the editor. They also tell the three plans apart. */
+  --axis-x: #d64045;
+  --axis-y: #3f9a5c;
+  --axis-z: #3b6fe0;
+  --tone-red: #f6dcd9;
+  --tone-blue: #d9e4f7;
+  --tone-yellow: #efe6c8;
+  --tone-green: #d6ead9;
+  --logo-tile: #22272c;
+  --radius: 0.5rem;
+  --shadow-2xs: 0 1px 1px rgb(24 28 32 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(24 28 32 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(24 28 32 / 0.08);
+  --shadow: 0 2px 8px -2px rgb(24 28 32 / 0.12);
+  --shadow-md: 0 4px 14px -4px rgb(24 28 32 / 0.16);
+  --shadow-lg: 0 12px 32px -12px rgb(24 28 32 / 0.24);
+  --shadow-xl: 0 20px 56px -16px rgb(24 28 32 / 0.3);
+  --shadow-2xl: 0 28px 72px -20px rgb(24 28 32 / 0.36);
+  /* The light along the top of the accent's button; what makes the other
+     buttons stand out, and the fields lie deeper. */
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --control-edge: 0 1px 2px rgb(24 28 32 / 0.12);
+  --field-edge: inset 0 1px 2px rgb(24 28 32 / 0.07);
+  /* A 3D stage: the clay look, the wires over their solid, the floor's grid.
+     The lamps of a room are off by day. */
+  --stage-clay: #ced1d4;
+  --stage-solid: #c4cad0;
+  --stage-wire: #383e44;
+  --stage-grid: #6c7278;
+  --stage-lamp: #000000;
+  /* A cube for each download: one that is left, used up, under the pointer. */
+  --cube-plain-top: #c8ced5;
+  --cube-plain-left: #adb3bb;
+  --cube-plain-right: #959ca3;
+  --cube-used-top: #ff8f5c;
+  --cube-used-left: #e65a1f;
+  --cube-used-right: #c24a16;
+  --cube-hot-top: #ffc3a5;
+  --cube-hot-left: #efa07b;
+  --cube-hot-right: #d98a66;
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
   /* Plan badge colors */
-  --plan-free-text: #2e7d32;
-  --plan-free-bg: #e8f5e9;
-  --plan-pro-text: #e65100;
-  --plan-pro-bg: #fff3e0;
-  --plan-max-text: #6a1b9a;
-  --plan-max-bg: #f3e5f5;
-
-  /* Format badge colors */
-  --format-glb-text: #1565c0;
-  --format-glb-bg: #e3f2fd;
-  --format-fbx-text: #880e4f;
-  --format-fbx-bg: #fce4ec;
-  --format-obj-text: #283593;
-  --format-obj-bg: #e8eaf6;
+  --plan-free-text: #1f6b3d;
+  --plan-free-bg: #d6ead9;
+  --plan-pro-text: #2450a8;
+  --plan-pro-bg: #d9e4f7;
+  --plan-max-text: #a3282c;
+  --plan-max-bg: #f6dcd9;
 }
 
 .dark {
-  --background: oklch(0.12 0 0);
-  --foreground: oklch(0.9219 0 0);
-  --card: oklch(0.18 0 0);
-  --card-foreground: oklch(0.9219 0 0);
-  --surface: oklch(0.18 0 0);
-  --surface-foreground: oklch(0.9219 0 0);
-  --surface-elevated: oklch(0.22 0 0);
-  --surface-muted: oklch(0.24 0 0);
-  --popover: oklch(0.2 0 0);
-  --popover-foreground: oklch(0.9219 0 0);
-  --primary: oklch(0.62 0.16 36.4421);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.22 0 0);
-  --secondary-foreground: oklch(0.9219 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.7155 0 0);
-  --accent: oklch(0.26 0 0);
-  --accent-foreground: oklch(0.9219 0 0);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.28 0 0);
-  --input: oklch(0.28 0 0);
-  --ring: oklch(0.62 0.16 36.4421);
-  --chart-1: oklch(0.72 0 0);
-  --chart-2: oklch(0.7 0.12 36.4421);
-  --chart-3: oklch(0.6 0 0);
-  --chart-4: oklch(0.5 0 0);
-  --chart-5: oklch(0.4 0 0);
-  --sidebar: oklch(0.18 0 0);
-  --sidebar-foreground: oklch(0.9219 0 0);
-  --sidebar-primary: oklch(0.62 0.16 36.4421);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.24 0 0);
-  --sidebar-accent-foreground: oklch(0.9219 0 0);
-  --sidebar-border: oklch(0.28 0 0);
-  --sidebar-ring: oklch(0.62 0.16 36.4421);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
-  --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl:
-    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --background: #0a1117;
+  --foreground: #e9edf1;
+  --card: #131a21;
+  --card-foreground: #e9edf1;
+  --surface: #131a21;
+  --surface-foreground: #e9edf1;
+  --surface-elevated: #1a2229;
+  --surface-muted: #0e151c;
+  --popover: #181f26;
+  --popover-foreground: #e9edf1;
+  --control: #272f38;
+  --control-hover: #39434c;
+  --field: #080e14;
+  --primary: #ff7a3d;
+  --primary-hover: #ff8f5c;
+  --primary-foreground: #1b0f08;
+  --primary-text: #ff9a6b;
+  --secondary: #272f38;
+  --secondary-foreground: #e9edf1;
+  --muted: #232b33;
+  --muted-foreground: #a8b0b7;
+  --accent: #272f38;
+  --accent-foreground: #e9edf1;
+  --destructive: #ff9b93;
+  --destructive-foreground: #1b0f08;
+  --border: rgb(233 237 241 / 0.1);
+  --input: rgb(233 237 241 / 0.18);
+  --ring: #ff9a6b;
+  --overlay: rgb(1 3 6 / 0.7);
+  --stage: #161d24;
+  --stage-light: #272f37;
+  --stage-edge: #2d353d;
+  --axis-x: #f0666b;
+  --axis-y: #63c386;
+  --axis-z: #6f9dff;
+  --tone-red: #3a2326;
+  --tone-blue: #212f4d;
+  --tone-yellow: #38311f;
+  --tone-green: #1f3527;
+  --logo-tile: #2f3840;
+  --shadow-2xs: 0 1px 1px rgb(1 3 6 / 0.3);
+  --shadow-xs: 0 1px 2px rgb(1 3 6 / 0.35);
+  --shadow-sm: 0 1px 3px rgb(1 3 6 / 0.4);
+  --shadow: 0 2px 8px -2px rgb(1 3 6 / 0.45);
+  --shadow-md: 0 6px 18px -6px rgb(1 3 6 / 0.55);
+  --shadow-lg: 0 14px 36px -12px rgb(1 3 6 / 0.65);
+  --shadow-xl: 0 24px 64px -16px rgb(1 3 6 / 0.75);
+  --shadow-2xl: 0 32px 80px -20px rgb(1 3 6 / 0.8);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.28);
+  --control-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --field-edge: inset 0 1px 2px rgb(1 3 6 / 0.5);
+  --stage-clay: #c1c4c8;
+  --stage-solid: #272f37;
+  --stage-wire: #c5cbd2;
+  --stage-grid: #959ca4;
+  --stage-lamp: #ffcf9c;
+  --cube-plain-top: #535d67;
+  --cube-plain-left: #38414b;
+  --cube-plain-right: #273038;
+  --cube-used-top: #ff9a6b;
+  --cube-used-left: #e0652c;
+  --cube-used-right: #b84e1e;
+  --cube-hot-top: #cf9276;
+  --cube-hot-left: #94624a;
+  --cube-hot-right: #744934;
 
   /* Plan badge colors */
-  --plan-free-text: #4caf50;
-  --plan-free-bg: #1b2e1c;
-  --plan-pro-text: #ff8a50;
-  --plan-pro-bg: #2e1a0e;
-  --plan-max-text: #ce93d8;
-  --plan-max-bg: #2a1230;
-
-  /* Format badge colors */
-  --format-glb-text: #64b5f6;
-  --format-glb-bg: #0d2137;
-  --format-fbx-text: #f48fb1;
-  --format-fbx-bg: #2a0d1a;
-  --format-obj-text: #9fa8da;
-  --format-obj-bg: #111827;
+  --plan-free-text: #7fd69a;
+  --plan-free-bg: #1f3527;
+  --plan-pro-text: #8fb4ff;
+  --plan-pro-bg: #212f4d;
+  --plan-max-text: #ff8b8b;
+  --plan-max-bg: #3a2326;
 }
 
 @theme inline {
@@ -172,8 +186,14 @@
   --color-surface-muted: var(--surface-muted);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-field: var(--field);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  /* text-primary only: red text that keeps AA contrast in both themes. */
+  --text-color-primary: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -185,19 +205,19 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
+  --color-stage: var(--stage);
+  --color-stage-edge: var(--stage-edge);
+  --color-stage-grid: var(--stage-grid);
+  --color-stage-wire: var(--stage-wire);
+  --color-axis-x: var(--axis-x);
+  --color-axis-y: var(--axis-y);
+  --color-axis-z: var(--axis-z);
+  --color-tone-red: var(--tone-red);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-yellow: var(--tone-yellow);
+  --color-tone-green: var(--tone-green);
+  --color-logo-tile: var(--logo-tile);
 
   /* Plan badge tokens */
   --color-plan-free-text: var(--plan-free-text);
@@ -207,22 +227,17 @@
   --color-plan-max-text: var(--plan-max-text);
   --color-plan-max-bg: var(--plan-max-bg);
 
-  /* Format badge tokens */
-  --color-format-glb-text: var(--format-glb-text);
-  --color-format-glb-bg: var(--format-glb-bg);
-  --color-format-fbx-text: var(--format-fbx-text);
-  --color-format-fbx-bg: var(--format-fbx-bg);
-  --color-format-obj-text: var(--format-obj-text);
-  --color-format-obj-bg: var(--format-obj-bg);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
 
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Controls take lg, cards 2xl, panels 3xl: what is inside is rounder less. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -232,6 +247,13 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --shadow-control: var(--control-edge);
+  --shadow-field: var(--field-edge);
+
+  --inset-shadow-edge: var(--edge);
+
+  /* Quick at first, then it settles. */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -241,6 +263,57 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Pages set only a heading's size. */
+  h1,
+  h2 {
+    @apply font-semibold tracking-tight;
+  }
+  /* Only a link to a place on the same page scrolls smoothly. Always on, it
+     would also glide through every page that opens, and on Back. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(a[href^="#"]:not([href="#"]):is(:hover, :focus)) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* The backdrop of a photo studio: the light falls behind what stands there. */
+@utility bg-studio {
+  background-color: var(--stage);
+  background-image: radial-gradient(
+    var(--studio-size, 75% 70%) at var(--studio-at, 50% 48%),
+    var(--stage-light),
+    var(--stage)
+  );
+}
+
+/* The corners that a 3D editor marks the selected object with. */
+@utility selection-corners {
+  --corner: 0.875rem;
+  background-image:
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0),
+    linear-gradient(currentColor 0 0), linear-gradient(currentColor 0 0);
+  background-position:
+    0 0,
+    0 0,
+    100% 0,
+    100% 0,
+    0 100%,
+    0 100%,
+    100% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-size:
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner),
+    var(--corner) 2px,
+    2px var(--corner);
 }
 
 @utility container {

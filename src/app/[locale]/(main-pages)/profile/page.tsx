@@ -1,23 +1,56 @@
+import RenderRegion from "@/src/business/components/RenderRegion";
+import { CARD, CARD_LINK } from "@/src/business/constants/cards";
 import { PLAN_LABELS } from "@/src/business/constants/plans";
+import { intlLocale } from "@/src/business/utils/intlLocale";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref } from "@/src/business/utils/returnPath";
 import { Link } from "@/src/i18n/routing";
-import { Badge } from "@/src/shared/components/Badge";
 import { Button } from "@/src/shared/components/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/shared/components/Card";
-import { Separator } from "@/src/shared/components/Separator";
+import { cn } from "@/src/shared/utils/cn";
+import { ArrowUpRight, Heart, type LucideIcon, UploadIcon } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { fetchProfileOverviewData } from "./actions";
+import ProfileError from "./components/ProfileError";
+import ProfileHeader from "./components/ProfileHeader";
+import QuotaCubes from "./components/QuotaCubes";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+export const generateMetadata = pageTitle("Profile.overview");
+
+type CountCardProps = {
+  href: string;
+  icon: LucideIcon;
+  label: string;
+  value: string;
+};
+
+/** How many there are, as the way to them. */
+function CountCard({ href, icon: Icon, label, value }: CountCardProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn(
+        "bg-surface relative flex items-center gap-3 rounded-2xl border p-5",
+        CARD,
+      )}
+    >
+      <Icon aria-hidden className="text-muted-foreground size-4" />
+      <Link href={href} className={cn("text-sm font-medium", CARD_LINK)}>
+        {label}
+      </Link>
+      <span className="ml-auto text-2xl leading-none font-semibold tracking-tight tabular-nums">
+        {value}
+      </span>
+      <ArrowUpRight aria-hidden className="text-muted-foreground size-4" />
+    </div>
+  );
+}
 
 export default async function ProfilePage({ params }: Props) {
   const { locale } = await params;
@@ -34,148 +67,127 @@ export default async function ProfilePage({ params }: Props) {
   ]);
 
   if (!result.ok) {
-    if (result.error === "unauthorized") redirect(`/${locale}/login`);
+    if (result.error === "unauthorized")
+      redirect(`/${locale}${authHref("/login", { next: "/profile" })}`);
     return (
-      <section className="flex flex-col gap-6">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {t("overview.title")}
-        </h1>
-        <p role="alert" className="text-destructive text-sm">
-          {t(
-            result.error === "timeout"
-              ? "overview.loadTimeout"
-              : "overview.loadError",
-          )}
-        </p>
-        <Button asChild variant="outline" className="w-fit">
-          <Link href="/profile" prefetch={false}>
-            {t("overview.retry")}
-          </Link>
-        </Button>
-      </section>
+      <ProfileError
+        title={t("overview.title")}
+        message={t(
+          result.error === "timeout"
+            ? "overview.loadTimeout"
+            : "overview.loadError",
+        )}
+        retry={{ href: "/profile", label: t("overview.retry") }}
+      />
     );
   }
 
   const { overview } = result;
-  const numberFormatter = new Intl.NumberFormat(
-    locale === "ua" ? "uk-UA" : "en-US",
-  );
-  const remaining = Math.max(
-    overview.downloads_limit_monthly - overview.downloads_used_this_month,
-    0,
-  );
+  const { format } = new Intl.NumberFormat(intlLocale(locale));
+  const limit = overview.downloads_limit_monthly;
+  const used = overview.downloads_used_this_month;
+  const remaining = Math.max(limit - used, 0);
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <Badge variant="outline" className="rounded-full px-3 py-1">
-            {t("overview.planBadge", { plan: PLAN_LABELS[overview.plan_key] })}
-          </Badge>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {t("overview.title")}
-          </h1>
-        </div>
-
+    <section className="flex flex-col gap-5">
+      <ProfileHeader title={t("overview.title")}>
         <Button asChild>
           <Link href="/catalog">{t("overview.primaryCta")}</Link>
         </Button>
+      </ProfileHeader>
+
+      <section
+        aria-labelledby="quota-title"
+        className="bg-surface overflow-hidden rounded-2xl border xl:grid xl:grid-cols-[minmax(0,1fr)_21rem]"
+      >
+        <QuotaCubes limit={limit} used={used} />
+        <div className="flex flex-col gap-5 p-5 xl:col-start-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="quota-title" className="text-base">
+              {t("overview.quota.title")}
+            </h2>
+            <p className="text-muted-foreground font-mono text-sm whitespace-nowrap">
+              {t("overview.planBadge", {
+                plan: PLAN_LABELS[overview.plan_key],
+              })}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t("overview.stats.remaining.label")}
+            className="flex items-end gap-3"
+          >
+            <span className="text-6xl leading-[0.85] font-semibold tracking-tighter tabular-nums">
+              {format(remaining)}
+            </span>
+            <span className="flex flex-col text-sm">
+              <span className="font-medium">
+                {t("overview.stats.remaining.label")}
+              </span>
+              <span className="text-muted-foreground">
+                {t("overview.stats.remaining.of", { limit: format(limit) })}
+              </span>
+            </span>
+          </div>
+          <p
+            role="group"
+            aria-label={t("overview.stats.downloads.label")}
+            className="text-muted-foreground flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden className="bg-primary size-2 rounded-xs" />
+            {t("overview.stats.downloads.label")}{" "}
+            <span className="text-foreground ml-auto font-mono tabular-nums">
+              {format(used)}
+            </span>
+          </p>
+          <p className="text-muted-foreground mt-auto max-w-prose border-t pt-4 text-sm text-pretty">
+            {t("overview.quota.rules")}
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+        <CountCard
+          href="/profile/uploads"
+          icon={UploadIcon}
+          label={t("overview.stats.uploads.label")}
+          value={format(overview.published_uploads)}
+        />
+        <CountCard
+          href="/profile/library?tab=favoriteModels"
+          icon={Heart}
+          label={t("overview.stats.favorites.label")}
+          value={format(overview.favorite_models)}
+        />
       </div>
-      <Separator />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card
-          role="group"
-          aria-label={t("overview.stats.downloads.label")}
-          className="border-border/60 gap-3 rounded-2xl p-5 shadow-none"
-        >
-          <CardHeader className="p-0">
-            <CardDescription className="text-xs tracking-wide uppercase">
-              {t("overview.stats.downloads.label")}
-            </CardDescription>
-            <CardTitle className="text-3xl tracking-tight">
-              {numberFormatter.format(overview.downloads_used_this_month)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card
-          role="group"
-          aria-label={t("overview.stats.remaining.label")}
-          className="border-border/60 gap-3 rounded-2xl p-5 shadow-none"
-        >
-          <CardHeader className="p-0">
-            <CardDescription className="text-xs tracking-wide uppercase">
-              {t("overview.stats.remaining.label")}
-            </CardDescription>
-            <CardTitle className="text-3xl tracking-tight">
-              {numberFormatter.format(remaining)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card
-          role="group"
-          aria-label={t("overview.stats.uploads.label")}
-          className="border-border/60 gap-3 rounded-2xl p-5 shadow-none"
-        >
-          <CardHeader className="p-0">
-            <CardDescription className="text-xs tracking-wide uppercase">
-              {t("overview.stats.uploads.label")}
-            </CardDescription>
-            <CardTitle className="text-3xl tracking-tight">
-              {numberFormatter.format(overview.published_uploads)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-
-        <Card
-          role="group"
-          aria-label={t("overview.stats.favorites.label")}
-          className="border-border/60 gap-3 rounded-2xl p-5 shadow-none"
-        >
-          <CardHeader className="p-0">
-            <CardDescription className="text-xs tracking-wide uppercase">
-              {t("overview.stats.favorites.label")}
-            </CardDescription>
-            <CardTitle className="text-3xl tracking-tight">
-              {numberFormatter.format(overview.favorite_models)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="border-border/60 bg-muted/20 gap-4 rounded-2xl p-5 shadow-none">
-          <CardHeader className="p-0">
-            <CardTitle>{t("overview.continue.title")}</CardTitle>
-            <CardDescription className="leading-6">
+      <section
+        aria-labelledby="continue-title"
+        data-region-track
+        className="bg-studio overflow-clip rounded-2xl border"
+      >
+        <RenderRegion
+          scene="sofas"
+          sizes="(min-width: 1024px) 1100px, 100vw"
+          regionClassName="h-3/4 w-1/4"
+          isRoaming
+          className="relative mt-4 h-46"
+        />
+        <div className="flex flex-col gap-2 p-5">
+          <h2 id="continue-title" className="text-xl text-balance">
+            {t("overview.continue.title")}
+          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground max-w-md text-sm text-pretty">
               {t("overview.continue.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+            </p>
             <Button asChild variant="outline">
               <Link href="/profile/library">{t("overview.continue.cta")}</Link>
             </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/60 gap-4 rounded-2xl p-5 shadow-none">
-          <CardHeader className="p-0">
-            <CardTitle>{t("overview.quota.title")}</CardTitle>
-            <CardDescription className="leading-6">
-              {t("overview.quota.description", {
-                limit: numberFormatter.format(overview.downloads_limit_monthly),
-              })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <p className="text-muted-foreground text-sm leading-6">
-              {t("overview.quota.rules")}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }

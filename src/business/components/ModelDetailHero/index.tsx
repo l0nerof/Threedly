@@ -1,58 +1,75 @@
-import ModelCardShell from "@/src/business/components/ModelCardShell";
-import { PLAN_BADGE_COLORS } from "@/src/business/constants/catalogConfig";
+import PlanBadge from "@/src/business/components/PlanBadge";
+import { PLAN_LABELS } from "@/src/business/constants/plans";
 import type { CatalogPlanKey } from "@/src/business/types/catalog";
-import { Info } from "lucide-react";
+import { cn } from "@/src/shared/utils/cn";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-type Props = {
+type ModelDetailHeroProps = {
   title: string;
+  description: string | null;
   plan: CatalogPlanKey;
-  format: string | null;
+  /** The model in 3D, or its cover. */
   media: ReactNode;
-  meta?: ReactNode;
-  actions: ReactNode;
-  specificationsTitle: string;
-  planInfo: string;
+  mediaClassName?: string;
+  /** Where the model is in the catalog. */
+  path?: ReactNode;
+  files: ReactNode;
+  /** Who made the model, how to get it and what it is. */
+  children: ReactNode;
 };
 
-export default function ModelDetailHero({
+/** A model on its own page: a viewport, and an inspector beside it. */
+function ModelDetailHero({
   title,
+  description,
   plan,
-  format,
   media,
-  meta,
-  actions,
-  specificationsTitle,
-  planInfo,
-}: Props) {
+  mediaClassName,
+  path,
+  files,
+  children,
+}: ModelDetailHeroProps) {
+  const t = useTranslations("ModelPage.files");
+
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[5fr_3fr]">
-      <div className="bg-muted relative min-h-[480px] overflow-hidden rounded-2xl">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
+      <div
+        className={cn(
+          "bg-studio relative h-[min(28rem,70svh)]",
+          mediaClassName,
+        )}
+      >
         {media}
       </div>
-      <div className="flex flex-col gap-4">
-        <ModelCardShell
-          title={title}
-          plan={plan}
-          planLabel={plan}
-          formatLabel={format}
-          titleHeadingLevel={1}
-          titleClassName="text-2xl sm:text-3xl"
-          className="rounded-2xl p-6 sm:p-6"
-          meta={meta}
-          showActionsDivider
-          actions={actions}
-        />
-        <div className="bg-surface-elevated flex flex-col gap-3 rounded-2xl p-6">
-          <h2 className="text-base font-semibold">{specificationsTitle}</h2>
+
+      <div className="min-w-0 divide-y border-t lg:border-t-0 lg:border-l">
+        <div className="flex flex-col gap-3 p-5 sm:p-6">
+          {path}
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-2xl leading-tight text-balance wrap-anywhere sm:text-3xl">
+              {title}
+            </h1>
+            <PlanBadge
+              plan={plan}
+              label={PLAN_LABELS[plan]}
+              className="mt-1.5"
+            />
+          </div>
+          {description ? (
+            <p className="text-muted-foreground max-w-prose text-pretty wrap-anywhere whitespace-pre-line">
+              {description}
+            </p>
+          ) : null}
         </div>
-        <div
-          className={`flex items-start gap-[10px] rounded-[10px] border px-4 py-3 ${PLAN_BADGE_COLORS[plan] ?? "text-muted-foreground bg-muted border-border/60"}`}
-        >
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <p className="text-sm">{planInfo}</p>
-        </div>
+        {children}
+        <section className="flex min-w-0 flex-col gap-3 p-5 sm:p-6">
+          <h2 className="text-sm">{t("title")}</h2>
+          {files}
+        </section>
       </div>
     </div>
   );
 }
+
+export default ModelDetailHero;

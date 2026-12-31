@@ -1,19 +1,26 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Link } from "@/src/i18n/routing";
-import { Download, Search, Upload } from "lucide-react";
+import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref, readReturnPath } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import AuthCard from "../components/AuthCard";
+import AuthPage from "../components/AuthPage";
 import LoginForm from "../components/LoginForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ reset?: string }>;
+  searchParams: Promise<{
+    email?: string;
+    next?: string | string[];
+    reset?: string;
+  }>;
 };
+
+export const generateMetadata = pageTitle("Auth.login");
 
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { reset } = await searchParams;
+  const query = await searchParams;
+  const next = readReturnPath(query.next);
 
   if (!isLocaleCode(locale)) {
     notFound();
@@ -22,38 +29,22 @@ export default async function LoginPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations("Auth.login");
-  const valueBulletsT = await getTranslations("Auth.valueBullets");
 
   return (
-    <AuthCard
+    <AuthPage
       title={t("title")}
-      description={
-        <>
-          {t("description")}{" "}
-          <Link
-            href="/signup"
-            className="text-primary hover:text-primary/80 underline underline-offset-4 transition-colors duration-300"
-          >
-            {t("link")}
-          </Link>
-        </>
-      }
-      valueBullets={[
-        { icon: Search, label: valueBulletsT("catalog") },
-        { icon: Download, label: valueBulletsT("formats") },
-        {
-          icon: Upload,
-          label: valueBulletsT("publish"),
-          isBeta: true,
-          betaLabel: valueBulletsT("beta"),
-        },
-      ]}
+      description={t("description")}
+      link={{ href: authHref("/signup", { next }), label: t("link") }}
     >
       <LoginForm
+        email={query.email}
+        next={next}
         successMessage={
-          reset === "success" ? t("passwordResetSuccessMessage") : undefined
+          query.reset === "success"
+            ? t("passwordResetSuccessMessage")
+            : undefined
         }
       />
-    </AuthCard>
+    </AuthPage>
   );
 }

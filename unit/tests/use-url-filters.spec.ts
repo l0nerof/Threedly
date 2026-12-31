@@ -24,19 +24,18 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+/** The addresses that were opened, one after another. */
+const opened = () => navigation.pushState.mock.calls.map(([, , url]) => url);
+
 describe("URL search filters", () => {
   it("debounces typing, trims the search and resets pagination while retaining filters", () => {
     resetUrlFiltersNavigation("plans=pro&page=3");
     const { result } = renderHook(() => useUrlFilters());
     act(() => result.current.setSearchValue("  chair  "));
     act(() => vi.advanceTimersByTime(349));
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.pushState).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1));
-    expect(navigation.push).toHaveBeenCalledTimes(1);
-    const params = new URLSearchParams(navigation.push.mock.calls[0][0]);
-    expect(params.get("q")).toBe("chair");
-    expect(params.get("plans")).toBe("pro");
-    expect(params.has("page")).toBe(false);
+    expect(opened()).toEqual(["?plans=pro&q=chair"]);
   });
 
   it("does not commit a search shorter than two characters", () => {
@@ -44,7 +43,7 @@ describe("URL search filters", () => {
     const { result } = renderHook(() => useUrlFilters());
     act(() => result.current.setSearchValue("x"));
     act(() => vi.advanceTimersByTime(350));
-    expect(navigation.push).toHaveBeenCalledWith("?", { scroll: false });
+    expect(opened()).toEqual(["/en/catalog"]);
   });
 
   it("restores an external URL search without pushing a stale value back", () => {
@@ -56,12 +55,12 @@ describe("URL search filters", () => {
     expect(result.current.searchValue).toBe("sofa");
     expect(result.current.activeSearch).toBe("sofa");
     act(() => vi.advanceTimersByTime(350));
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.pushState).not.toHaveBeenCalled();
     navigation.search = "q=chair";
     rerender();
     expect(result.current.searchValue).toBe("chair");
     act(() => vi.advanceTimersByTime(350));
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.pushState).not.toHaveBeenCalled();
   });
 
   it("keeps local typing when only another URL parameter changes", () => {
@@ -73,18 +72,53 @@ describe("URL search filters", () => {
     expect(result.current.searchValue).toBe("local typing");
   });
 
-  it("clears search on reset and does not replay it after the URL is reset", () => {
+  it("resets the search with the filters, and brings none of them back", () => {
     resetUrlFiltersNavigation("q=chair&plans=pro&page=3");
-    const { result, rerender } = renderHook(() => useUrlFilters());
+    const { result } = renderHook(() => useUrlFilters());
     act(() => result.current.resetAll());
     expect(result.current.searchValue).toBe("");
-    expect(navigation.push).toHaveBeenCalledWith("/en/catalog", {
-      scroll: false,
-    });
-    navigation.search = "";
-    rerender();
     act(() => vi.advanceTimersByTime(350));
-    expect(navigation.push).toHaveBeenCalledTimes(1);
+    expect(opened()).toEqual(["/en/catalog"]);
+  });
+
+  it("keeps every one of a few quick presses", () => {
+    const { result } = renderHook(() => useUrlFilters());
+
+    act(() => {
+      result.current.applyFilter({ plans: "pro" });
+      result.current.setSearchValue("chair");
+      result.current.applyFilter({ formats: "glb" });
+    });
+    act(() => vi.advanceTimersByTime(350));
+
+    expect(opened()).toEqual([
+      "?plans=pro",
+      "?plans=pro&formats=glb",
+      "?plans=pro&formats=glb&q=chair",
+    ]);
+  });
+
+  it("opens nothing for filters that are on already", () => {
+    resetUrlFiltersNavigation("plans=pro,max");
+    const { result } = renderHook(() => useUrlFilters());
+
+    act(() => result.current.applyFilter({ plans: "pro,max" }));
+
+    expect(navigation.pushState).not.toHaveBeenCalled();
+  });
+
+  it("turns pages with the filters kept, and leaves the first one unnumbered", () => {
+    resetUrlFiltersNavigation("q=chair&plans=pro&page=2");
+    const { result } = renderHook(() => useUrlFilters());
+    expect(result.current.page).toBe(2);
+
+    act(() => result.current.setPage(3));
+    act(() => result.current.setPage(1));
+
+    expect(opened()).toEqual([
+      "?q=chair&plans=pro&page=3",
+      "?q=chair&plans=pro",
+    ]);
   });
 
   it("does not navigate after unmount with pending typing", () => {
@@ -92,6 +126,6 @@ describe("URL search filters", () => {
     act(() => result.current.setSearchValue("pending"));
     unmount();
     act(() => vi.advanceTimersByTime(350));
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.pushState).not.toHaveBeenCalled();
   });
 });

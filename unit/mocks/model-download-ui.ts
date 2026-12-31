@@ -21,10 +21,14 @@ export const downloadUiFixture = {
 export const downloadActionMock =
   vi.fn<(input: ModelDownloadRequest) => Promise<ModelDownloadActionResult>>();
 export const downloadRouterRefreshMock = vi.fn();
+export const downloadRouterPushMock = vi.fn();
 
 export function createDownloadNavigationMock() {
   return {
-    useRouter: () => ({ refresh: downloadRouterRefreshMock }),
+    useRouter: () => ({
+      push: downloadRouterPushMock,
+      refresh: downloadRouterRefreshMock,
+    }),
     usePathname: () => "/en/catalog",
     useSearchParams: () => new URLSearchParams(),
     useParams: () => ({ locale: "en" }),

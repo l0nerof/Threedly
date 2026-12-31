@@ -1,37 +1,39 @@
 import { Link } from "@/src/i18n/routing";
 import { getTranslations } from "next-intl/server";
-import { LanguageToggle } from "../LanguageToggle";
-import { ThemeToggle } from "../ThemeToggle";
+import Logo from "../Logo";
+
+const linkStyle =
+  "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex h-11 items-center rounded-lg px-2.5 transition-colors duration-150 outline-none focus-visible:ring-3";
 
 async function Footer() {
   const t = await getTranslations("Footer");
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t py-6 md:py-12">
-      <div className="container flex flex-col items-center justify-between gap-4 md:flex-row">
-        <p className="text-muted-foreground text-center text-sm leading-loose md:text-left">
-          {t("copyright", { year: currentYear })}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-4 md:justify-end">
-          <div className="flex gap-4">
-            <Link
-              href="/terms"
-              className="text-muted-foreground hover:text-primary text-sm transition-colors duration-300"
-            >
-              {t("terms")}
-            </Link>
-            <Link
-              href="/privacy"
-              className="text-muted-foreground hover:text-primary text-sm transition-colors duration-300"
-            >
-              {t("privacy")}
-            </Link>
-          </div>
-          <div className="hidden items-center gap-2 md:flex">
-            <LanguageToggle />
-            <ThemeToggle />
-          </div>
+    <footer className="bg-surface w-full border-t">
+      <div className="container">
+        <div className="flex flex-wrap items-center gap-x-6 py-2 text-sm">
+          <Link
+            href="/"
+            className="group/logo focus-visible:ring-ring/50 flex h-11 items-center rounded-lg outline-none focus-visible:ring-[3px]"
+          >
+            <Logo className="text-base" />
+          </Link>
+          <p className="text-muted-foreground font-mono text-xs">
+            {t("copyright", { year: currentYear })}
+          </p>
+          <ul className="-mx-2.5 flex flex-wrap md:ml-auto">
+            <li>
+              <Link href="/terms" className={linkStyle}>
+                {t("terms")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className={linkStyle}>
+                {t("privacy")}
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

@@ -98,7 +98,7 @@ After preview: 664/664 unit tests across 46 files, including 42 new checks in th
 
 Local Supabase uses API 54321, DB 54322, Studio 54323 and analytics 54328; the port move and data recovery are documented in the plan. The old vector log collector continues restarting; core DB/Auth/API/Storage services are healthy. This stage did not start the dev server, browser or E2E, or change the database/schema, credentials, dependencies, production or Git.
 
-The next stage requires separate approval: final UA/EN, mobile/desktop, keyboard and E2E checks, including updates to old upload/library E2E/POM expectations. This is followed by a separate database-transition rehearsal and closed beta launch. Pricing, disabled public Preview buttons and payments remain unchanged for now.
+The next stage requires separate approval: final UA/EN, mobile/desktop, keyboard and E2E checks, including updates to old upload/library E2E/POM expectations. This is followed by a separate database-transition rehearsal and closed beta launch. Pricing and payments remain unchanged for now; the public Preview buttons open a quick view since 31 December.
 
 ## Where Work Paused
 
@@ -116,13 +116,13 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 | Product foundation    | UA/EN, marketing pages, theme, shared UI components                                                                 |
 | Authentication        | Supabase login/signup, email confirmation, password recovery, protected profile routes                              |
 | Profile               | Settings, avatar, actual plan and overview statistics; current quota from history, separate read errors             |
-| Catalog               | Database queries, search, categories/groups, filters, sorting, pagination                                           |
-| Model details         | Real data, creator, file list and Download with server checks; main Chromium flow passed, 3D preview disabled       |
+| Catalog               | Database queries, search, categories/groups, filters (the member's own plan at one press), sorting, pagination      |
+| Model details         | Real data, creator, file list and Download with server checks; main Chromium flow passed, demo models stand in 3D   |
 | Designers             | Directory, search/filters/sorting, public profile and creator models                                                |
-| Creator upload        | New editor with manual Save Draft / Publish, one source and cover; no autosave or 3D-preview input                  |
+| Creator upload        | Editor with manual Save Draft / Publish, the chosen file in 3D and a cover taken from it; no autosave               |
 | Publication drafts    | Private list, new/draftId, manual save/retry/publication and cleanup; actual Chromium flows, conflicts and recovery |
 | Model management      | Editing, archiving, republishing and deletion verified in an end-to-end local Chromium flow                         |
-| Favorites and follows | Core toggle/library/follow flows verified in Chromium; broader transport/error and cross-browser cases remain       |
+| Favorites and follows | Toggles, the header list, the library and follows verified in Chromium; transport errors and other browsers remain  |
 | Library               | Unique accessible models, full counts and 24-item pages in all tabs; URL state and separate read errors             |
 | Local development     | Supabase migrations, seed data, demo user, Vitest and Playwright                                                    |
 
@@ -140,14 +140,14 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 ### 2. File Delivery and Quotas
 
 - [x] Replaced static `FilesTab` examples with actual `model_files` records: name, format, size and primary file, with separate empty/error states. The server checks model publication, limits the list to 100 files and does not expose private paths or keys to the UI.
-- [x] Download on cards, the hero and individual file rows is connected to server checks for the user, model status and required plan. Pending state, duplicate-click protection and independent card buttons/links are present.
+- [x] Download on cards, the hero and individual file rows is connected to server checks for the user, model status and required plan. Pending state, duplicate-click protection and independent card buttons/links are present. The buttons know the viewer: they lead a guest to the login and back, name the plan that is missing or the day when the limit resets, and say what is left of the month.
 - [x] The server action issues a 60-second private-file link only after a successful quota RPC; the UI starts the attachment download only on success, refreshing catalog/designer caches and server data for the current route.
 - [x] Agreed rule: one model consumes one quota unit per UTC calendar month; repeats and other formats of the same model within that month are free, but the current plan is checked every time.
 - [x] Beta limits: Free 5 / Pro 25 / Max 100. Signup and the Free default changed from 0 to 5; old Free quotas of 0 are raised to 5, while positive individual limits are retained. Pro/Max are assigned manually.
 - [x] Local RPC `record_model_download` checks the user, model status, plan, file/path and Storage metadata existence; history, cached quota and popularity are recorded in one transaction. Profile locking protects against concurrent requests. Direct history changes by users are denied; deleting a model does not refund quota.
 - [x] Profile overview reads the current quota from history through `get_profile_overview()` rather than stored `downloads_used_this_month`, which may become stale at a month boundary. Full browser download will be checked during final QA.
 - [x] Typed errors for guests, insufficient plans, exhausted quota, missing files, storage failures and timeouts are connected to UA/EN messages. On failure, the UI neither starts the file nor updates counters on its own.
-- [x] A separate local Storage/RPC run verified an actual OBJ and its bytes, attachment download, a 60-second token lifetime, repeat download and exhausted quota. This is not E2E through an HTTP server action. Seed records under `demo/...` are still not real files and do not match the upload path.
+- [x] A separate local Storage/RPC run verified an actual OBJ and its bytes, attachment download, a 60-second token lifetime, repeat download and exhausted quota. This is not E2E through an HTTP server action. Since 31 December the local seed puts real files behind the demo's GLB models; its FBX and 3ds Max records under `demo/...` are still not real files and do not match the upload path.
 - The server action uses the server-only key only for file metadata and signing; quota recording uses the caller's session. The local wrapper injects the matching key into the new Next process without changing `.env.local`. The user fully stopped the dev server: do not start it until the final MVP stage; browser/E2E checks are deferred. The next local startup will receive the required variable automatically.
 - The server action has a shared 10-second deadline. On RPC timeout, the write may already have completed; no URL is returned, and repeating the same model within the month does not consume quota again.
 
@@ -160,7 +160,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 - `deletion_pending` preserves deletion intent until files are cleaned up; the model is hidden and cannot be edited or republished. The DB record is deleted only once Storage folders are empty. Download history and consumed quota remain. Unknown/foreign/legacy `demo/...` paths are not automatically deleted; those models remain pending for administrative review.
 - [x] Added read/write errors and retry for favorite/follow, cache and server-data refresh, and private-list cleanup after account changes. Late old-session responses are not applied to another account; returning to the same account rereads actual state. Local units passed; the full browser flow and cookies remain final QA items.
 - [x] The library groups downloaded models before pagination, shows full counts and 24-item pages in all three tabs. The URL preserves tab and page; switching tabs starts at the first page. Deleted/unpublished models are excluded without refunding historical quota. Client synchronization after favorite/follow and account changes was implemented in a separate subsequent stage.
-- One cover is agreed for beta; an interactive 3D viewer is future work. The user inspected the disabled public Preview buttons and requested no changes.
+- One cover is agreed for beta. The public Preview buttons, disabled until the redesign, open a quick view of the model: in 3D where it has a preview file, with its cover where it has none. The editor shows a creator's own GLB, glTF, FBX or OBJ in 3D and can take the cover from it. Preview files for the public pages of those models are future work, because they need a database and Storage change.
 - The user declined changes to pricing/payment promises for a closed beta among friends. These texts and CTAs remain unchanged; payments stay outside beta.
 
 ### 4. Redesign My Models Upload — the Last Functional Task Before Beta
@@ -268,5 +268,5 @@ npm run e2e -- e2e/tests/smoke.spec.ts e2e/tests/locale.spec.ts e2e/tests/catalo
 2. The security package completed locally on 27 October: full/production audit 0; after the subsequent email fix, unit 693/693, Chromium 93/93 and typecheck/lint/build passed with the documented warnings. Repeat audits before release and after updates.
 3. Local email/reset/OTP and avatar/username are already verified. Hosted Auth/SMTP/env, metadata, accessibility and final manual/cross-browser review remain; Chromium coverage limitations are documented in `e2e/README.md`.
 4. The local legacy rehearsal on 28 October passed backup/restore, rollback, 14 unchanged migrations and 439 DB checks. Next, confirm the hosted runtime/Storage guard, real backup/restore and prepare the specific production plan from [release-readiness.md](release-readiness.md).
-5. Separately approve and execute production migrations and the closed free beta launch with manual Pro/Max assignment. Public Preview buttons and pricing remain as currently requested by the user.
-6. After beta, return to billing, the 3D viewer and documentation/skills/design tasks on the private board.
+5. Separately approve and execute production migrations and the closed free beta launch with manual Pro/Max assignment. Pricing remains as currently requested by the user.
+6. After beta, return to billing, 3D previews of creators' own models and documentation/skills/design tasks on the private board.

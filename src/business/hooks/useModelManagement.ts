@@ -214,7 +214,7 @@ export function useModelManagement(ownerId: string, modelId: string) {
     },
   });
 
-  const identityMatches = identity.data === ownerId && !identity.isError;
+  const identityMatches = identity.data === ownerId;
   const canAct =
     identityMatches && !identity.isFetching && !needsRecheck && !gone;
   const run = async (

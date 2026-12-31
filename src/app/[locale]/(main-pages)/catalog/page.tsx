@@ -1,6 +1,6 @@
-import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
+import { fetchCategoryGroups } from "@/src/business/queries/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { createClient } from "@/src/business/utils/supabase/server";
+import { loadOrNull } from "@/src/business/utils/loadOrNull";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -34,19 +34,10 @@ export default async function CatalogPage({ params }: Props) {
 
   setRequestLocale(locale);
 
-  const supabase = await createClient();
-
-  const { data: categoryGroupsData } = await supabase
-    .from("category_groups")
-    .select(
-      "id, slug, name_ua, name_en, sort_order, categories(id, slug, name_ua, name_en, sort_order, is_featured)",
-    )
-    .order("sort_order", { ascending: true });
-
-  const categoryGroups = mapCategoryGroupRowsToOptions(
-    categoryGroupsData ?? [],
-    locale,
+  const categoryGroups = await loadOrNull(
+    "category groups",
+    fetchCategoryGroups(locale),
   );
 
-  return <CatalogShell categoryGroups={categoryGroups} />;
+  return <CatalogShell categoryGroups={categoryGroups ?? []} />;
 }

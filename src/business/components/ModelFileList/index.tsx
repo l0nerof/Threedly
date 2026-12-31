@@ -1,6 +1,6 @@
-import { FORMAT_BADGE_COLORS } from "@/src/business/constants/catalogConfig";
+import FormatBadge from "@/src/business/components/FormatBadge";
 import type { ModelFileSummary } from "@/src/business/types/modelDownload";
-import { cn } from "@/src/shared/utils/cn";
+import { formatFileSize } from "@/src/business/utils/formatFileSize";
 import type { ReactNode } from "react";
 
 type FileDetails = Pick<
@@ -22,40 +22,23 @@ export default function ModelFileList<TFile extends FileDetails>({
   getKey,
   renderAction,
 }: Props<TFile>) {
-  const sizeFormatter = new Intl.NumberFormat(
-    locale === "ua" ? "uk-UA" : "en-US",
-    {
-      style: "unit",
-      unit: "megabyte",
-      maximumFractionDigits: 2,
-    },
-  );
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 divide-y rounded-xl border">
       {files.map((file) => (
+        // The rows share the columns, so the names start at one line.
         <li
           key={getKey(file)}
-          className="border-border/60 flex items-center justify-between gap-4 rounded-xl border p-4"
+          className="col-span-full grid grid-cols-subgrid items-center py-2.5 pr-2.5 pl-3"
         >
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className={cn(
-                "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium uppercase",
-                FORMAT_BADGE_COLORS[file.format.toUpperCase()] ??
-                  "text-muted-foreground bg-muted",
-              )}
-            >
-              {file.format}
+          <FormatBadge format={file.format} />
+          <div className="flex flex-col">
+            <span className="text-sm font-medium wrap-anywhere">
+              {file.file_name}
             </span>
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-sm font-medium wrap-anywhere">
-                {file.file_name}
-              </span>
-              <span className="text-muted-foreground text-xs">
-                {sizeFormatter.format(file.file_size_bytes / 1_000_000)}
-                {file.is_primary ? ` · ${primaryLabel}` : null}
-              </span>
-            </div>
+            <span className="text-muted-foreground font-mono text-xs">
+              {formatFileSize(file.file_size_bytes, locale)}
+              {file.is_primary ? ` · ${primaryLabel}` : null}
+            </span>
           </div>
           {renderAction(file)}
         </li>

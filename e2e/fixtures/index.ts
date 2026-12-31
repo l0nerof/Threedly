@@ -8,9 +8,11 @@ import {
 } from "../pages/auth.page";
 import { CatalogPage } from "../pages/catalog.page";
 import { DesignerProfilePage, DesignersPage } from "../pages/designers.page";
+import { HeaderNav } from "../pages/header.page";
 import { HomePage } from "../pages/home.page";
 import { EnHomePage, EnLoginPage, EnPricingPage } from "../pages/locale.page";
 import { MarketplaceAccessPage } from "../pages/marketplace-access.page";
+import { ModelPage } from "../pages/model.page";
 import { NotFoundPage } from "../pages/not-found.page";
 import { PricingPage } from "../pages/pricing.page";
 import {
@@ -22,6 +24,8 @@ import {
 } from "../pages/profile.page";
 import { PublicationRecoveryPage } from "../pages/publication-recovery.page";
 import { PublicationPage } from "../pages/publication.page";
+import { QuickView } from "../pages/quick-view.page";
+import { SiteSearch } from "../pages/search.page";
 import { type LocalEmailAuth, createLocalEmailAuth } from "./local-email-auth";
 import {
   type LocalMarketplace,
@@ -35,6 +39,10 @@ import {
 
 type AppFixtures = {
   catalogPage: CatalogPage;
+  modelPage: ModelPage;
+  quickView: QuickView;
+  headerNav: HeaderNav;
+  siteSearch: SiteSearch;
   homePage: HomePage;
   pricingPage: PricingPage;
   loginPage: LoginPage;
@@ -121,6 +129,18 @@ export const test = base.extend<AppFixtures>({
   },
   catalogPage: async ({ page }, runFixture) => {
     await runFixture(new CatalogPage(page));
+  },
+  modelPage: async ({ page }, use) => {
+    await use(new ModelPage(page));
+  },
+  quickView: async ({ page }, use) => {
+    await use(new QuickView(page));
+  },
+  headerNav: async ({ page }, use) => {
+    await use(new HeaderNav(page));
+  },
+  siteSearch: async ({ page }, use) => {
+    await use(new SiteSearch(page));
   },
   homePage: async ({ page }, runFixture) => {
     await runFixture(new HomePage(page));

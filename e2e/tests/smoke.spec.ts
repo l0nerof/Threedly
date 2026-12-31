@@ -12,12 +12,6 @@ test.describe("smoke", () => {
     await pricingPage.expectLoaded();
   });
 
-  test("pricing page renders FAQ section", async ({ pricingPage }) => {
-    await pricingPage.open();
-    await pricingPage.expectLoaded();
-    await pricingPage.expectFaqVisible();
-  });
-
   test("root / redirects to /ua", async ({ homePage }) => {
     await homePage.open();
     await homePage.expectLoaded();

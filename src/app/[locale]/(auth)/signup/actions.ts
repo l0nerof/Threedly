@@ -1,6 +1,7 @@
 "use server";
 
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { authHref, readReturnPath } from "@/src/business/utils/returnPath";
 import { createClient } from "@/src/business/utils/supabase/server";
 import { headers } from "next/headers";
 
@@ -9,6 +10,7 @@ type SignupActionInput = {
   email: string;
   password: string;
   locale: string;
+  next?: string | null;
 };
 
 type ActionResult = {
@@ -44,6 +46,7 @@ export async function signupWithEmailPassword({
   email,
   password,
   locale,
+  next,
 }: SignupActionInput): Promise<ActionResult> {
   if (!isLocaleCode(locale)) {
     return { ok: false, error: "generic" };
@@ -114,6 +117,6 @@ export async function signupWithEmailPassword({
 
   return {
     ok: true,
-    nextPath: `/${locale}/verify-email?email=${encodeURIComponent(normalizedEmail)}`,
+    nextPath: `/${locale}${authHref("/verify-email", { email: normalizedEmail, next: readReturnPath(next) })}`,
   };
 }

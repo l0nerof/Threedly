@@ -179,7 +179,14 @@ const upload = vi.fn();
 const copy = vi.fn();
 const remove = vi.fn();
 const createSignedUrl = vi.fn();
-const storageFrom = vi.fn(() => ({ upload, copy, remove, createSignedUrl }));
+const download = vi.fn();
+const storageFrom = vi.fn(() => ({
+  upload,
+  copy,
+  remove,
+  createSignedUrl,
+  download,
+}));
 const client = { auth: { getUser }, rpc, from, storage: { from: storageFrom } };
 
 export const publicationMocks = {
@@ -211,6 +218,7 @@ export const publicationMocks = {
   copy,
   remove,
   createSignedUrl,
+  download,
   storageFrom,
   reserve: vi.fn(),
   attach: vi.fn(),
@@ -246,6 +254,7 @@ export function resetPublicationMocks() {
   });
   copy.mockReset().mockResolvedValue({ data: {}, error: null });
   remove.mockReset().mockResolvedValue({ data: [], error: null });
+  download.mockReset().mockResolvedValue({ data: new Blob(), error: null });
   createSignedUrl.mockReset().mockResolvedValue({
     data: {
       signedUrl:

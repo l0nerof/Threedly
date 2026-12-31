@@ -3,11 +3,13 @@
 import { fetchPublicationDraftsPageAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/draft-actions";
 import { deletePublicationDraftAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/publication-actions";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
+import Note from "@/src/business/components/Note";
 import { PUBLICATION_PAGE_SIZE } from "@/src/business/constants/modelPublication";
 import { PUBLICATION_EDITOR_REQUEST_TIMEOUT_MS } from "@/src/business/constants/modelPublicationEditor";
 import { useFavoritesUser } from "@/src/business/hooks/useFavoritesSession";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
 import type { PublicationEditorError } from "@/src/business/types/modelPublicationEditor";
+import { intlLocale } from "@/src/business/utils/intlLocale";
 import { awaitPublicationRequest } from "@/src/business/utils/modelPublication";
 import {
   PublicationEditorRequestError,
@@ -24,20 +26,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/src/shared/components/AlertDialog";
-import { Badge } from "@/src/shared/components/Badge";
 import { Button } from "@/src/shared/components/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/shared/components/Card";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { FilePenLine, LoaderCircle, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import {
+  UPLOAD_ROWS,
+  UploadRow,
+  UploadRowActions,
+  UploadRowNotes,
+} from "../UploadRow";
 
 type Props = {
   ownerId: string;
@@ -60,7 +60,7 @@ export default function PublicationDrafts(props: Props) {
     enabled: false,
     initialData: 0,
   }).data;
-  if (identity.data !== props.ownerId || identity.isError) return null;
+  if (identity.data !== props.ownerId) return null;
   return (
     <DraftList
       key={`${props.ownerId}:${revision}`}
@@ -92,6 +92,7 @@ function DraftList({
   const mounted = useRef(true);
   const operation = useRef<AbortController | null>(null);
   const currentState = state?.source === result ? state : null;
+  const isEmpty = result.ok && result.data.drafts.length === 0;
 
   useEffect(() => {
     mounted.current = true;
@@ -210,123 +211,106 @@ function DraftList({
     }
   }
 
-  return (
-    <Card className="bg-surface/80 gap-4 rounded-3xl p-6">
-      <CardHeader className="flex flex-wrap items-start justify-between gap-3 p-0">
-        <div className="space-y-2">
-          <CardTitle>
-            <h2>{t("draftsTitle")}</h2>
-          </CardTitle>
-          <CardDescription>{t("draftsDescription")}</CardDescription>
-        </div>
-        {canUpload ? (
-          <Button asChild>
-            <Link href="/profile/uploads/new">
-              <Plus aria-hidden />
-              {t("create")}
-            </Link>
+  const renderDraft = (entry: Draft) => {
+    const failed = currentState?.draft.id === entry.id ? currentState : null;
+    const draft = failed?.draft ?? entry;
+
+    return (
+      <UploadRow
+        titleId={`${id}-${draft.id}`}
+        title={
+          (locale === "ua" ? draft.title_ua : draft.title_en) || t("untitled")
+        }
+        picture={<FilePenLine aria-hidden className="size-5" />}
+        status={{
+          label: t(`lifecycle.${draft.lifecycle}`),
+          dot:
+            draft.lifecycle === "draft" ? "bg-muted-foreground" : "bg-primary",
+        }}
+        details={t("draftList.edited", {
+          date: new Intl.DateTimeFormat(intlLocale(locale), {
+            dateStyle: "medium",
+          }).format(new Date(draft.updated_at)),
+        })}
+      >
+        <UploadRowActions>
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/profile/uploads/${draft.id}`}>{t("open")}</Link>
           </Button>
-        ) : (
-          <p className="text-muted-foreground text-sm">{t("noUploadAccess")}</p>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-4 p-0">
-        {deletedId && <p role="status">{t("draftList.deleted")}</p>}
-        {!result.ok ? (
-          <div className="space-y-3">
-            <p role="alert" className="text-destructive text-sm">
-              {t(`errors.${result.error}`)}
-            </p>
-            <Button variant="outline" onClick={() => router.refresh()}>
-              {t("retry")}
+          {failed?.needsRecheck ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!!pending || checkingSession}
+              onClick={() => void recheckDraft()}
+            >
+              {t("draftList.recheck")}
             </Button>
-          </div>
-        ) : result.data.drafts.length ? (
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              disabled={!!pending || checkingSession || deletedId === draft.id}
+              onClick={() => setSelected(draft)}
+            >
+              <Trash2 aria-hidden />
+              {t(
+                draft.lifecycle === "deleting" || failed
+                  ? "draftList.retryDelete"
+                  : "delete",
+              )}
+            </Button>
+          )}
+        </UploadRowActions>
+        {failed && (
+          <UploadRowNotes>
+            <p role="alert" className="text-destructive">
+              {t(
+                failed.error === "cleanup_incomplete"
+                  ? "draftList.deleteIncomplete"
+                  : failed.error === "conflict"
+                    ? "draftList.deleteConflict"
+                    : "draftList.deleteFailed",
+              )}
+            </p>
+          </UploadRowNotes>
+        )}
+      </UploadRow>
+    );
+  };
+
+  return (
+    <section
+      tabIndex={-1}
+      aria-labelledby={`${id}-title`}
+      className="flex flex-col gap-4 outline-none"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={`${id}-title`} className="text-base">
+          {t("draftsTitle")}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {t(isEmpty ? "noDrafts" : "draftsDescription")}
+          {isEmpty && canUpload && ` ${t("noDraftsHint")}`}
+        </p>
+      </div>
+      {deletedId && <p role="status">{t("draftList.deleted")}</p>}
+      {!result.ok ? (
+        <div className="flex flex-col items-start gap-3">
+          <Note tone="error">{t("draftList.loadError")}</Note>
+          <Button variant="outline" onClick={() => router.refresh()}>
+            {t("retry")}
+          </Button>
+        </div>
+      ) : (
+        result.data.drafts.length > 0 && (
           <>
-            <div className="divide-y">
-              {result.data.drafts.map((entry) => {
-                const draft =
-                  currentState?.draft.id === entry.id
-                    ? currentState.draft
-                    : entry;
-                const failed = currentState?.draft.id === draft.id;
-                return (
-                  <article
-                    key={draft.id}
-                    aria-labelledby={`${id}-${draft.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 py-4"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <h3
-                        id={`${id}-${draft.id}`}
-                        className="font-medium break-words"
-                      >
-                        {(locale === "ua" ? draft.title_ua : draft.title_en) ||
-                          t("untitled")}
-                      </h3>
-                      <p className="text-muted-foreground text-xs">
-                        {new Intl.DateTimeFormat(
-                          locale === "ua" ? "uk-UA" : "en-US",
-                          { dateStyle: "medium" },
-                        ).format(new Date(draft.updated_at))}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline">
-                        {t(`lifecycle.${draft.lifecycle}`)}
-                      </Badge>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/profile/uploads/${draft.id}`}>
-                          {t("open")}
-                        </Link>
-                      </Button>
-                      {failed && currentState.needsRecheck ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={!!pending || checkingSession}
-                          onClick={() => void recheckDraft()}
-                        >
-                          {t("draftList.recheck")}
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={
-                            !!pending ||
-                            checkingSession ||
-                            deletedId === draft.id
-                          }
-                          onClick={() => setSelected(draft)}
-                        >
-                          <Trash2 aria-hidden />
-                          {t(
-                            draft.lifecycle === "deleting" || failed
-                              ? "draftList.retryDelete"
-                              : "delete",
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                    {failed && (
-                      <p
-                        role="alert"
-                        className="text-destructive w-full text-sm"
-                      >
-                        {t(
-                          currentState.error === "cleanup_incomplete"
-                            ? "draftList.deleteIncomplete"
-                            : currentState.error === "conflict"
-                              ? "draftList.deleteConflict"
-                              : "draftList.deleteFailed",
-                        )}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+            <ul className={UPLOAD_ROWS}>
+              {result.data.drafts.map((entry) => (
+                <li key={entry.id}>{renderDraft(entry)}</li>
+              ))}
+            </ul>
             <ModelsPagination
               currentPage={result.data.currentPage}
               totalPages={result.data.totalPages}
@@ -348,10 +332,8 @@ function DraftList({
               }}
             />
           </>
-        ) : (
-          <p className="text-muted-foreground text-sm">{t("noDrafts")}</p>
-        )}
-      </CardContent>
+        )
+      )}
       {pending && (
         <p role="status" className="flex items-center gap-2 text-sm">
           <LoaderCircle
@@ -386,20 +368,21 @@ function DraftList({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={!!pending}>
-              {t("stay")}
+              {t("confirm.delete.stay")}
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={!!pending || checkingSession}
               onClick={(event) => {
                 event.preventDefault();
                 void removeDraft();
               }}
             >
-              {t("confirmAction")}
+              {t("confirm.delete.action")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </section>
   );
 }

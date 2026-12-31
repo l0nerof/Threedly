@@ -4,6 +4,8 @@ import type { AccessModel } from "../fixtures/local-marketplace";
 import { publicationFixture } from "../fixtures/model-publication";
 import { LoginPage } from "./auth.page";
 import { BasePage } from "./base.page";
+import { ModelPage } from "./model.page";
+import { ProfileOverviewPage } from "./profile.page";
 
 export class MarketplaceAccessPage extends BasePage {
   constructor(page: Page) {
@@ -19,59 +21,45 @@ export class MarketplaceAccessPage extends BasePage {
   }
 
   async openModel(model: AccessModel) {
-    await this.goto(`/ua/catalog/${model.slug}`);
+    const modelPage = new ModelPage(this.page);
+    await modelPage.open(model.slug);
+    await modelPage.expectLoaded(model.title_ua);
+  }
+
+  /** Instead of the file there is a way to the plans. */
+  async expectDownloadDenied(reason: string, note: string) {
+    const model = new ModelPage(this.page);
     await expect(
-      this.page.getByRole("heading", {
-        level: 1,
-        name: model.title_ua,
-        exact: true,
-      }),
-    ).toBeVisible();
+      model.downloadLink(`${reason} Переглянути плани`),
+    ).toHaveAttribute("href", "/ua/pricing");
+    await model.expectDownloadNote(note);
+    await expect(model.downloadButton).toHaveCount(0);
   }
 
-  async expectDownloadDenied(message: string) {
-    const downloads: string[] = [];
-    const onDownload = () => downloads.push("unexpected download");
-    this.page.on("download", onDownload);
-    try {
-      const button = this.page
-        .getByRole("button", { name: "Завантажити", exact: true })
-        .first();
-      await button.click();
-      await expect(this.page.getByText(message, { exact: true })).toBeVisible();
-      await expect(button).toBeEnabled();
-      expect(downloads).toHaveLength(0);
-    } finally {
-      this.page.off("download", onDownload);
-    }
-  }
-
-  async download() {
+  /** Gets the file and hears what is left of the month's limit. */
+  async download(left: number) {
     const downloaded = this.page.waitForEvent("download");
-    const button = this.page
-      .getByRole("button", { name: "Завантажити", exact: true })
-      .first();
+    const button = new ModelPage(this.page).downloadButton;
     await button.click();
     const file = await downloaded;
     expect(file.suggestedFilename()).toBe(publicationFixture.source.name);
     const path = await file.path();
     if (!path) throw new Error("Downloaded bytes were not retained");
     expect(await readFile(path)).toEqual(publicationFixture.source.buffer);
-    await expect(button).toBeEnabled();
+    await expect(this.page.getByText("Завантаження почалося")).toBeVisible();
+    await expect(
+      this.page.getByText(`Залишилось ${left} з 5 завантажень цього місяця.`, {
+        exact: true,
+      }),
+    ).toBeVisible();
+    // The same model costs nothing more this month.
+    await expect(button).toHaveAccessibleName(/^Завантажити ще раз/);
   }
 
   async expectQuota(used: number, remaining: number) {
-    await this.goto("/ua/profile");
-    await expect(
-      this.page
-        .getByRole("group", { name: "Завантаження за місяць", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText(String(used));
-    await expect(
-      this.page
-        .getByRole("group", { name: "Залишилось завантажень", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText(String(remaining));
+    const overview = new ProfileOverviewPage(this.page);
+    await overview.open();
+    await overview.expectDownloads(used, remaining);
   }
 
   async deleteDraftAfterRevocation(path: string) {
@@ -81,7 +69,7 @@ export class MarketplaceAccessPage extends BasePage {
       .click();
     await this.page
       .getByRole("alertdialog", { name: "Видалити цю чернетку?" })
-      .getByRole("button", { name: "Продовжити", exact: true })
+      .getByRole("button", { name: "Видалити", exact: true })
       .click();
     await expect(this.page).toHaveURL(/\/ua\/profile\/uploads$/);
     await expect(
@@ -92,7 +80,7 @@ export class MarketplaceAccessPage extends BasePage {
       }),
     ).toBeVisible();
     await expect(
-      this.page.getByRole("link", { name: "Створити модель" }),
+      this.page.getByRole("link", { name: "Додати модель" }),
     ).toHaveCount(0);
     await expect(this.page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }

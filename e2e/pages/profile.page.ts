@@ -14,7 +14,7 @@ export class ProfileOverviewPage extends BasePage {
     });
     this.planBadge = page.getByText("План Pro", { exact: true });
     this.cards = page.getByRole("group", {
-      name: /^(Завантаження за місяць|Залишилось завантажень|Опубліковані моделі|Обране)$/,
+      name: /^(Завантажено моделей|Залишилось завантажень|Опубліковані моделі|Улюблені моделі)$/,
     });
   }
 
@@ -27,6 +27,33 @@ export class ProfileOverviewPage extends BasePage {
     await expect(this.heading).toBeVisible();
     await expect(this.planBadge).toBeVisible();
   }
+
+  /** The month's downloads: how many are taken and how many are left. */
+  async downloads() {
+    const read = async (name: string) => {
+      const text = await this.downloadCount(name).innerText();
+      const count = /\d+/.exec(text);
+      if (!count) throw new Error(`No number in "${text}"`);
+      return Number(count[0]);
+    };
+    return {
+      used: await read("Завантажено моделей"),
+      remaining: await read("Залишилось завантажень"),
+    };
+  }
+
+  async expectDownloads(used: number, remaining: number) {
+    await expect(this.downloadCount("Завантажено моделей")).toHaveText(
+      `Завантажено моделей ${used}`,
+    );
+    await expect(this.downloadCount("Залишилось завантажень")).toHaveText(
+      new RegExp(`^${remaining}\\D`),
+    );
+  }
+
+  private downloadCount(name: string) {
+    return this.page.getByRole("group", { name, exact: true });
+  }
 }
 
 export class ProfileSettingsPage extends BasePage {
@@ -35,7 +62,7 @@ export class ProfileSettingsPage extends BasePage {
   readonly bioInput: Locator;
   readonly emailInput: Locator;
   readonly saveButton: Locator;
-  readonly avatarMenu: Locator;
+  readonly avatarButton: Locator;
   readonly avatarImage: Locator;
 
   constructor(page: Page) {
@@ -51,11 +78,13 @@ export class ProfileSettingsPage extends BasePage {
       name: "Зберегти зміни",
       exact: true,
     });
-    this.avatarMenu = page.getByRole("button", {
-      name: "Відкрити меню аватара",
+    this.avatarButton = page.getByRole("button", {
+      name: /^(Завантажити|Змінити) фото$/,
+    });
+    this.avatarImage = page.getByRole("img", {
+      name: "Ваше фото",
       exact: true,
     });
-    this.avatarImage = this.avatarMenu.locator("img");
   }
 
   async open() {
@@ -86,16 +115,9 @@ export class ProfileSettingsPage extends BasePage {
   }
 
   async chooseAvatar(file: { name: string; mimeType: string; buffer: Buffer }) {
-    await this.avatarMenu.click();
-    const upload = this.page.getByRole("menuitem", {
-      name: "Завантажити фото...",
-      exact: true,
-    });
-    await expect(upload).toBeEnabled();
     const chooser = this.page.waitForEvent("filechooser");
-    await upload.click();
+    await this.avatarButton.click();
     await (await chooser).setFiles(file);
-    await expect(this.page.getByRole("menu")).not.toBeVisible();
   }
 
   async expectAvatarLoaded(path: string) {
@@ -114,12 +136,15 @@ export class ProfileSettingsPage extends BasePage {
   }
 
   async removeAvatar() {
-    await this.avatarMenu.click();
-    await this.page
-      .getByRole("menuitem", { name: "Прибрати фото", exact: true })
-      .click();
+    const remove = this.page.getByRole("button", {
+      name: "Прибрати фото",
+      exact: true,
+    });
+    await remove.click();
     await this.expectSaveResult(true);
     await expect(this.avatarImage).toHaveCount(0);
+    await expect(remove).toHaveCount(0);
+    await expect(this.avatarButton).toBeFocused();
   }
 }
 
@@ -155,13 +180,16 @@ export class ProfileUploadsPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.heading = page.getByRole("heading", { level: 1, name: /мої моделі/i });
-    this.createModelLink = page.getByRole("link", { name: "Створити модель" });
+    this.createModelLink = page
+      .getByRole("main")
+      .getByRole("link", { name: "Додати модель", exact: true });
     this.draftsHeading = page.getByRole("heading", {
       name: "Чернетки",
       exact: true,
     });
     this.uploadedModelsHeading = page.getByRole("heading", {
-      name: "Завантажені моделі",
+      name: "Опубліковані й архівні",
+      exact: true,
     });
   }
 
@@ -183,10 +211,11 @@ export class ProfileSidebarNav {
   readonly signOutButton: Locator;
 
   constructor(page: Page) {
-    this.overviewLink = page.getByRole("link", { name: /^огляд$/i });
-    this.libraryLink = page.getByRole("link", { name: /моя бібліотека/i });
-    this.uploadsLink = page.getByRole("link", { name: /мої моделі/i });
-    this.settingsLink = page.getByRole("link", { name: /налаштування/i });
+    const nav = page.getByRole("navigation", { name: "Розділи кабінету" });
+    this.overviewLink = nav.getByRole("link", { name: /^огляд$/i });
+    this.libraryLink = nav.getByRole("link", { name: /моя бібліотека/i });
+    this.uploadsLink = nav.getByRole("link", { name: /мої моделі/i });
+    this.settingsLink = nav.getByRole("link", { name: /налаштування/i });
     this.signOutButton = page.getByRole("button", { name: /вийти з акаунту/i });
   }
 }

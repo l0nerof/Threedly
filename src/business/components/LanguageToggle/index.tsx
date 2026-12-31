@@ -1,11 +1,12 @@
 "use client";
 
-import { usePathname, useRouter } from "@/src/i18n/routing";
+import { useSwitchLanguage } from "@/src/business/hooks/useSwitchLanguage";
 import { Button } from "@/src/shared/components/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/src/shared/components/DropdownMenu";
 import { Globe } from "lucide-react";
@@ -14,32 +15,25 @@ import { localeOptions } from "../../constants/localeOptions";
 
 export function LanguageToggle() {
   const locale = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
+  const switchLanguage = useSwitchLanguage();
   const t = useTranslations("Header");
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" className="relative">
-          <Globe className="text-foreground size-5" />
+        <Button variant="ghost" size="icon">
+          <Globe aria-hidden className="size-5" />
           <span className="sr-only">{t("language.toggle")}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {localeOptions.map(({ value, label }) => (
-          <DropdownMenuItem
-            key={value}
-            className="text-foreground focus:text-primary flex cursor-pointer items-center gap-2 rounded-none px-4 py-2 text-base font-medium transition-colors duration-300 focus:bg-black/5 dark:focus:bg-white/5"
-            onClick={() => {
-              if (locale !== value) {
-                router.replace(pathname, { locale: value });
-              }
-            }}
-          >
-            {t(label)}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={locale} onValueChange={switchLanguage}>
+          {localeOptions.map(({ value, label }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              {t(label)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

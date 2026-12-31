@@ -1,33 +1,27 @@
-"use client";
-
-import {
-  FORMAT_BADGE_COLORS,
-  PLAN_BADGE_COLORS,
-} from "@/src/business/constants/catalogConfig";
+import FormatBadge from "@/src/business/components/FormatBadge";
+import PlanBadge from "@/src/business/components/PlanBadge";
+import { CARD, CARD_LINK } from "@/src/business/constants/cards";
 import type { CatalogPlanKey } from "@/src/business/types/catalog";
 import { Link } from "@/src/i18n/routing";
 import { cn } from "@/src/shared/utils/cn";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 type ModelCardShellProps = {
   title: string;
+  /** Makes the whole card a link that is marked under the pointer. */
   href?: string;
   plan: CatalogPlanKey;
   planLabel: string;
-  media?: ReactNode;
+  media: ReactNode;
   actions?: ReactNode;
+  actionsClassName?: string;
   className?: string;
   eyebrow?: string;
   formatLabel?: string | null;
-  interactive?: boolean;
   meta?: ReactNode;
-  metaClassName?: string;
   mediaClassName?: string;
-  showActionsDivider?: boolean;
   subtitle?: ReactNode;
-  titleClassName?: string;
-  titleHeadingLevel?: 1 | 2 | 3;
+  titleHeadingLevel?: 2 | 3;
 };
 
 function ModelCardShell({
@@ -37,121 +31,89 @@ function ModelCardShell({
   planLabel,
   media,
   actions,
+  actionsClassName,
   className,
   eyebrow,
   formatLabel,
-  interactive = false,
   meta,
-  metaClassName,
   mediaClassName,
-  showActionsDivider = false,
   subtitle,
-  titleClassName,
   titleHeadingLevel = 3,
 }: ModelCardShellProps) {
-  const normalizedFormatLabel = formatLabel?.toUpperCase();
-  const TitleTag =
-    titleHeadingLevel === 1 ? "h1" : titleHeadingLevel === 2 ? "h2" : "h3";
+  const TitleTag = titleHeadingLevel === 2 ? "h2" : "h3";
 
   return (
-    <motion.article
+    <article
       data-slot="model-card-shell"
       className={cn(
-        "border-border/60 bg-surface-elevated/80 relative flex flex-col gap-4 rounded-[1.65rem] border p-4 shadow-xs sm:p-5",
+        "group/card bg-surface relative flex flex-col rounded-2xl border",
+        href && CARD,
         className,
       )}
-      whileHover={interactive ? { y: -6 } : undefined}
-      transition={
-        interactive
-          ? { type: "spring", stiffness: 300, damping: 20 }
-          : undefined
-      }
     >
-      {href ? (
-        <Link
-          href={href}
-          className="focus-visible:ring-ring/50 absolute inset-0 z-10 rounded-[inherit] focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <span className="sr-only">{title}</span>
-        </Link>
-      ) : null}
-      {media ? (
-        <div
-          className={cn(
-            "bg-muted relative h-60 overflow-hidden rounded-[1.25rem]",
-            mediaClassName,
-          )}
-        >
-          {media}
-        </div>
-      ) : null}
-
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div
+        className={cn(
+          "bg-studio relative aspect-square overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] border-b",
+          mediaClassName,
+        )}
+      >
+        {media}
+        {href && (
           <span
-            className={cn(
-              "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide uppercase",
-              PLAN_BADGE_COLORS[plan] ?? "text-muted-foreground bg-muted",
-            )}
-          >
-            {planLabel}
-          </span>
-          {formatLabel ? (
-            <span
-              className={cn(
-                "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium uppercase",
-                normalizedFormatLabel
-                  ? FORMAT_BADGE_COLORS[normalizedFormatLabel]
-                  : undefined,
-                !normalizedFormatLabel ||
-                  !FORMAT_BADGE_COLORS[normalizedFormatLabel]
-                  ? "text-muted-foreground bg-muted"
-                  : undefined,
-              )}
-            >
-              {formatLabel}
-            </span>
-          ) : null}
-        </div>
+            aria-hidden
+            className="selection-corners text-primary pointer-events-none absolute inset-3 opacity-0 transition-[opacity,scale] duration-200 ease-out group-hover/card:scale-100 group-hover/card:opacity-100 motion-safe:scale-108"
+          />
+        )}
+        <PlanBadge
+          plan={plan}
+          label={planLabel}
+          className="absolute top-3 left-3"
+        />
+      </div>
 
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
         {eyebrow ? (
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {eyebrow}
           </p>
         ) : null}
 
-        <TitleTag
-          className={cn(
-            "line-clamp-2 text-base leading-snug font-semibold tracking-tight sm:text-lg",
-            titleClassName,
+        <TitleTag className="line-clamp-2 text-base leading-snug font-medium tracking-normal wrap-anywhere">
+          {href ? (
+            <Link href={href} className={CARD_LINK}>
+              {title}
+            </Link>
+          ) : (
+            title
           )}
-        >
-          {title}
         </TitleTag>
 
         {subtitle ? (
           <p className="text-muted-foreground text-sm">{subtitle}</p>
         ) : null}
-        {meta ? (
-          <div className={cn("text-muted-foreground text-sm", metaClassName)}>
-            {meta}
+
+        {meta || formatLabel ? (
+          <div className="mt-auto flex items-center justify-between gap-2">
+            <div className="text-muted-foreground min-w-0 font-mono text-xs">
+              {meta}
+            </div>
+            {formatLabel ? <FormatBadge format={formatLabel} /> : null}
           </div>
         ) : null}
       </div>
 
       {actions ? (
-        <>
-          {showActionsDivider ? (
-            <div className="border-border/60 border-t" />
-          ) : null}
-          <div
-            className={cn("grid grid-cols-2 gap-2", href && "relative z-20")}
-          >
-            {actions}
-          </div>
-        </>
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-2 px-3 pb-3",
+            href && "relative z-20",
+            actionsClassName,
+          )}
+        >
+          {actions}
+        </div>
       ) : null}
-    </motion.article>
+    </article>
   );
 }
 

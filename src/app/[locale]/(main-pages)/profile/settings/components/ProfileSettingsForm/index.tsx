@@ -1,29 +1,29 @@
 "use client";
 
+import DotField from "@/src/business/components/DotField";
+import MotionButton from "@/src/business/components/MotionButton";
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
+import Username from "@/src/business/components/Username";
+import { AVATAR_FILE_TYPES } from "@/src/business/constants/profileConfig";
+import {
+  PROFILE_UPDATED_EVENT,
+  type ProfileUpdatedDetail,
+} from "@/src/business/constants/profileEvents";
 import { designersQueryKeys } from "@/src/business/queries/designers";
+import { settleAction } from "@/src/business/utils/settleAction";
 import { createClient } from "@/src/business/utils/supabase/client";
 import { Button } from "@/src/shared/components/Button";
 import {
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/src/shared/components/Card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/src/shared/components/DropdownMenu";
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/src/shared/components/Field";
 import { Input } from "@/src/shared/components/Input";
-import { Label } from "@/src/shared/components/Label";
-import { Separator } from "@/src/shared/components/Separator";
 import { Skeleton } from "@/src/shared/components/Skeleton";
 import { Textarea } from "@/src/shared/components/Textarea";
+import { cn } from "@/src/shared/utils/cn";
 import { useQueryClient } from "@tanstack/react-query";
-import { PencilIcon } from "lucide-react";
+import { Camera, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import {
@@ -34,13 +34,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import type {
   AvatarActionResult,
   UpdateProfileActionResult,
 } from "../../actions";
-
-const PROFILE_AVATAR_UPDATED_EVENT = "profile-avatar-updated";
 
 type ProfileSettingsFormProps = {
   onSubmitAction: (formData: FormData) => Promise<UpdateProfileActionResult>;
@@ -48,12 +47,16 @@ type ProfileSettingsFormProps = {
   onRemoveAvatarAction: () => Promise<AvatarActionResult>;
 };
 
+function announceProfileUpdate(detail: ProfileUpdatedDetail) {
+  window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT, { detail }));
+}
+
 function ProfileSettingsForm({
   onSubmitAction,
   onUploadAvatarAction,
   onRemoveAvatarAction,
 }: ProfileSettingsFormProps) {
-  const t = useTranslations("Profile");
+  const t = useTranslations("Profile.settings.profile");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
@@ -67,6 +70,7 @@ function ProfileSettingsForm({
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isRemovingAvatar, setIsRemovingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const uploadButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -139,16 +143,17 @@ function ProfileSettingsForm({
 
     try {
       const formData = new FormData(event.currentTarget);
-      const result = await onSubmitAction(formData);
+      const result = await settleAction(onSubmitAction(formData));
 
       if (!result.ok) {
-        toast.error(t("settings.profile.saveError"));
+        toast.error(t("saveError"));
         return;
       }
 
-      setSavedUsername(username);
+      setSavedUsername(nextUsername);
       setSavedBio(bio);
-      toast.success(t("settings.profile.saveSuccess"));
+      announceProfileUpdate({ username: nextUsername });
+      toast.success(t("saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
       setIsSubmitting(false);
@@ -167,21 +172,17 @@ function ProfileSettingsForm({
     try {
       const formData = new FormData();
       formData.set("avatar", file);
-      const result = await onUploadAvatarAction(formData);
+      const result = await settleAction(onUploadAvatarAction(formData));
 
       if (!result.ok) {
-        toast.error(t("settings.profile.saveError"));
+        toast.error(t("saveError"));
         return;
       }
 
       const nextAvatarPath = result.avatarPath ?? null;
       setAvatarPath(nextAvatarPath);
-      window.dispatchEvent(
-        new CustomEvent(PROFILE_AVATAR_UPDATED_EVENT, {
-          detail: { avatarPath: nextAvatarPath },
-        }),
-      );
-      toast.success(t("settings.profile.saveSuccess"));
+      announceProfileUpdate({ avatarPath: nextAvatarPath });
+      toast.success(t("saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
       setIsUploadingAvatar(false);
@@ -202,157 +203,175 @@ function ProfileSettingsForm({
     setIsRemovingAvatar(true);
 
     try {
-      const result = await onRemoveAvatarAction();
+      const result = await settleAction(onRemoveAvatarAction());
 
       if (!result.ok) {
-        toast.error(t("settings.profile.saveError"));
+        toast.error(t("saveError"));
         return;
       }
 
-      setAvatarPath(null);
-      window.dispatchEvent(
-        new CustomEvent(PROFILE_AVATAR_UPDATED_EVENT, {
-          detail: { avatarPath: null },
-        }),
-      );
-      toast.success(t("settings.profile.saveSuccess"));
+      flushSync(() => {
+        setAvatarPath(null);
+        setIsRemovingAvatar(false);
+      });
+      // The pressed button is gone, and the focus would go with it.
+      uploadButtonRef.current?.focus();
+      announceProfileUpdate({ avatarPath: null });
+      toast.success(t("saveSuccess"));
       refreshPublicDesignerSurfaces();
     } finally {
       setIsRemovingAvatar(false);
     }
   };
 
+  // As it will be saved.
+  const nextUsername = username.trim().toLowerCase();
+  const isAvatarBusy = isUploadingAvatar || isRemovingAvatar;
+  const AvatarIcon = isUploadingAvatar ? LoaderCircle : Camera;
+
   return (
-    <form onSubmit={handleSubmit} className="contents">
-      <CardHeader className="flex flex-col gap-4 p-0 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <CardTitle>{t("settings.profile.title")}</CardTitle>
-          <CardDescription className="leading-6">
-            {t("settings.profile.description")}
-          </CardDescription>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
+    <form
+      onSubmit={handleSubmit}
+      className="bg-surface overflow-hidden rounded-2xl border xl:grid xl:grid-cols-[22rem_minmax(0,1fr)]"
+    >
+      <DotField className="bg-studio flex flex-col gap-6 border-b p-5 sm:p-6 xl:border-r xl:border-b-0">
+        <MotionButton className="absolute top-3 right-3" />
+        <section
+          aria-labelledby="preview-title"
+          className="flex min-w-0 flex-col gap-5"
+        >
+          <h2 id="preview-title" className="pr-10 text-sm tracking-normal">
+            {t("preview")}
+          </h2>
+          <div className="flex items-center gap-4">
+            <ProfileAvatar
+              alt={t("avatar.alt")}
+              avatarPath={avatarPath}
+              username={nextUsername}
+              className="bg-surface size-20 rounded-xl sm:size-24"
+              sizes="96px"
+            />
+            {isLoadingProfile ? (
+              <Skeleton className="h-7 w-36" />
+            ) : (
+              <p className="min-w-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-2xl">
+                <Username username={nextUsername} />
+              </p>
+            )}
+          </div>
+          {bio.trim() && (
+            <p className="text-muted-foreground max-w-prose text-pretty wrap-anywhere whitespace-pre-line">
+              {bio.trim()}
+            </p>
+          )}
+        </section>
+        <div className="mt-auto flex flex-col items-start gap-1">
+          <Button
+            ref={uploadButtonRef}
+            type="button"
+            variant="outline"
+            disabled={isAvatarBusy || isLoadingProfile}
+            aria-busy={isUploadingAvatar}
+            onClick={() => avatarInputRef.current?.click()}
+          >
+            <AvatarIcon
+              aria-hidden
+              className={cn(isUploadingAvatar && "motion-safe:animate-spin")}
+            />
+            {t(avatarPath ? "avatar.change" : "avatar.upload")}
+          </Button>
+          {avatarPath && (
+            <Button
               type="button"
-              className="group relative cursor-pointer rounded-full"
-              aria-label={t("settings.profile.avatarMenuAriaLabel")}
+              variant="ghost"
+              className="text-destructive hover:text-destructive"
+              disabled={isAvatarBusy}
+              aria-busy={isRemovingAvatar}
+              onClick={handleRemoveAvatar}
             >
-              <ProfileAvatar avatarPath={avatarPath} className="size-20" />
-              <span className="absolute inset-0 rounded-full bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
-              <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <PencilIcon className="size-4 text-white" />
-              </span>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              disabled={
-                isUploadingAvatar || isRemovingAvatar || isLoadingProfile
-              }
-              onSelect={() => {
-                avatarInputRef.current?.click();
-              }}
-            >
-              {t("settings.profile.avatarMenu.upload")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={
-                !avatarPath ||
-                isUploadingAvatar ||
-                isRemovingAvatar ||
-                isLoadingProfile
-              }
-              onSelect={() => {
-                void handleRemoveAvatar();
-              }}
-            >
-              {t("settings.profile.avatarMenu.remove")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {t("avatar.remove")}
+            </Button>
+          )}
+          <p className="text-muted-foreground mt-1 text-sm">
+            {t("avatar.hint")}
+          </p>
+        </div>
         <Input
           ref={avatarInputRef}
           id="avatar"
           type="file"
-          accept="image/*"
+          accept={AVATAR_FILE_TYPES.join(",")}
           className="hidden"
           onChange={handleAvatarUpload}
         />
-      </CardHeader>
+      </DotField>
 
-      <Separator />
-
-      <CardContent className="flex flex-col gap-4 p-0">
+      <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-6">
         {isLoadingProfile ? (
           <>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-4 w-16" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-4 w-14" />
-              <Skeleton className="h-10 w-full" />
-            </div>
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-40 w-full rounded-lg" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-12 w-44 rounded-lg" />
           </>
         ) : (
           <>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="username">{t("settings.profile.username")}</Label>
+            <Field>
+              <FieldLabel htmlFor="username">{t("username")}</FieldLabel>
               <Input
                 id="username"
                 name="username"
                 value={username}
+                aria-describedby="username-hint"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder={t("settings.profile.username")}
               />
-            </div>
+              <FieldDescription id="username-hint">
+                {t("usernameHint")}
+              </FieldDescription>
+            </Field>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="bio">{t("settings.profile.bio")}</Label>
+            <Field>
+              <FieldLabel htmlFor="bio">{t("bio")}</FieldLabel>
               <Textarea
                 id="bio"
                 name="bio"
                 rows={4}
                 value={bio}
+                placeholder={t("bioPlaceholder")}
+                className="min-h-32"
                 onChange={(event) => setBio(event.target.value)}
-                placeholder={t("settings.profile.bioPlaceholder")}
               />
-            </div>
+            </Field>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">{t("settings.profile.email")}</Label>
-              <Input id="email" value={email} readOnly />
-            </div>
+            <Field>
+              <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+              <Input
+                id="email"
+                value={email}
+                readOnly
+                aria-describedby="email-hint"
+                className="bg-muted"
+              />
+              <FieldDescription id="email-hint">
+                {t("emailHint")}
+              </FieldDescription>
+            </Field>
+
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-1 w-full sm:w-fit"
+              aria-busy={isSubmitting}
+              disabled={!hasChanges || isSubmitting || isAvatarBusy}
+            >
+              {t("save")}
+            </Button>
           </>
         )}
-      </CardContent>
-
-      <Separator />
-
-      <CardFooter className="justify-end p-0">
-        {isLoadingProfile ? (
-          <Skeleton className="h-9 w-28 rounded-md" />
-        ) : (
-          <Button
-            type="submit"
-            className="w-full sm:w-auto"
-            disabled={
-              !hasChanges ||
-              isSubmitting ||
-              isLoadingProfile ||
-              isUploadingAvatar ||
-              isRemovingAvatar
-            }
-          >
-            {t("settings.profile.save")}
-          </Button>
-        )}
-      </CardFooter>
+      </div>
     </form>
   );
 }

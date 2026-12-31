@@ -1,6 +1,5 @@
 "use server";
 
-import { marketplacePlanKeys } from "@/src/business/constants/plans";
 import {
   modelDownloadFileSchema,
   modelDownloadModelSchema,
@@ -11,6 +10,7 @@ import {
 import { Constants } from "@/src/business/types/database.generated";
 import type { ModelDownloadActionResult } from "@/src/business/types/modelDownload";
 import { buildModelUploadStoragePath } from "@/src/business/utils/modelUpload";
+import { includedPlans } from "@/src/business/utils/plans";
 import { createAdminClient } from "@/src/business/utils/supabase/admin";
 import { createClient } from "@/src/business/utils/supabase/server";
 import { z } from "zod";
@@ -114,8 +114,7 @@ export async function downloadModelAction(
       return { ok: false, error: "model_unavailable" };
     }
     if (
-      marketplacePlanKeys.indexOf(profile.data.plan_key) <
-      marketplacePlanKeys.indexOf(model.data.minimum_plan)
+      !includedPlans(profile.data.plan_key).includes(model.data.minimum_plan)
     ) {
       return { ok: false, error: "plan_required" };
     }

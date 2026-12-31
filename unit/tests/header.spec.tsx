@@ -1,8 +1,12 @@
+import messages from "@/messages/en.json";
+import ProfileSettingsForm from "@/src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm";
 import Header from "@/src/business/components/Header";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { vi } from "vitest";
 import {
+  afterEach,
   beforeEach,
   describe,
   expect,
@@ -11,24 +15,26 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "../fixtures";
+import {
+  addCategory,
+  addCategoryGroup,
+  addDesigner,
+  addFavorite,
+  addModels,
+  database,
+  resetDatabase,
+} from "../mocks/database";
 
 const mocks = vi.hoisted(() => ({
-  supabaseFromMock: vi.fn(),
-  authGetUserMock: vi.fn(),
-  authStateChangeMock: vi.fn(),
+  pathname: "/",
+  search: "",
   routerReplaceMock: vi.fn(),
-  setThemeMock: vi.fn(),
 }));
 
-vi.mock("@/src/business/utils/supabase/client", () => ({
-  createClient: () => ({
-    from: mocks.supabaseFromMock,
-    auth: {
-      getUser: mocks.authGetUserMock,
-      onAuthStateChange: mocks.authStateChangeMock,
-    },
-  }),
+vi.mock("@/src/business/utils/supabase/client", async () => ({
+  createClient: (await import("../mocks/database")).createDatabaseClientMock,
 }));
 
 vi.mock("@/src/i18n/routing", () => ({
@@ -41,8 +47,13 @@ vi.mock("@/src/i18n/routing", () => ({
       {children}
     </a>
   ),
-  usePathname: () => "/en",
+  usePathname: () => mocks.pathname,
   useRouter: () => ({ replace: mocks.routerReplaceMock }),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(mocks.search),
 }));
 
 vi.mock("next/image", () => ({
@@ -52,105 +63,204 @@ vi.mock("next/image", () => ({
 }));
 
 vi.mock("next-themes", () => ({
-  useTheme: () => ({
-    setTheme: mocks.setThemeMock,
-    theme: "dark",
-  }),
+  useTheme: () => ({ setTheme: () => {}, theme: "dark" }),
 }));
 
-const messages = {
-  Header: {
-    logo: "Threedly",
-    allCategories: "All categories",
-    login: "Login",
-    signup: "Sign up",
-    profile: "Profile",
-    nav: {
-      catalog: "Catalog",
-      categories: "Categories",
-      designers: "Designers",
-      pricing: "Pricing",
-    },
-    language: {
-      toggle: "Change language",
-      ua: "Ukrainian",
-      en: "English",
-    },
-    theme: {
-      toggle: "Change theme",
-      light: "Light",
-      dark: "Dark",
-      system: "System",
-    },
-  },
-};
+const MEMBER = "00000000-0000-4000-8000-00000000a001";
 
-function renderHeader(children: ReactNode = <Header />) {
-  return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      {children}
-    </NextIntlClientProvider>,
+function signIn(profile: Parameters<typeof addDesigner>[1] = {}) {
+  addDesigner("demo_studio", { id: MEMBER, can_upload: false, ...profile });
+  database.viewerId = MEMBER;
+}
+
+function page(children: ReactNode) {
+  return (
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <Header />
+        {children}
+      </NextIntlClientProvider>
+    </QueryClientProvider>
   );
+}
+
+/** Renders the header and waits until it knows who is looking at it. */
+async function renderHeader(children?: ReactNode) {
+  const view = render(page(children));
+  await (database.viewerId
+    ? screen.findByRole("button", { name: "Account menu" })
+    : screen.findByRole("link", { name: "Login" }));
+  return { rerender: () => view.rerender(page(children)) };
+}
+
+function hrefOf(name: string) {
+  return screen.getByRole("link", { name }).getAttribute("href");
 }
 
 describe("Header", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    mocks.authGetUserMock.mockResolvedValue({ data: { user: null } });
-    mocks.authStateChangeMock.mockReturnValue({
-      data: {
-        subscription: {
-          unsubscribe: vi.fn(),
-        },
+    window.history.replaceState(null, "", "/en");
+    mocks.pathname = "/";
+    mocks.search = "";
+    mocks.routerReplaceMock.mockReset();
+    resetDatabase();
+    addCategoryGroup("furniture", "Меблі", "Furniture");
+    addCategory("chairs", "Стільці", "Chairs");
+    // The menus measure themselves, which jsdom cannot do.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
       },
-    });
-    mocks.supabaseFromMock.mockImplementation((table: string) => {
-      if (table !== "category_groups") {
-        throw new Error(`Unexpected table: ${table}`);
-      }
-
-      return {
-        select: () => ({
-          order: vi.fn(async () => ({
-            data: [
-              {
-                id: "group-furniture",
-                slug: "furniture",
-                name_ua: "Меблі",
-                name_en: "Furniture",
-                sort_order: 10,
-                categories: [
-                  {
-                    id: "category-chairs",
-                    slug: "chairs",
-                    name_ua: "Стільці",
-                    name_en: "Chairs",
-                    sort_order: 10,
-                    is_featured: true,
-                  },
-                ],
-              },
-            ],
-          })),
-        }),
-      };
-    });
+    );
   });
 
-  it("keeps the mobile categories menu compact by listing groups without child categories", async () => {
-    renderHeader();
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
-    await waitFor(() => {
+  it("offers guests to log in or sign up", async () => {
+    await renderHeader();
+
+    expect(hrefOf("Login")).toBe("/login");
+    expect(hrefOf("Sign up")).toBe("/signup");
+    expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /^Favorite models/ }),
+    ).toBeNull();
+  });
+
+  it("has the favorites of members at hand", async () => {
+    signIn();
+    addModels(1);
+    addFavorite(MEMBER, "model-1");
+    await renderHeader();
+
+    await screen.findByRole("button", { name: "Favorite models: 1" });
+  });
+
+  it("brings guests back to the page that they sign in from", async () => {
+    mocks.pathname = "/catalog";
+    mocks.search = "category=chairs&page=2";
+    const { rerender } = await renderHeader();
+    const way = "?next=%2Fcatalog%3Fcategory%3Dchairs%26page%3D2";
+
+    expect(hrefOf("Login")).toBe(`/login${way}`);
+    expect(hrefOf("Sign up")).toBe(`/signup${way}`);
+
+    mocks.pathname = "/pricing";
+    mocks.search = "";
+    rerender();
+    expect(hrefOf("Login")).toBe("/login?next=%2Fpricing");
+  });
+
+  it("offers creators to add a model", async () => {
+    signIn({ can_upload: true });
+    await renderHeader();
+
+    expect(hrefOf("Add a model")).toBe("/profile/uploads/new");
+    expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
+  });
+
+  it("does not offer it to members who cannot upload", async () => {
+    signIn({ can_upload: false });
+    await renderHeader();
+
+    expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
+  });
+
+  it("shows a new username as soon as the settings save it", async () => {
+    signIn();
+    await renderHeader(
+      <ProfileSettingsForm
+        onSubmitAction={async () => ({ ok: true })}
+        onUploadAvatarAction={vi.fn()}
+        onRemoveAvatarAction={vi.fn()}
+      />,
+    );
+    const picture = screen.getByRole("button", { name: "Account menu" });
+    expect(picture.textContent).toBe("DSdemo_studioFree");
+
+    const input = await screen.findByDisplayValue("demo_studio");
+    // The action saves usernames in lower case.
+    fireEvent.change(input, { target: { value: "Clay_Works" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => expect(picture.textContent).toBe("CWclay_worksFree"));
+    fireEvent.click(picture);
+    const menu = await screen.findByRole("dialog", { name: "Account menu" });
+    expect(within(menu).getByText("clay_works")).not.toBeNull();
+  });
+
+  it.each([
+    ["/catalog", "page"],
+    ["/catalog/oak-chair", "true"],
+    ["/pricing", null],
+  ])("on %s marks the catalog link with %s", async (pathname, current) => {
+    mocks.pathname = pathname;
+    await renderHeader();
+
+    expect(
+      screen
+        .getByRole("link", { name: "Catalog" })
+        .getAttribute("aria-current"),
+    ).toBe(current);
+  });
+
+  it("keeps the catalog's filters in another language", async () => {
+    mocks.pathname = "/catalog";
+    window.history.replaceState(null, "", "/en/catalog?group=furniture");
+    await renderHeader();
+    const choose = async (name: string) => {
+      fireEvent.keyDown(
+        screen.getByRole("button", { name: "Switch language" }),
+        { key: "Enter" },
+      );
+      fireEvent.click(await screen.findByRole("menuitemradio", { name }));
+    };
+
+    await choose("English");
+    expect(mocks.routerReplaceMock).not.toHaveBeenCalled();
+
+    await choose("Ukrainian");
+    expect(mocks.routerReplaceMock).toHaveBeenCalledExactlyOnceWith(
+      "/catalog?group=furniture",
+      { locale: "ua" },
+    );
+  });
+
+  describe("mobile menu", () => {
+    async function openMenu() {
+      fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+      return within(await screen.findByRole("dialog", { name: "Menu" }));
+    }
+
+    it("lists category groups without their categories", async () => {
+      await renderHeader();
+      const menu = await openMenu();
+      fireEvent.click(menu.getByRole("button", { name: "Categories" }));
+
       expect(
-        screen.getAllByRole("button", { name: /Categories/i }).length,
-      ).toBeGreaterThan(0);
+        (await menu.findByRole("link", { name: "Furniture" })).getAttribute(
+          "href",
+        ),
+      ).toBe("/catalog?group=furniture");
+      expect(menu.queryByRole("link", { name: "Chairs" })).toBeNull();
     });
-    fireEvent.click(screen.getByRole("button", { name: "Toggle menu" }));
-    fireEvent.click(screen.getAllByRole("button", { name: /Categories/i })[1]);
 
-    await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Furniture" })).not.toBeNull();
+    it("closes when the page changes without a click on its links", async () => {
+      const { rerender } = await renderHeader();
+      await openMenu();
+
+      mocks.pathname = "/catalog";
+      rerender();
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
     });
-    expect(screen.queryByRole("link", { name: "Chairs" })).toBeNull();
   });
 });
