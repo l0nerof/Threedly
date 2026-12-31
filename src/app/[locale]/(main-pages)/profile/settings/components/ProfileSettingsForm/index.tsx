@@ -234,7 +234,7 @@ function ProfileSettingsForm({
       onSubmit={handleSubmit}
       className="bg-surface overflow-hidden rounded-2xl border xl:grid xl:grid-cols-[22rem_minmax(0,1fr)]"
     >
-      <DotField className="bg-stage flex flex-col gap-6 border-b p-5 sm:p-6 xl:border-r xl:border-b-0">
+      <DotField className="bg-studio flex flex-col gap-6 border-b p-5 sm:p-6 xl:border-r xl:border-b-0">
         <MotionButton className="absolute top-3 right-3" />
         <section
           aria-labelledby="preview-title"

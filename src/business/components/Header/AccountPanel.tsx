@@ -27,7 +27,7 @@ export function AccountCard({ profile, onNavigate }: AccountProps) {
       href="/profile"
       aria-current={ariaCurrent(pathname, "/profile")}
       onClick={onNavigate}
-      className="hover:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-md p-2 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
+      className="hover:bg-muted/60 aria-[current=page]:bg-muted focus-visible:ring-ring/50 flex items-center gap-3 rounded-md p-2 transition-colors duration-150 outline-none focus-visible:ring-[3px]"
     >
       <ProfileAvatar
         avatarPath={profile?.avatar_path}
@@ -55,7 +55,7 @@ export function AccountCard({ profile, onNavigate }: AccountProps) {
 }
 
 const rowStyle =
-  "hover:bg-muted aria-[current]:bg-muted focus-visible:ring-ring/50 flex min-h-9 w-full items-center gap-2.5 rounded-md px-2 text-left pointer-coarse:min-h-11 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px] aria-disabled:opacity-50 [&_svg]:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0";
+  "hover:bg-muted/60 aria-[current]:bg-muted focus-visible:ring-ring/50 flex min-h-9 w-full items-center gap-2.5 rounded-md px-2 text-left pointer-coarse:min-h-11 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px] aria-disabled:opacity-50 [&_svg]:text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
 /**
  * The sections of the profile and the way out. The overview is behind the card

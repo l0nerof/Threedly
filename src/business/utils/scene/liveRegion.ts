@@ -9,6 +9,8 @@ const ROAM = { x: 0.34, y: 0.05 };
 
 type LiveRegionParts = {
   root: HTMLElement;
+  /** What is seen around the region: they have a hole where it is. */
+  wires: HTMLElement;
   /** What the region shows: it is clipped to it. */
   picture: HTMLElement;
   /** The region's border, of the size that the region has. */
@@ -87,7 +89,7 @@ export class LiveRegion {
   };
 
   private readonly draw = () => {
-    const { root, picture, frame } = this.parts;
+    const { root, wires, picture, frame } = this.parts;
     const { clientWidth, clientHeight } = root;
     const { offsetWidth, offsetHeight } = frame;
     const place = (share: number, whole: number, part: number) =>
@@ -97,10 +99,19 @@ export class LiveRegion {
       );
     const left = place(this.at.x, clientWidth, offsetWidth);
     const top = place(this.at.y, clientHeight, offsetHeight);
-    const right = clientWidth - left - offsetWidth;
-    const bottom = clientHeight - top - offsetHeight;
-    picture.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px)`;
-    frame.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+    const px = (length: number) => `${length.toFixed(1)}px`;
+    const [x1, y1] = [px(left), px(top)];
+    const [x2, y2] = [px(left + offsetWidth), px(top + offsetHeight)];
+    const region = [
+      `${x1} ${y1}`,
+      `${x2} ${y1}`,
+      `${x2} ${y2}`,
+      `${x1} ${y2}`,
+      `${x1} ${y1}`,
+    ].join(", ");
+    picture.style.clipPath = `polygon(${region})`;
+    wires.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${region})`;
+    frame.style.transform = `translate(${x1}, ${y1})`;
   };
 
   private readonly lead = (event: PointerEvent) => {

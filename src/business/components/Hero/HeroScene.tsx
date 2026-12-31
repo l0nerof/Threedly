@@ -1,25 +1,23 @@
 "use client";
 
-import LookSwitch from "@/src/business/components/LookSwitch";
 import MotionButton from "@/src/business/components/MotionButton";
 import SceneTag from "@/src/business/components/SceneTag";
 import type { MarketplacePlanKey } from "@/src/business/constants/plans";
 import { LIVING_ROOM, type RoomPiece } from "@/src/business/constants/rooms";
 import { useLiveScene } from "@/src/business/hooks/useLiveScene";
 import type { LiveScene } from "@/src/business/utils/scene/liveScene";
-import type { StageLook } from "@/src/business/utils/stage/looks";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
 import { Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 /** An eighth of a turn for a press of the button. */
 const TURN = Math.PI / 4;
 const THUMB =
-  "bg-stage aria-pressed:border-primary hover:border-foreground/30 focus-visible:ring-ring/50 relative block size-16 cursor-pointer overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-3";
+  "bg-stage aria-pressed:border-primary hover:border-foreground/35 focus-visible:ring-ring/50 relative block size-16 cursor-pointer overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-3";
 
 export type HeroPiece = RoomPiece & {
   title: string;
@@ -54,13 +52,12 @@ async function furnish(scene: LiveScene) {
 /** The first screen: a room of catalog models that can be moved around. */
 function HeroScene({ pieces, children }: HeroSceneProps) {
   const t = useTranslations("Hero.scene");
-  const [look, setLook] = useState<StageLook>("render");
   const { facts, frameRef, hasFailed, hostRef, pick, pickedId, scene, tagRef } =
-    useLiveScene({ furnish, firstPick: LIVING_ROOM.pieces[0].slug, look });
+    useLiveScene({ furnish, firstPick: LIVING_ROOM.pieces[0].slug });
   const picked = pieces.find(({ slug }) => slug === pickedId);
 
   return (
-    <div className="bg-stage relative isolate overflow-clip border-b">
+    <div className="bg-studio relative isolate overflow-clip border-b [--studio-at:50%_66%] lg:[--studio-at:66%_46%] lg:[--studio-size:48%_62%]">
       <div
         ref={hostRef}
         aria-hidden
@@ -143,10 +140,9 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
               className="flex items-center gap-2"
               style={{ visibility: scene ? undefined : "hidden" }}
             >
-              <LookSwitch look={look} onChange={setLook} />
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 aria-label={t("reset")}
                 title={t("reset")}

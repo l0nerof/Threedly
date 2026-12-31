@@ -126,7 +126,7 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
           className="sticky top-14 h-[calc(100dvh-3.5rem)] self-start max-lg:hidden"
         />
 
-        <div className="mx-auto flex w-full max-w-360 min-w-0 flex-col gap-4 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-620 min-w-0 flex-col gap-4 px-4 pt-6 pb-24 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
             <ListSearch
               label={t("searchLabel")}

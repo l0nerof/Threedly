@@ -23,10 +23,10 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/src/shared/components/Tabs";
+import { useScrollToCurrent } from "@/src/shared/hooks/use-scroll-to-current";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useTransition } from "react";
-import TrackSheet from "../TrackSheet";
 
 type ProfileLibraryTabsProps = {
   library: ProfileLibraryPage;
@@ -134,7 +134,9 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  useScrollToCurrent(listRef, library.active_tab, '[aria-selected="true"]');
   const tabCounts = {
     downloaded: library.downloaded_count,
     favoriteModels: library.favorite_count,
@@ -173,37 +175,24 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
         if (tab) navigate(tab.value, 1);
       }}
       aria-busy={isPending}
-      orientation="vertical"
-      className="w-full flex-col gap-5"
+      className="w-full gap-5"
     >
-      <TrackSheet>
-        <TabsList
-          aria-label={t("title")}
-          className="w-full bg-transparent p-0 group-data-[orientation=vertical]/tabs:rounded-none dark:bg-transparent"
-        >
-          {profileLibraryTabs.map(({ icon: Icon, value }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              aria-label={`${t(`tabs.${value}`)} ${format(tabCounts[value])}`}
-              data-keys={tabCounts[value]}
-              disabled={isPending}
-              className="hover:bg-muted/50 data-[state=active]:bg-muted group/track h-11 flex-none rounded-none border-0 p-0 transition-colors focus-visible:ring-inset disabled:opacity-100 data-[state=active]:shadow-none!"
-            >
-              <span className="flex h-full w-(--names) items-center gap-2 border-r px-3 sm:px-4">
-                <Icon
-                  className="group-data-[state=active]/track:text-primary size-4"
-                  aria-hidden
-                />
-                {t(`tabs.${value}`)}
-                <span className="text-muted-foreground ml-auto font-mono text-xs">
-                  {format(tabCounts[value])}
-                </span>
-              </span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </TrackSheet>
+      <TabsList ref={listRef} variant="line" aria-label={t("title")}>
+        {profileLibraryTabs.map(({ icon: Icon, value }) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            disabled={isPending}
+            className="disabled:opacity-100"
+          >
+            <Icon aria-hidden className="max-sm:hidden" />
+            {t(`tabs.${value}`)}{" "}
+            <span className="text-muted-foreground font-mono text-xs">
+              {format(tabCounts[value])}
+            </span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
 
       {isPending && (
         <p role="status" className="sr-only">

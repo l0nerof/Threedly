@@ -3,7 +3,7 @@ import {
   hasGraphicsCard,
   pixelRatioFor,
 } from "@/src/business/utils/stage/graphics";
-import type { StageColors, StageLook } from "@/src/business/utils/stage/looks";
+import type { StageColors } from "@/src/business/utils/stage/looks";
 import type { Object3D } from "three";
 import { BucketRun } from "./buckets";
 import {
@@ -50,7 +50,7 @@ type LiveSceneOptions = {
   onLost: () => void;
   /** A piece was pressed, or the floor between them. */
   onPick: (id: string | null) => void;
-  /** The last bucket of a new look is done. */
+  /** The last bucket is done. */
   onRendered: () => void;
   /** After every frame: where the top of the selected piece is (px). */
   onDraw: (top: Point | null) => void;
@@ -83,8 +83,8 @@ export class LiveScene {
   private set: SceneSet | null = null;
   private camera: SceneCamera | null = null;
   private isGone = false;
-  private look: StageLook = "wire";
-  private buckets: { run: BucketRun; before: StageLook } | null = null;
+  private isRendered = false;
+  private buckets: BucketRun | null = null;
   private selected: string | null = null;
   private hovered: string | null = null;
   private press: Press | null = null;
@@ -132,7 +132,7 @@ export class LiveScene {
   add(
     id: string,
     model: Object3D,
-    { x, z, turn }: Omit<ScenePlace, "lift">,
+    { x, z, turn, isLamp }: Omit<ScenePlace, "lift"> & { isLamp?: boolean },
     isLanding = true,
   ) {
     if (this.isGone) return;
@@ -144,30 +144,27 @@ export class LiveScene {
     this.homes.set(id, home);
     this.goals.set(id, home);
     this.places.set(id, place);
-    this.stage.add(id, model, place);
+    this.stage.add(id, model, place, isLamp);
     this.loop.wake();
   }
 
   /**
-   * The new look is rendered bucket by bucket over the one on show. That draws
-   * the room twice, so a processor takes the new one on at once.
+   * The room comes in wires and is rendered bucket by bucket over them. That
+   * draws it twice, so a processor has all of it at once.
    */
-  setLook(look: StageLook) {
-    if (look === this.look) return;
-    const { offsetWidth, offsetHeight } = this.options.frame;
-    this.buckets =
-      this.options.isCalm || this.isFrugal
-        ? null
-        : {
-            before: this.look,
-            run: new BucketRun(
-              Math.max(Math.round(offsetWidth / BUCKET), 4),
-              Math.max(Math.round(offsetHeight / BUCKET), 3),
-            ),
-          };
-    this.look = look;
+  render() {
+    if (this.isRendered || this.isGone) return;
+    this.isRendered = true;
     this.loop.wake();
-    if (!this.buckets) this.options.onRendered();
+    if (this.options.isCalm || this.isFrugal) {
+      this.options.onRendered();
+      return;
+    }
+    const { offsetWidth, offsetHeight } = this.options.frame;
+    this.buckets = new BucketRun(
+      Math.max(Math.round(offsetWidth / BUCKET), 4),
+      Math.max(Math.round(offsetHeight / BUCKET), 3),
+    );
   }
 
   select(id: string | null) {
@@ -284,12 +281,10 @@ export class LiveScene {
       this.places.set(id, isThere ? goal : next);
       this.stage.place(id, next);
     }
-    if (this.buckets) {
-      this.buckets.run.advance(dt);
-      if (this.buckets.run.isDone) {
-        this.buckets = null;
-        this.options.onRendered();
-      }
+    this.buckets?.advance(dt);
+    if (this.buckets?.isDone) {
+      this.buckets = null;
+      this.options.onRendered();
     }
     this.draw();
 
@@ -317,7 +312,10 @@ export class LiveScene {
         MAX_ELEVATION,
       ),
     });
-    this.stage.render(this.look, this.buckets ?? undefined);
+    this.stage.render(
+      this.isRendered ? "render" : "wire",
+      this.buckets ? { run: this.buckets, before: "wire" } : undefined,
+    );
     if (this.hovered && this.hovered !== this.selected) {
       this.stage.mark(this.hovered, "hint");
     }

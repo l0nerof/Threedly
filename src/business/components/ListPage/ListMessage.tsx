@@ -22,7 +22,7 @@ export function ListMessage({
     <div
       role={role}
       data-box-track
-      className="bg-stage flex flex-col items-center gap-2 overflow-hidden rounded-2xl border px-5 pb-12 text-center"
+      className="bg-studio flex flex-col items-center gap-2 overflow-hidden rounded-2xl border px-5 pb-12 text-center"
     >
       <BoundingBox isBroken={isBroken} className="-mx-5 h-64 self-stretch" />
       <h2 className="text-2xl text-balance">{title}</h2>

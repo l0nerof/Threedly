@@ -37,7 +37,7 @@ export default async function PricingPage({ params }: Props) {
 
   return (
     <>
-      <header className="bg-stage border-b pt-14">
+      <header className="bg-studio border-b pt-14">
         <div className="relative container flex flex-col gap-3 pt-12 pb-32 sm:pt-16 sm:pb-36">
           <p className="text-muted-foreground font-mono text-sm">
             {t("eyebrow")}

@@ -1,5 +1,4 @@
 import ua from "@/messages/ua.json";
-import TrackSheet from "@/src/app/[locale]/(main-pages)/profile/library/components/TrackSheet";
 import BoundingBox from "@/src/business/components/BoundingBox";
 import DotField from "@/src/business/components/DotField";
 import HopTrack from "@/src/business/components/HopTrack";
@@ -11,7 +10,6 @@ import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
 import {
-  act,
   afterEach,
   beforeEach,
   cleanup,
@@ -96,7 +94,6 @@ describe.each<[string, ReactNode]>([
   ["dots of a node editor", <DotField key="dots" />],
   ["a cube that hops", <HopTrack key="hops" hops={3} />],
   ["the box of what is not there", <BoundingBox key="box" />],
-  ["the tracks of a library", <TrackSheet key="tracks">{null}</TrackSheet>],
   [
     "a region that is rendered",
     <RenderRegion key="region" scene="all" sizes="100vw" isRoaming />,
@@ -155,92 +152,6 @@ describe.each<[string, ReactNode]>([
   });
 });
 
-describe("the tracks of a library", () => {
-  /** Names of 200 px on the left, and 900 px for the keys. */
-  async function open(downloaded = 5) {
-    const tracks = (current: string) => (
-      <TrackSheet>
-        <div role="tablist">
-          {Object.entries({ downloaded, saved: 2 }).map(([name, count]) => (
-            <button
-              key={name}
-              role="tab"
-              aria-selected={name === current}
-              data-keys={count}
-            />
-          ))}
-        </div>
-      </TrackSheet>
-    );
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: Element) {
-        return this.matches("[data-ruler]")
-          ? new DOMRect(300, 0, 900, 40)
-          : new DOMRect(100, 0, 1100, 172);
-      },
-    );
-    const { container, rerender } = show(tracks("downloaded"));
-    await browser.show(container);
-    await browser.play(0.1);
-    const playhead = container.querySelector<HTMLElement>("[data-head]")!;
-
-    return {
-      openSaved: () => act(async () => rerender(onPage(tracks("saved")))),
-      numbers: () =>
-        [...container.querySelectorAll("[data-ruler] > *")].map(
-          (number) => number.textContent,
-        ),
-      /** The number that the playhead shows, and how far to the right it is. */
-      at: () => [playhead.textContent, playhead.style.transform],
-      point: (type: string, init: PointerEventInit) =>
-        browser.point(screen.getAllByRole("tab")[0], type, init),
-    };
-  }
-
-  it("have a ruler as long as the longest of them", async () => {
-    const { numbers } = await open();
-    expect(numbers()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
-    cleanup();
-
-    const { numbers: ofMany } = await open(240);
-    const [first, second, ...rest] = ofMany();
-    expect([first, second, rest.at(-1)]).toEqual(["10", "20", "240"]);
-  });
-
-  it("let the pointer lead the playhead, but not over their names", async () => {
-    const { at, point } = await open();
-
-    await point("pointermove", { clientX: 300 + 300, clientY: 60 });
-    await browser.play(2);
-    expect(at()).toEqual(["3", "translateX(500.0px)"]);
-    expect(browser.isDrawing()).toBe(false);
-
-    await point("pointermove", { clientX: 150, clientY: 60 });
-    await browser.play(0.8);
-    expect(at()[0]).toMatch(/^3[.,]6$/);
-  });
-
-  it("have nothing to do with a finger that scrolls the page", async () => {
-    const { at, point } = await open();
-
-    await point("pointermove", { clientX: 600, pointerType: "touch" });
-    await browser.play(1);
-
-    expect(at()[0]).toMatch(/^0[.,]8$/);
-  });
-
-  it("show how much the open tab has while nothing may move", async () => {
-    await browser.preferStill(true);
-    const { at, openSaved } = await open();
-    expect(at()).toEqual(["5", "translateX(700.0px)"]);
-
-    await openSaved();
-    await browser.play(0.1);
-
-    expect(at()).toEqual(["2", "translateX(400.0px)"]);
-  });
-});
-
 describe("the region of a picture", () => {
   /** A picture of 800 × 600 px with a region of 200 × 100 px. */
   async function open(isRoaming = false) {
@@ -274,10 +185,11 @@ describe("the region of a picture", () => {
           .match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/)!
           .slice(1)
           .map(Number),
-      clip: () =>
-        root
-          .querySelector("img")!
-          .parentElement!.style.getPropertyValue("clip-path"),
+      /** What is seen of the rendered picture, and of the wires around it. */
+      clips: () => ({
+        render: root.querySelector("img")!.parentElement!.style.clipPath,
+        wires: (root.firstElementChild as HTMLElement).style.clipPath,
+      }),
       point: (type: string, init: PointerEventInit) =>
         browser.point(
           type === "pointerleave"
@@ -289,20 +201,27 @@ describe("the region of a picture", () => {
     };
   }
 
-  it("is where it was put, and shows only that much of the picture", async () => {
-    const { clip, corner } = await open();
+  it("is where it was put, rendered inside and in wires around it", async () => {
+    const { clips, corner } = await open();
 
     expect(corner()).toEqual([100, 250]);
-    expect(clip()).toBe("inset(250.0px 500.0px 250.0px 100.0px)");
+    expect(clips()).toEqual({
+      render:
+        "polygon(100.0px 250.0px, 300.0px 250.0px, 300.0px 350.0px, 100.0px 350.0px, 100.0px 250.0px)",
+      wires:
+        "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 100.0px 250.0px, 300.0px 250.0px, 300.0px 350.0px, 100.0px 350.0px, 100.0px 250.0px)",
+    });
   });
 
   it("goes after the pointer over the whole banner, and back home", async () => {
-    const { clip, corner, point } = await open();
+    const { clips, corner, point } = await open();
 
     await point("pointermove", { clientX: 600, clientY: 200 });
     await browser.play(3);
     expect(corner()).toEqual([500, 150]);
-    expect(clip()).toBe("inset(150.0px 100.0px 350.0px 500.0px)");
+    expect(clips().render).toBe(
+      "polygon(500.0px 150.0px, 700.0px 150.0px, 700.0px 250.0px, 500.0px 250.0px, 500.0px 150.0px)",
+    );
 
     // As far as the picture goes, and no further.
     await point("pointermove", { clientX: 795, clientY: 2 });

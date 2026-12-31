@@ -50,9 +50,9 @@ async function CategoryTiles({ locale }: CategoryTilesProps) {
               <Link
                 href={`/catalog?category=${slug}`}
                 data-region-track
-                className="group/tile bg-surface hover:border-foreground/25 focus-visible:ring-ring/50 flex h-full flex-col overflow-hidden rounded-2xl border transition-colors outline-none focus-visible:ring-3"
+                className="group/tile bg-surface hover:border-foreground/35 hover:bg-surface-elevated focus-visible:ring-ring/50 flex h-full flex-col overflow-hidden rounded-2xl border transition-colors outline-none focus-visible:ring-3"
               >
-                <span className="bg-stage relative block h-40 border-b sm:h-48">
+                <span className="bg-studio relative block h-40 border-b sm:h-48">
                   <RenderRegion
                     scene={CATEGORY_SCENES[slug] ?? CATALOG_SCENE}
                     sizes="(min-width: 768px) 1400px, 1100px"

@@ -131,7 +131,7 @@ export function DropWell({
     <div
       data-over={isOver || undefined}
       className={cn(
-        "group/drop bg-stage relative isolate flex flex-col items-center gap-1.5 overflow-hidden rounded-xl border px-5 pt-60 pb-8 text-center sm:pt-68",
+        "group/drop bg-studio relative isolate flex flex-col items-center gap-1.5 overflow-hidden rounded-xl border px-5 pt-60 pb-8 text-center sm:pt-68",
         DROP_AREA,
       )}
       data-box-track

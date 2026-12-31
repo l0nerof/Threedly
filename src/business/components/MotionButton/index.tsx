@@ -19,7 +19,7 @@ function MotionButton({ className }: MotionButtonProps) {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="icon-sm"
       aria-label={label}
       title={label}

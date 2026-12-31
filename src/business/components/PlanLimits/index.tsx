@@ -69,7 +69,7 @@ async function PlanLimits({ locale }: PlanLimitsProps) {
 
             return (
               <li key={plan} data-land className="flex flex-col">
-                <CubeSlot count={limit} className="bg-stage h-52 border-b" />
+                <CubeSlot count={limit} className="bg-studio h-52 border-b" />
                 <div className="flex flex-col gap-4 p-5">
                   <div className="flex min-h-6 items-center justify-between gap-3">
                     <h3 className="text-lg leading-none font-semibold tracking-tight">

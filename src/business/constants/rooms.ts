@@ -9,6 +9,8 @@ export type RoomPiece = {
   z: number;
   /** Radians counterclockwise from facing the camera. */
   turn: number;
+  /** Its bulb lights the room in the dark theme. */
+  isLamp?: boolean;
 };
 
 export type Room = SceneSet & {
@@ -47,6 +49,7 @@ export const LIVING_ROOM: Room = {
       x: 0.72,
       z: -0.42,
       turn: -2.6,
+      isLamp: true,
     },
     {
       slug: "nordic-accent-chair",

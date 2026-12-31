@@ -165,7 +165,7 @@ export default async function ProfilePage({ params }: Props) {
       <section
         aria-labelledby="continue-title"
         data-region-track
-        className="bg-stage overflow-clip rounded-2xl border"
+        className="bg-studio overflow-clip rounded-2xl border"
       >
         <RenderRegion
           scene="sofas"

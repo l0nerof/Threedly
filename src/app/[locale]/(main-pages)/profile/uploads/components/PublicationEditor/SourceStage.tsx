@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useRef } from "react";
 
 const PLACE =
-  "bg-stage relative h-80 overflow-hidden rounded-xl border sm:h-112";
+  "bg-studio relative h-80 overflow-hidden rounded-xl border sm:h-112";
 const UPS = [
   { value: "y", label: "Y" },
   { value: "z", label: "Z" },

@@ -12,6 +12,7 @@ import { Studio } from "@/src/business/utils/stage/studio";
 import * as THREE from "three";
 import { BucketPass } from "./bucketPass";
 import type { BucketRun } from "./buckets";
+import { LampLight } from "./lampLight";
 import { SelectionOutline } from "./selectionOutline";
 
 export type ScenePlace = {
@@ -52,6 +53,7 @@ type Piece = {
   shadow: FloorShadow;
   /** The model in plain white, for the outline and the pointer. */
   silhouette: THREE.Object3D;
+  lamp: LampLight | null;
   place: ScenePlace;
   triangles: number;
 };
@@ -83,6 +85,7 @@ function countTriangles(model: THREE.Object3D): number {
 
 /** Models that stand in one room, each of which can be picked and moved. */
 export class SceneStage {
+  private readonly isFrugal: boolean;
   private readonly studio: Studio;
   private readonly painter: ShadowPainter;
   private readonly outline: SelectionOutline;
@@ -104,6 +107,7 @@ export class SceneStage {
    * where there is no WebGL.
    */
   constructor(canvas: HTMLCanvasElement, isFrugal = false) {
+    this.isFrugal = isFrugal;
     this.studio = new Studio(canvas, isFrugal);
     const { renderer } = this.studio;
     this.painter = new ShadowPainter(renderer, isFrugal);
@@ -124,14 +128,18 @@ export class SceneStage {
     this.studio.light(new THREE.Vector3(0, 0.4, 0), reach, 2048);
   }
 
-  /** The model is shared: the stage leaves its geometry alone. */
-  add(id: string, model: THREE.Object3D, place: ScenePlace) {
+  /**
+   * The model is shared: the stage leaves its geometry alone. A lamp lights
+   * the room when the theme has a colour for that.
+   */
+  add(id: string, model: THREE.Object3D, place: ScenePlace, isLamp = false) {
     const { materials, scene } = this.studio;
     const dressed = new DressedModel(model, materials);
     const piece: Piece = {
       model: dressed,
       shadow: new FloorShadow(SHADOW_SIZE),
       silhouette: dressed.copy(this.white),
+      lamp: isLamp && !this.isFrugal ? LampLight.of(dressed.group) : null,
       place,
       triangles: countTriangles(model),
     };
@@ -140,6 +148,8 @@ export class SceneStage {
     holder.add(piece.silhouette);
     piece.silhouette = holder;
     dressed.group.add(piece.shadow.plane);
+    if (piece.lamp) dressed.group.add(piece.lamp.group);
+    if (this.colors) piece.lamp?.setColor(this.colors.lamp);
     scene.add(dressed.group);
     this.pieces.set(id, piece);
     this.castShadow(piece);
@@ -158,12 +168,14 @@ export class SceneStage {
     }
     if (isTurned) this.castShadow(piece);
     piece.shadow.plane.position.y = 0.001 - place.lift;
+    if (piece.lamp) piece.lamp.floor.position.y = 0.002 - place.lift;
     this.studio.renderer.shadowMap.needsUpdate = true;
   }
 
   setColors(colors: StageColors) {
     this.colors = colors;
     this.studio.setColors(colors);
+    for (const { lamp } of this.pieces.values()) lamp?.setColor(colors.lamp);
   }
 
   /** `frame` is where the room is composed, the floor goes on around it. */
@@ -300,7 +312,10 @@ export class SceneStage {
   }
 
   dispose() {
-    for (const { shadow } of this.pieces.values()) shadow.dispose();
+    for (const { lamp, shadow } of this.pieces.values()) {
+      shadow.dispose();
+      lamp?.dispose();
+    }
     this.painter.dispose();
     this.outline.dispose();
     this.buckets.dispose();
@@ -309,10 +324,11 @@ export class SceneStage {
   }
 
   private draw(look: StageLook) {
-    for (const { model, shadow } of this.pieces.values()) {
+    for (const { lamp, model, shadow } of this.pieces.values()) {
       model.wear(look);
       // Wires are all there is before the light is counted.
       shadow.plane.visible = look !== "wire";
+      if (lamp) lamp.floor.visible = look !== "wire";
     }
     this.studio.renderer.render(this.studio.scene, this.camera);
   }

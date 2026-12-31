@@ -1,11 +1,9 @@
-import { Badge } from "@/src/shared/components/Badge/index";
-
 /** A file format. Quiet, so that only the plans are told apart by colour. */
 function FormatBadge({ format }: { format: string }) {
   return (
-    <Badge className="text-muted-foreground border-border bg-transparent px-1.5 font-mono uppercase">
+    <span className="text-muted-foreground font-mono text-xs font-medium uppercase">
       {format}
-    </Badge>
+    </span>
   );
 }
 

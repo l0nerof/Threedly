@@ -15,6 +15,7 @@ const DEFAULT_COLORS: StageColors = {
   axisY: "#63c386",
   accent: "#ff7a3d",
   hint: "#ecebe6",
+  lamp: "#000000",
 };
 
 /** A canvas, the light of a photo studio and a floor with a grid. */

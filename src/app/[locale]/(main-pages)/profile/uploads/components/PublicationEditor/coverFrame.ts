@@ -8,4 +8,4 @@ export const COVER_PLACE =
   "flex w-full max-w-112 shrink-0 flex-col gap-2 md:w-3/5";
 
 /** Square, as the picture of a card in the catalog. */
-export const COVER_FRAME = `bg-stage relative aspect-square w-full overflow-hidden rounded-xl border ${DROP_AREA}`;
+export const COVER_FRAME = `bg-studio relative aspect-square w-full overflow-hidden rounded-xl border ${DROP_AREA}`;

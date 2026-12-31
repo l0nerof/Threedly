@@ -44,6 +44,7 @@ function RenderRegion({
   isPriority = false,
 }: RenderRegionProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const wiresRef = useRef<HTMLDivElement>(null);
   const pictureRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const regionRef = useRef<LiveRegion | null>(null);
@@ -51,12 +52,13 @@ function RenderRegion({
 
   useEffect(() => {
     const root = rootRef.current;
+    const wires = wiresRef.current;
     const picture = pictureRef.current;
     const frame = frameRef.current;
-    if (!root || !picture || !frame) return;
+    if (!root || !wires || !picture || !frame) return;
     const track = root.closest<HTMLElement>("[data-region-track]") ?? root;
     const region = new LiveRegion(
-      { root, picture, frame, track },
+      { root, wires, picture, frame, track },
       { rest: { x: restX, y: restY }, isRoaming, isCalm },
     );
     regionRef.current = region;
@@ -77,11 +79,11 @@ function RenderRegion({
       className={cn("pointer-events-none overflow-hidden", className)}
     >
       <div
+        ref={wiresRef}
         className="bg-stage-wire/50 absolute inset-0 mask-cover mask-center mask-no-repeat"
         style={{ maskImage: `url(/scenes/${scene}-wire.webp)` }}
       />
-      {/* Opaque: the wires must not show through what is rendered. */}
-      <div ref={pictureRef} className="bg-stage absolute inset-0">
+      <div ref={pictureRef} className="absolute inset-0">
         <Image
           src={`/scenes/${scene}.webp`}
           alt=""

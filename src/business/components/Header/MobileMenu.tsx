@@ -27,10 +27,10 @@ import { Preferences } from "./Preferences";
 import { QuotaMeter } from "./QuotaMeter";
 
 const rowStyle =
-  "hover:bg-muted aria-[current]:bg-muted focus-visible:ring-ring/50 flex min-h-12 w-full items-center rounded-lg px-3 text-lg font-medium tracking-tight transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted/60 aria-[current]:bg-muted focus-visible:ring-ring/50 flex min-h-12 w-full items-center rounded-lg px-3 text-lg font-medium tracking-tight transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 const groupStyle =
-  "bg-surface-elevated hover:border-foreground/25 focus-visible:ring-ring/50 flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+  "bg-control shadow-control hover:border-foreground/35 hover:bg-control-hover focus-visible:ring-ring/50 flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 type MobileMenuProps = {
   categoryGroups: CategoryGroupOption[];

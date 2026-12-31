@@ -67,7 +67,7 @@ function DesignerHero({
   );
 
   return (
-    <header className="bg-stage relative isolate overflow-clip border-b pt-14">
+    <header className="bg-studio relative isolate overflow-clip border-b pt-14">
       {staged.length > 0 ? (
         <DesignerStage models={staged}>{about}</DesignerStage>
       ) : (

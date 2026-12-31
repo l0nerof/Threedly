@@ -14,7 +14,7 @@ function PricingCards() {
   const t = useTranslations("Pricing");
 
   return (
-    <ul className="bg-card grid overflow-hidden rounded-2xl border max-lg:divide-y lg:grid-cols-3 lg:divide-x">
+    <ul className="bg-card grid overflow-hidden rounded-2xl border shadow-lg max-lg:divide-y lg:grid-cols-3 lg:divide-x">
       {planKeys.map((planKey) => {
         const isPopular = planKey === "pro";
         const titleId = `plan-${planKey}`;
@@ -28,7 +28,7 @@ function PricingCards() {
             <HopTrack
               hops={PLAN_HOPS[planKey]}
               isAccent={isPopular}
-              className="bg-stage h-52 border-b"
+              className="h-52"
             />
             <div className="grid p-5 sm:p-6 lg:row-span-5 lg:grid-rows-subgrid">
               <div className="flex flex-col gap-1">

@@ -25,7 +25,7 @@ export function ListHeader({
   return (
     <div
       data-region-track
-      className="bg-stage relative isolate overflow-clip border-b pt-14"
+      className="bg-studio relative isolate overflow-clip border-b pt-14"
     >
       {children}
       <header

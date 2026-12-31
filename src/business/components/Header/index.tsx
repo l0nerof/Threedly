@@ -37,54 +37,58 @@ function Header() {
     // An open dialog hides the page's scroll bar: the class keeps the bar still.
     <header className="right-scroll-bar-position bg-surface fixed inset-x-0 top-0 z-40 border-b">
       <div className="px-4 sm:px-6 lg:px-9">
-        <div className="relative flex h-14 items-center gap-3">
-          <Link
-            href="/"
-            className="group/logo focus-visible:ring-ring/50 flex h-11 items-center rounded-lg pr-3 outline-none focus-visible:ring-[3px]"
-          >
-            <Logo />
-          </Link>
+        {/* The search has the middle of the bar, or of what is free in it. */}
+        <div className="relative flex h-14 items-center gap-3 xl:grid xl:grid-cols-[minmax(max-content,1fr)_minmax(0,45rem)_minmax(max-content,1fr)] xl:gap-8">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="group/logo focus-visible:ring-ring/50 flex h-11 items-center rounded-lg pr-3 outline-none focus-visible:ring-[3px]"
+            >
+              <Logo />
+            </Link>
 
-          <NavigationMenu
-            aria-label={t("nav.label")}
-            delayDuration={100}
-            className="hidden lg:flex"
-          >
-            <NavigationMenuList>
-              {navItems.map(({ name, link }) => (
-                <NavigationMenuItem key={name}>
-                  {link ? (
-                    <NavigationMenuLink
-                      asChild
-                      className={navigationMenuTriggerStyle}
-                    >
-                      <Link
-                        href={link}
-                        aria-current={ariaCurrent(pathname, link)}
+            <NavigationMenu
+              aria-label={t("nav.label")}
+              delayDuration={100}
+              className="hidden lg:flex"
+            >
+              <NavigationMenuList>
+                {navItems.map(({ name, link }) => (
+                  <NavigationMenuItem key={name}>
+                    {link ? (
+                      <NavigationMenuLink
+                        asChild
+                        className={navigationMenuTriggerStyle}
                       >
-                        {t(name)}
-                      </Link>
-                    </NavigationMenuLink>
-                  ) : (
-                    <>
-                      <NavigationMenuTrigger>{t(name)}</NavigationMenuTrigger>
-                      <CategoryPanel groups={categoryGroups} />
-                    </>
-                  )}
-                </NavigationMenuItem>
-              ))}
-            </NavigationMenuList>
-          </NavigationMenu>
+                        <Link
+                          href={link}
+                          aria-current={ariaCurrent(pathname, link)}
+                        >
+                          {t(name)}
+                        </Link>
+                      </NavigationMenuLink>
+                    ) : (
+                      <>
+                        <NavigationMenuTrigger>{t(name)}</NavigationMenuTrigger>
+                        <CategoryPanel groups={categoryGroups} />
+                      </>
+                    )}
+                  </NavigationMenuItem>
+                ))}
+              </NavigationMenuList>
+            </NavigationMenu>
+          </div>
 
           <SiteSearch
             className={cn(
-              "ml-auto max-xl:-mr-2 xl:ml-2",
+              "ml-auto max-xl:-mr-2 xl:mx-auto xl:w-[min(100%,32vw)]",
               // The account takes the place beside it when it loads.
               session.status === "loading" && "max-xl:invisible",
             )}
           />
 
-          <div className="flex items-center gap-1 xl:ml-auto">
+          {/* As wide as most accounts from the start: the search stays put. */}
+          <div className="flex items-center gap-1 xl:min-w-88 xl:justify-end">
             {/* All at once, so that nothing moves when the account loads. */}
             {session.status !== "loading" && (
               <div className="animate-in fade-in flex items-center gap-2 duration-300">

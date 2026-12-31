@@ -19,6 +19,8 @@ export type StageColors = {
   accent: string;
   /** Marks what the pointer is over. */
   hint: string;
+  /** What the lamps of a room shine with: black while they are off. */
+  lamp: string;
 };
 
 /** What the models wear in the looks that hide their own materials. */

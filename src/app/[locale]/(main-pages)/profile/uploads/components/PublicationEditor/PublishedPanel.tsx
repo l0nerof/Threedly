@@ -17,7 +17,7 @@ function PublishedPanel({ editor, onConfirm }: PublishedPanelProps) {
 
   return (
     <div className="bg-surface flex flex-col items-center gap-6 overflow-hidden rounded-2xl border px-5 pb-12 text-center">
-      <div className="bg-stage relative -mx-5 h-64 self-stretch border-b sm:h-80">
+      <div className="bg-studio relative -mx-5 h-64 self-stretch border-b sm:h-80">
         <RenderRegion
           scene="lounge"
           sizes="(min-width: 1152px) 1152px, 100vw"

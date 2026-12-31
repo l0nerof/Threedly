@@ -9,9 +9,9 @@ export const marketplacePlanKeys = [
 ] as const satisfies readonly MarketplacePlanKey[];
 
 export const PLAN_BADGE_COLORS: Record<MarketplacePlanKey, string> = {
-  free: "text-plan-free-text bg-plan-free-bg border-plan-free-text/20",
-  pro: "text-plan-pro-text bg-plan-pro-bg border-plan-pro-text/20",
-  max: "text-plan-max-text bg-plan-max-bg border-plan-max-text/20",
+  free: "text-plan-free-text bg-plan-free-bg border-transparent",
+  pro: "text-plan-pro-text bg-plan-pro-bg border-transparent",
+  max: "text-plan-max-text bg-plan-max-bg border-transparent",
 };
 
 /** Models a member can download in a calendar month (UTC). */

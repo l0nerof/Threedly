@@ -74,7 +74,7 @@ function renderSearch() {
   );
 }
 
-const trigger = () => screen.getByRole("button", { name: texts.open });
+const trigger = () => screen.getByRole("button", { name: texts.title });
 const field = () => screen.getByRole<HTMLInputElement>("combobox");
 const isOpen = () =>
   screen.queryByRole("dialog", { name: texts.title }) !== null;

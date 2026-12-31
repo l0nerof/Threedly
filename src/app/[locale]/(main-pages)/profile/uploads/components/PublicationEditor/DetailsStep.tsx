@@ -326,7 +326,7 @@ function AccessField({ editor, id }: FieldProps) {
             {modelUploadMinimumPlanOptions.map((plan) => (
               <label
                 key={plan}
-                className="bg-surface-elevated has-focus-visible:ring-ring/50 has-checked:border-primary has-checked:bg-primary/8 hover:border-foreground/25 flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 transition-colors has-focus-visible:ring-[3px] has-disabled:cursor-not-allowed has-disabled:opacity-60"
+                className="bg-control shadow-control has-focus-visible:ring-ring/50 has-checked:border-primary has-checked:bg-primary/8 hover:border-foreground/35 hover:bg-control-hover flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 transition-colors has-focus-visible:ring-[3px] has-disabled:cursor-not-allowed has-disabled:opacity-60"
               >
                 <input
                   type="radio"

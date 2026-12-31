@@ -1,5 +1,4 @@
 import type { LiveScene } from "@/src/business/utils/scene/liveScene";
-import type { StageLook } from "@/src/business/utils/stage/looks";
 import { stageColors } from "@/src/business/utils/stage/stageColors";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +12,6 @@ type UseLiveSceneOptions = {
   furnish: (scene: LiveScene) => Promise<void>;
   /** Picked once the scene is rendered, unless the visitor was faster. */
   firstPick: string;
-  look: StageLook;
 };
 
 /**
@@ -22,11 +20,7 @@ type UseLiveSceneOptions = {
  * the picked one. `scene` is null until all of them are there, and for good
  * when it `hasFailed`: without WebGL, or without a file.
  */
-export function useLiveScene({
-  furnish,
-  firstPick,
-  look,
-}: UseLiveSceneOptions) {
+export function useLiveScene({ furnish, firstPick }: UseLiveSceneOptions) {
   const { resolvedTheme } = useTheme();
   const { isCalm, isPlaying } = useMotion();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -80,7 +74,9 @@ export function useLiveScene({
       });
       live.setColors(stageColors(host));
       await furnish(live);
-      if (!isGone) setScene(live);
+      if (isGone) return;
+      live.render();
+      setScene(live);
     };
     start().catch((error) => {
       console.warn("The scene stays without its 3D", error);
@@ -104,7 +100,6 @@ export function useLiveScene({
     return () => cancelAnimationFrame(frame);
   }, [resolvedTheme, scene]);
 
-  useEffect(() => scene?.setLook(look), [look, scene]);
   useEffect(() => scene?.setPlaying(isPlaying), [isPlaying, scene]);
   useEffect(() => scene?.select(pickedId), [pickedId, scene]);
 

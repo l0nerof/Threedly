@@ -88,7 +88,7 @@ function ModelGlance({ model, onLeave }: ModelGlanceProps) {
 
   return (
     <div className="grid min-h-0 overflow-y-auto overscroll-contain md:h-160 md:grid-cols-[minmax(0,1fr)_21rem] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden">
-      <div className="bg-stage relative aspect-square max-h-[60dvh] w-full md:aspect-auto md:max-h-none">
+      <div className="bg-studio relative aspect-square max-h-[60dvh] w-full md:aspect-auto md:max-h-none">
         <ModelMedia
           model={model}
           title={title}

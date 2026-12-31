@@ -77,7 +77,7 @@ function DesignerCard({
           {covers.map((cover, index) => (
             <span
               key={index}
-              className="bg-stage relative aspect-square overflow-hidden rounded-lg"
+              className="bg-studio relative aspect-square overflow-hidden rounded-lg"
             >
               <Image
                 src={cover}

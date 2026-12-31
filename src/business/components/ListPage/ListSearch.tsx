@@ -38,7 +38,7 @@ export function ListSearch({
         onSubmit();
       }}
     >
-      <InputGroup className="bg-surface h-11">
+      <InputGroup>
         <InputGroupAddon className="pl-3.5">
           <SearchIcon aria-hidden />
         </InputGroupAddon>

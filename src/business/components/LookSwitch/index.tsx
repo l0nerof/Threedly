@@ -18,7 +18,11 @@ function LookSwitch({ className, look, onChange }: LookSwitchProps) {
     <Segments
       label={t("label")}
       value={look}
-      options={LOOKS.map((value) => ({ value, label: t(value) }))}
+      options={LOOKS.map((value) => ({
+        value,
+        label: t(value),
+        hint: t(`hints.${value}`),
+      }))}
       onChange={onChange}
       className={className}
     />

@@ -53,7 +53,7 @@ function ModelCardShell({
     >
       <div
         className={cn(
-          "bg-stage relative aspect-square overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] border-b",
+          "bg-studio relative aspect-square overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] border-b",
           mediaClassName,
         )}
       >

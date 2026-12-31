@@ -154,13 +154,14 @@ describe("the room of the first screen", () => {
     fetchMock.mockImplementation((url) => arrival.then(() => bring(url)));
     await openRoom();
 
-    expect(screen.queryByRole("group")).toBeNull();
-    expect(screen.getByRole("group", { hidden: true })).toBeTruthy();
+    const name = "Повернути сцену як була";
+    expect(screen.getByLabelText(name)).toBeTruthy();
+    expect(screen.queryByRole("button", { name })).toBeNull();
 
     arrive();
     await settle();
 
-    expect(screen.getByRole("group")).toBeTruthy();
+    expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
   it("does not take the piece away that the visitor was faster to pick", async () => {
@@ -269,17 +270,6 @@ describe("the room of the first screen", () => {
     expect(tagLink()).toBe(`/ua/catalog/${CHAIR}`);
   });
 
-  it("takes a new look on bucket by bucket", async () => {
-    await openRendered();
-
-    press("Каркас");
-    await browser.play(0.2);
-    expect(room().pictures.at(-1)).toEqual({ look: "wire", before: "render" });
-
-    await browser.play(3);
-    expect(room().pictures.at(-1)).toEqual({ look: "wire" });
-  });
-
   it("sways by itself until it is stopped, and then rests", async () => {
     await openRendered();
     const { azimuth } = room().camera!;
@@ -310,9 +300,6 @@ describe("the room of the first screen", () => {
 
     press("Повернути");
     expect(room().placeOf(SOFA).turn).toBeCloseTo(Math.PI / 4);
-    press("Глина");
-    await browser.play(0.1);
-    expect(room().pictures.at(-1)).toEqual({ look: "clay" });
   });
 
   it.each([
@@ -344,7 +331,7 @@ describe("the room of the first screen", () => {
     );
     expect(container.querySelector('img[src*="living.webp"]')).toBeTruthy();
     expect(container.querySelector("canvas")).toBeNull();
-    expect(screen.queryByRole("group")).toBeNull();
+    expect(screen.queryByRole("button", { hidden: true })).toBeNull();
     expect(warn).toHaveBeenCalledOnce();
   });
 

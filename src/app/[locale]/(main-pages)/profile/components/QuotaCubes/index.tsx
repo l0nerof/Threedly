@@ -16,7 +16,7 @@ function QuotaCubes({ limit, used }: QuotaCubesProps) {
   }
 
   return (
-    <LimitCubes className="bg-stage border-b xl:border-r xl:border-b-0">
+    <LimitCubes className="bg-studio border-b xl:border-r xl:border-b-0">
       <MotionButton className="absolute top-3 right-3 z-10" />
       <CubeSlot
         count={limit}

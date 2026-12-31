@@ -41,20 +41,21 @@ export function SiteSearch({ className }: SiteSearchProps) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={t("open")}
+          aria-label={t("title")}
           aria-keyshortcuts={isApple ? "Meta+K" : "Control+K"}
           className={cn(
-            "xl:bg-surface-elevated xl:text-muted-foreground xl:hover:border-foreground/25 xl:w-72 xl:min-w-36 xl:shrink xl:justify-start xl:gap-2 xl:border xl:px-3 xl:font-normal",
+            "xl:bg-field xl:border-input xl:text-muted-foreground xl:hover:border-foreground/35 xl:hover:bg-control @container xl:justify-start xl:gap-2 xl:border xl:px-3 xl:font-normal",
             className,
           )}
         >
           <SearchIcon aria-hidden className="size-5 xl:size-4" />
           <span aria-hidden className="hidden flex-1 text-left xl:inline">
-            {t("open")}
+            <span className="@sm:hidden">{t("open")}</span>
+            <span className="hidden @sm:inline">{t("title")}</span>
           </span>
           <kbd
             aria-hidden
-            className="bg-surface hidden rounded-md border px-1.5 py-0.5 font-mono text-xs xl:inline pointer-coarse:hidden"
+            className="hidden font-mono text-xs xl:inline pointer-coarse:hidden"
           >
             {isApple ? "⌘ K" : "Ctrl K"}
           </kbd>

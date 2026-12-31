@@ -3,7 +3,6 @@ import { downloadMarks } from "@/src/business/utils/downloadMarks";
 import { BucketRun, spiral } from "@/src/business/utils/scene/buckets";
 import { lineUp } from "@/src/business/utils/scene/lineUp";
 import { placeAxes } from "@/src/business/utils/stage/placeAxes";
-import { rulerStep } from "@/src/business/utils/tracks/rulerStep";
 import { describe, expect, it } from "../fixtures";
 
 const key = ({ col, row }: { col: number; row: number }) => `${col}:${row}`;
@@ -137,25 +136,6 @@ describe("an array of cubes", () => {
     expect(across * scale).toBeGreaterThan(160);
     expect(scaleToFit(hundred, 640, 352)).toBeCloseTo(scale * 2);
     expect(scaleToFit(layOutCubes(1), 2000, 2000)).toBe(2.6);
-  });
-});
-
-describe("the ruler of a timeline", () => {
-  it.each([
-    [80, 1],
-    [36, 1],
-    [35, 2],
-    [12, 5],
-    [3.6, 10],
-    [2, 20],
-    [0.04, 1000],
-    [0.03, 2000],
-  ])("with %d px for a number shows every %i-th", (unit, step) => {
-    expect(rulerStep(unit, 36)).toBe(step);
-  });
-
-  it("shows none where it has no room", () => {
-    expect(rulerStep(0, 36)).toBe(Infinity);
   });
 });
 

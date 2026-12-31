@@ -124,7 +124,7 @@ function MemberCard({ member }: { member?: Member | null }) {
 
 /** A row of the panel, or a tab above the page where there is no room for it. */
 const ITEM =
-  "group/item focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground flex h-11 items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-md focus-visible:ring-3 lg:hover:bg-accent lg:h-9 lg:rounded-lg lg:px-2.5 lg:pointer-coarse:h-11";
+  "group/item focus-visible:ring-ring/50 text-muted-foreground hover:text-foreground flex h-11 items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-md focus-visible:ring-3 lg:hover:bg-accent/60 lg:h-9 lg:rounded-lg lg:px-2.5 lg:pointer-coarse:h-11";
 
 type ProfileNavProps = {
   /** Whose public page there is to see. */

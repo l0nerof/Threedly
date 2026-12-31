@@ -66,7 +66,7 @@ function DesignersGraph({ designers }: DesignersGraphProps) {
             data-node={id}
             className={cn(
               NODE,
-              "flex max-w-48 items-center gap-2.5 p-2 pr-3.5 md:max-lg:max-w-40",
+              "flex max-w-48 items-center gap-2.5 p-2 pr-3.5 md:max-lg:max-w-40 xl:max-w-60",
               DESIGNERS[index].className,
             )}
           >
@@ -100,6 +100,7 @@ function DesignersGraph({ designers }: DesignersGraphProps) {
                   alt=""
                   fill
                   sizes="56px"
+                  loading="eager"
                   draggable={false}
                   className="object-cover"
                 />

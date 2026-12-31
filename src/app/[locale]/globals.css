@@ -5,41 +5,48 @@
 
 /*
  * «Вʼюпорт» (viewport), a design direction: see docs/design-direction.md. The
- * site looks like a 3D editor: graphite and paper shades, thin lines, figures
- * in mono and one selection orange.
+ * site looks like a 3D editor: ink and mist, thin lines, figures in mono and
+ * one selection orange. The neutrals are cold because most furniture is warm.
  */
 :root {
-  --background: #ecebe6;
-  --foreground: #1c1d20;
-  --card: #f7f6f2;
-  --card-foreground: #1c1d20;
-  --surface: #f7f6f2;
-  --surface-foreground: #1c1d20;
-  --surface-elevated: #fdfcf9;
-  --surface-muted: #e4e3dd;
-  --popover: #fbfaf6;
-  --popover-foreground: #1c1d20;
+  --background: #ebeff3;
+  --foreground: #181c20;
+  --card: #f8fafd;
+  --card-foreground: #181c20;
+  --surface: #f8fafd;
+  --surface-foreground: #181c20;
+  --surface-elevated: #fcfdff;
+  --surface-muted: #e5eaee;
+  --popover: #fafcfe;
+  --popover-foreground: #181c20;
+  /* What can be pressed stands out of what it lies on, and more so under the
+     pointer. What is written into lies deeper. Labels have no fill. */
+  --control: #fdfeff;
+  --control-hover: #e3e8ed;
+  --field: #fafcfd;
   /* The selection orange fills buttons and marks what is picked. Text takes
      --primary-text, which keeps AA contrast (see text-primary). */
   --primary: #ff6a2b;
   --primary-hover: #ff7d45;
   --primary-foreground: #1b0f08;
   --primary-text: #a83a08;
-  --secondary: #e4e3dd;
-  --secondary-foreground: #1c1d20;
-  --muted: #dddcd5;
-  --muted-foreground: #56585d;
-  --accent: #e4e3dd;
-  --accent-foreground: #1c1d20;
+  --secondary: #e2e6eb;
+  --secondary-foreground: #181c20;
+  --muted: #dbe0e5;
+  --muted-foreground: #53595f;
+  --accent: #e2e6eb;
+  --accent-foreground: #181c20;
   --destructive: #b3261e;
-  --destructive-foreground: #fdfcf9;
-  --border: rgb(28 29 32 / 0.12);
-  --input: rgb(28 29 32 / 0.2);
+  --destructive-foreground: #fafcfd;
+  --border: rgb(24 28 32 / 0.12);
+  --input: rgb(24 28 32 / 0.2);
   --ring: #d9480f;
-  --overlay: rgb(28 29 32 / 0.4);
-  /* The inside of a viewport: what a model stands in front of. */
-  --stage: #dfded8;
-  --stage-edge: #cfcec7;
+  --overlay: rgb(24 28 32 / 0.4);
+  /* The inside of a viewport: what a model stands in front of, and the light
+     behind it (see bg-studio). */
+  --stage: #d8dde3;
+  --stage-light: #eef1f5;
+  --stage-edge: #c9ced4;
   /* The three axes of the editor. They also tell the three plans apart. */
   --axis-x: #d64045;
   --axis-y: #3f9a5c;
@@ -48,27 +55,32 @@
   --tone-blue: #d9e4f7;
   --tone-yellow: #efe6c8;
   --tone-green: #d6ead9;
-  --logo-tile: #26282d;
+  --logo-tile: #22272c;
   --radius: 0.5rem;
-  --shadow-2xs: 0 1px 1px rgb(28 29 32 / 0.05);
-  --shadow-xs: 0 1px 2px rgb(28 29 32 / 0.06);
-  --shadow-sm: 0 1px 2px rgb(28 29 32 / 0.08);
-  --shadow: 0 2px 8px -2px rgb(28 29 32 / 0.12);
-  --shadow-md: 0 4px 14px -4px rgb(28 29 32 / 0.16);
-  --shadow-lg: 0 12px 32px -12px rgb(28 29 32 / 0.24);
-  --shadow-xl: 0 20px 56px -16px rgb(28 29 32 / 0.3);
-  --shadow-2xl: 0 28px 72px -20px rgb(28 29 32 / 0.36);
-  /* The light along the top of the accent's button. */
+  --shadow-2xs: 0 1px 1px rgb(24 28 32 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(24 28 32 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(24 28 32 / 0.08);
+  --shadow: 0 2px 8px -2px rgb(24 28 32 / 0.12);
+  --shadow-md: 0 4px 14px -4px rgb(24 28 32 / 0.16);
+  --shadow-lg: 0 12px 32px -12px rgb(24 28 32 / 0.24);
+  --shadow-xl: 0 20px 56px -16px rgb(24 28 32 / 0.3);
+  --shadow-2xl: 0 28px 72px -20px rgb(24 28 32 / 0.36);
+  /* The light along the top of the accent's button; what makes the other
+     buttons stand out, and the fields lie deeper. */
   --edge: inset 0 1px 0 rgb(255 255 255 / 0.3);
-  /* A 3D stage: the clay look, the wires over their solid, the floor's grid. */
-  --stage-clay: #d3cfc6;
-  --stage-solid: #cbc9c1;
-  --stage-wire: #3b3e45;
-  --stage-grid: #6d7078;
+  --control-edge: 0 1px 2px rgb(24 28 32 / 0.12);
+  --field-edge: inset 0 1px 2px rgb(24 28 32 / 0.07);
+  /* A 3D stage: the clay look, the wires over their solid, the floor's grid.
+     The lamps of a room are off by day. */
+  --stage-clay: #ced1d4;
+  --stage-solid: #c4cad0;
+  --stage-wire: #383e44;
+  --stage-grid: #6c7278;
+  --stage-lamp: #000000;
   /* A cube for each download: one that is left, used up, under the pointer. */
-  --cube-plain-top: #f6f4ee;
-  --cube-plain-left: #cdcac1;
-  --cube-plain-right: #b5b2a8;
+  --cube-plain-top: #c8ced5;
+  --cube-plain-left: #adb3bb;
+  --cube-plain-right: #959ca3;
   --cube-used-top: #ff8f5c;
   --cube-used-left: #e65a1f;
   --cube-used-right: #c24a16;
@@ -88,34 +100,38 @@
 }
 
 .dark {
-  --background: #17181b;
-  --foreground: #ecebe6;
-  --card: #1f2024;
-  --card-foreground: #ecebe6;
-  --surface: #1f2024;
-  --surface-foreground: #ecebe6;
-  --surface-elevated: #27282d;
-  --surface-muted: #1b1c1f;
-  --popover: #232429;
-  --popover-foreground: #ecebe6;
+  --background: #0a1117;
+  --foreground: #e9edf1;
+  --card: #131a21;
+  --card-foreground: #e9edf1;
+  --surface: #131a21;
+  --surface-foreground: #e9edf1;
+  --surface-elevated: #1a2229;
+  --surface-muted: #0e151c;
+  --popover: #181f26;
+  --popover-foreground: #e9edf1;
+  --control: #272f38;
+  --control-hover: #39434c;
+  --field: #080e14;
   --primary: #ff7a3d;
   --primary-hover: #ff8f5c;
   --primary-foreground: #1b0f08;
   --primary-text: #ff9a6b;
-  --secondary: #2b2d32;
-  --secondary-foreground: #ecebe6;
-  --muted: #2b2d32;
-  --muted-foreground: #a6a7ab;
-  --accent: #2b2d32;
-  --accent-foreground: #ecebe6;
+  --secondary: #272f38;
+  --secondary-foreground: #e9edf1;
+  --muted: #232b33;
+  --muted-foreground: #a8b0b7;
+  --accent: #272f38;
+  --accent-foreground: #e9edf1;
   --destructive: #ff9b93;
   --destructive-foreground: #1b0f08;
-  --border: rgb(236 235 230 / 0.09);
-  --input: rgb(236 235 230 / 0.16);
+  --border: rgb(233 237 241 / 0.1);
+  --input: rgb(233 237 241 / 0.18);
   --ring: #ff9a6b;
-  --overlay: rgb(9 10 12 / 0.66);
-  --stage: #25272c;
-  --stage-edge: #33363c;
+  --overlay: rgb(1 3 6 / 0.7);
+  --stage: #161d24;
+  --stage-light: #272f37;
+  --stage-edge: #2d353d;
   --axis-x: #f0666b;
   --axis-y: #63c386;
   --axis-z: #6f9dff;
@@ -123,23 +139,26 @@
   --tone-blue: #212f4d;
   --tone-yellow: #38311f;
   --tone-green: #1f3527;
-  --logo-tile: #33363c;
-  --shadow-2xs: 0 1px 1px rgb(9 10 12 / 0.3);
-  --shadow-xs: 0 1px 2px rgb(9 10 12 / 0.35);
-  --shadow-sm: 0 1px 3px rgb(9 10 12 / 0.4);
-  --shadow: 0 2px 8px -2px rgb(9 10 12 / 0.45);
-  --shadow-md: 0 6px 18px -6px rgb(9 10 12 / 0.55);
-  --shadow-lg: 0 14px 36px -12px rgb(9 10 12 / 0.65);
-  --shadow-xl: 0 24px 64px -16px rgb(9 10 12 / 0.75);
-  --shadow-2xl: 0 32px 80px -20px rgb(9 10 12 / 0.8);
+  --logo-tile: #2f3840;
+  --shadow-2xs: 0 1px 1px rgb(1 3 6 / 0.3);
+  --shadow-xs: 0 1px 2px rgb(1 3 6 / 0.35);
+  --shadow-sm: 0 1px 3px rgb(1 3 6 / 0.4);
+  --shadow: 0 2px 8px -2px rgb(1 3 6 / 0.45);
+  --shadow-md: 0 6px 18px -6px rgb(1 3 6 / 0.55);
+  --shadow-lg: 0 14px 36px -12px rgb(1 3 6 / 0.65);
+  --shadow-xl: 0 24px 64px -16px rgb(1 3 6 / 0.75);
+  --shadow-2xl: 0 32px 80px -20px rgb(1 3 6 / 0.8);
   --edge: inset 0 1px 0 rgb(255 255 255 / 0.28);
-  --stage-clay: #c9c5bd;
-  --stage-solid: #2f3238;
-  --stage-wire: #c7ccd4;
-  --stage-grid: #9aa0aa;
-  --cube-plain-top: #555960;
-  --cube-plain-left: #3b3e45;
-  --cube-plain-right: #2d3035;
+  --control-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --field-edge: inset 0 1px 2px rgb(1 3 6 / 0.5);
+  --stage-clay: #c1c4c8;
+  --stage-solid: #272f37;
+  --stage-wire: #c5cbd2;
+  --stage-grid: #959ca4;
+  --stage-lamp: #ffcf9c;
+  --cube-plain-top: #535d67;
+  --cube-plain-left: #38414b;
+  --cube-plain-right: #273038;
   --cube-used-top: #ff9a6b;
   --cube-used-left: #e0652c;
   --cube-used-right: #b84e1e;
@@ -167,6 +186,9 @@
   --color-surface-muted: var(--surface-muted);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-field: var(--field);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -225,6 +247,8 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --shadow-control: var(--control-edge);
+  --shadow-field: var(--field-edge);
 
   --inset-shadow-edge: var(--edge);
 
@@ -251,6 +275,16 @@
       scroll-behavior: smooth;
     }
   }
+}
+
+/* The backdrop of a photo studio: the light falls behind what stands there. */
+@utility bg-studio {
+  background-color: var(--stage);
+  background-image: radial-gradient(
+    var(--studio-size, 75% 70%) at var(--studio-at, 50% 48%),
+    var(--stage-light),
+    var(--stage)
+  );
 }
 
 /* The corners that a 3D editor marks the selected object with. */

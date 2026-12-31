@@ -79,7 +79,7 @@ export function CategoryPanel({ groups }: CategoryPanelProps) {
           ))}
         </ul>
       )}
-      <div className="bg-stage relative isolate h-40 overflow-hidden border-t">
+      <div className="bg-studio relative isolate h-40 overflow-hidden border-t">
         <RenderRegion
           key={scene}
           scene={scene}

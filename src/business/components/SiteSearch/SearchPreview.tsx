@@ -156,7 +156,7 @@ export function SearchPreview({
   return (
     <div
       aria-hidden
-      className={cn("bg-stage flex-col overflow-hidden", className)}
+      className={cn("bg-studio flex-col overflow-hidden", className)}
     >
       {model && !category && !designer ? (
         <TurningModel

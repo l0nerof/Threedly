@@ -27,7 +27,7 @@ function ErrorLayout({
     <div
       role={role}
       data-box-track
-      className="bg-stage relative isolate flex min-h-[calc(100svh-4rem)] flex-col items-center justify-end gap-3 overflow-clip px-4 pt-84 pb-14 text-center sm:pb-20"
+      className="bg-studio relative isolate flex min-h-[calc(100svh-4rem)] flex-col items-center justify-end gap-3 overflow-clip px-4 pt-84 pb-14 text-center sm:pb-20"
     >
       <BoundingBox
         isBroken={isBroken}

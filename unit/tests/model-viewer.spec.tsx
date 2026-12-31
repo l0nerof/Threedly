@@ -168,6 +168,20 @@ describe("the model's viewer", () => {
     expect(FakeModelStage.last.looks.at(-1)).toEqual(["wire", "wire", 1]);
   });
 
+  it("explains each look under the pointer", async () => {
+    await open();
+
+    expect(
+      ["Рендер", "Глина", "Каркас"].map(
+        (name) => screen.getByRole<HTMLButtonElement>("button", { name }).title,
+      ),
+    ).toEqual([
+      "З матеріалами й світлом",
+      "Лише форма, без матеріалів",
+      "Сітка полігонів: як побудовано модель",
+    ]);
+  });
+
   it("turns, comes closer and goes back at the press of a button", async () => {
     await open();
     press("Обертання");

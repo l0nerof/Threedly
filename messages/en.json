@@ -1064,7 +1064,12 @@
       "label": "How the model looks",
       "render": "Render",
       "clay": "Clay",
-      "wire": "Wireframe"
+      "wire": "Wireframe",
+      "hints": {
+        "render": "With its materials and light",
+        "clay": "Only the shape, without materials",
+        "wire": "The polygon mesh: how the model is built"
+      }
     },
     "tools": "3D model controls",
     "turnLeft": "Turn left",

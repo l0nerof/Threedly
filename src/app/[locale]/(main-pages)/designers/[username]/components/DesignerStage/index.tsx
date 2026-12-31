@@ -51,7 +51,6 @@ function DesignerStage({ models, children }: DesignerStageProps) {
   const { facts, frameRef, hostRef, pickedId, scene, tagRef } = useLiveScene({
     furnish,
     firstPick: models[0].id,
-    look: "render",
   });
   const picked = models.find(({ id }) => id === pickedId);
 

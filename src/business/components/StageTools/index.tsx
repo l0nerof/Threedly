@@ -43,7 +43,10 @@ export function StageTool({
       aria-pressed={isOn}
       title={label}
       onClick={onClick}
-      className={cn("aria-pressed:bg-accent", className)}
+      className={cn(
+        "aria-pressed:bg-primary/14 aria-pressed:text-primary",
+        className,
+      )}
     >
       <Icon aria-hidden />
     </Button>

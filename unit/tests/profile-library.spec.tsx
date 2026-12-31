@@ -257,7 +257,7 @@ describe("profile library tabs", () => {
     renderTabs(createLibraryFixture());
     const active = screen.getByRole("tab", { name: "Downloaded 1" });
     active.focus();
-    await act(async () => fireEvent.keyDown(active, { key: "ArrowDown" }));
+    await act(async () => fireEvent.keyDown(active, { key: "ArrowRight" }));
     await act(async () =>
       fireEvent.keyDown(document.activeElement ?? active, { key: "Enter" }),
     );
@@ -326,14 +326,10 @@ describe("profile library page", () => {
     expect(
       screen.getByRole("heading", { name: "My Library", level: 1 }),
     ).toBeTruthy();
-    expect(
-      screen
-        .getAllByRole("tab")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-label")]),
-    ).toEqual([
-      ["Downloaded1", "Downloaded 1"],
-      ["Favorites26", "Favorites 26"],
-      ["Subscriptions25", "Subscriptions 25"],
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Downloaded 1",
+      "Favorites 26",
+      "Subscriptions 25",
     ]);
     expect(screen.getByRole("link", { name: "Library model 1" })).toBeTruthy();
   });

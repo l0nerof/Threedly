@@ -20,7 +20,7 @@ async function PopularDesigners() {
 
   return (
     <section aria-labelledby="designers-title" className="py-0!">
-      <DotField className="bg-stage border-y">
+      <DotField className="bg-studio border-y">
         <div className="container flex flex-col gap-5 py-14 sm:py-20">
           <SectionHeading
             id="designers-title"

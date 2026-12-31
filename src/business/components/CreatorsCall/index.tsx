@@ -20,7 +20,7 @@ async function CreatorsCall() {
         data-region-track
         className="bg-surface relative grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
       >
-        <div className="bg-stage relative h-64 max-lg:border-b sm:h-96 lg:order-last lg:h-auto lg:border-l">
+        <div className="bg-studio relative h-64 max-lg:border-b sm:h-96 lg:order-last lg:h-auto lg:border-l">
           <RenderRegion
             scene="lounge"
             sizes="(min-width: 1024px) 760px, 100vw"

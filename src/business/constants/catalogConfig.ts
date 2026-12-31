@@ -21,14 +21,14 @@ export const NO_CATALOG_FILTERS: CatalogFilterValues = {
  * catalog a panel stands beside the list.
  */
 export const CATALOG_GRID_CLASS =
-  "grid grid-cols-2 gap-3 @2xl/list:grid-cols-3 @2xl/list:gap-5 @5xl/list:grid-cols-4 @5xl/list:gap-6";
+  "grid grid-cols-2 gap-3 @2xl/list:grid-cols-3 @2xl/list:gap-5 @5xl/list:grid-cols-4 @5xl/list:gap-6 @min-[98rem]/list:grid-cols-6";
 
 /** How wide a cover is in that grid. */
 export const CATALOG_IMAGE_SIZES =
-  "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 320px";
+  "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 384px";
 
 /** The first row at its widest: these covers do not wait to be scrolled to. */
-export const CATALOG_EAGER_COVERS = 4;
+export const CATALOG_EAGER_COVERS = 6;
 
 /** Fills whole rows of the grid at every width. */
 export const CATALOG_PAGE_SIZE = 12;

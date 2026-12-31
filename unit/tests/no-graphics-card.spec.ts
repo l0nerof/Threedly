@@ -61,7 +61,7 @@ describe("in a browser without a graphics card", () => {
     cover.close();
   });
 
-  it("takes a new look of a room on at once, without its buckets", async () => {
+  it("renders a room at once, without its buckets", async () => {
     const onRendered = vi.fn();
     const live = new LiveScene(host, {
       frame: host,
@@ -77,7 +77,7 @@ describe("in a browser without a graphics card", () => {
     });
     await browser.show(host);
 
-    live.setLook("render");
+    live.render();
     await browser.play(0.1);
 
     expect(FakeSceneStage.last.isFrugal).toBe(true);

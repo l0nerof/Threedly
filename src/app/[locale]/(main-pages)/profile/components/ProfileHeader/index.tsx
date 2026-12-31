@@ -24,7 +24,7 @@ function ProfileHeader({
       className={cn(
         "flex gap-x-8 gap-y-4",
         scene
-          ? "bg-stage relative isolate min-h-52 flex-col items-start justify-end overflow-clip rounded-2xl border p-5 sm:p-6"
+          ? "bg-studio relative isolate min-h-52 flex-col items-start justify-end overflow-clip rounded-2xl border p-5 sm:p-6"
           : "flex-wrap items-center justify-between",
       )}
     >

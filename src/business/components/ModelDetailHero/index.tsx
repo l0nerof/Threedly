@@ -35,7 +35,10 @@ function ModelDetailHero({
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
       <div
-        className={cn("bg-stage relative h-[min(28rem,70svh)]", mediaClassName)}
+        className={cn(
+          "bg-studio relative h-[min(28rem,70svh)]",
+          mediaClassName,
+        )}
       >
         {media}
       </div>

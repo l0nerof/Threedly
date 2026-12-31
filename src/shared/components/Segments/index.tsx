@@ -5,7 +5,8 @@ type SegmentsProps<Value extends string> = {
   /** Names the choice for screen readers. */
   label: string;
   value: Value;
-  options: readonly { value: Value; label: string }[];
+  /** A `hint` says more under the pointer. */
+  options: readonly { value: Value; label: string; hint?: string }[];
   onChange: (value: Value) => void;
   className?: string;
 };
@@ -23,7 +24,7 @@ function Segments<Value extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "bg-muted dark:bg-background flex gap-0.5 rounded-lg p-0.5",
+        "bg-muted dark:bg-field flex gap-0.5 rounded-lg p-0.5",
         className,
       )}
     >
@@ -34,8 +35,9 @@ function Segments<Value extends string>({
           variant="ghost"
           size="sm"
           aria-pressed={option.value === value}
+          title={option.hint}
           onClick={() => onChange(option.value)}
-          className="aria-pressed:bg-surface-elevated dark:aria-pressed:bg-muted text-muted-foreground aria-pressed:text-foreground flex-auto rounded-md aria-pressed:shadow-xs"
+          className="hover:bg-foreground/6 aria-pressed:bg-control text-muted-foreground aria-pressed:text-foreground aria-pressed:shadow-control flex-auto rounded-md"
         >
           {option.label}
         </Button>

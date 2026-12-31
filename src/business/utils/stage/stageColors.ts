@@ -14,5 +14,6 @@ export function stageColors(host: Element): StageColors {
     axisY: read("--axis-y"),
     accent: read("--primary"),
     hint: read("--foreground"),
+    lamp: read("--stage-lamp"),
   };
 }
