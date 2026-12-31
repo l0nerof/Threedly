@@ -232,8 +232,8 @@ describe("the sections", () => {
     const { container } = await showHome();
 
     expect(itemsOf("Популярні дизайнери")).toEqual([
-      "B@bohdan5 моделей",
-      "A@anna1 модельSoft furniture.",
+      "B@bohdan5 моделейПідписатися",
+      "A@anna1 модельПідписатисяSoft furniture.",
     ]);
     expect(linkTo("@bohdan")).toBe("/ua/designers/bohdan");
     // The most downloaded one first, and never more than three.

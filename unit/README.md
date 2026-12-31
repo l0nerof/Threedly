@@ -305,6 +305,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 ## Header (`header.spec.tsx`)
 
 - [x] Guests are offered login and signup, creators a link to add a model, other members neither
+- [x] Members have their favorites at hand, guests do not
 - [x] A username saved in the settings form shows in the header at once, in lower case as the action saves it
 - [x] The catalog link is marked on the catalog and on the pages under it
 - [x] Another language keeps the catalog's filters, and choosing the current one does not navigate
@@ -460,14 +461,21 @@ These specs use shared Supabase/Next boundary fixtures in `unit/mocks/profile-li
 
 ### Controls (`favorite-buttons.spec.tsx`)
 
-- [x] Hides confirmed guests/self-follow and renders actual saved states
-- [x] Appears only after hydration, so that a page streamed in late has no mismatch
+- [x] Leads guests to the login and back to the page, hides self-follow and renders actual saved states
+- [x] Waits in its place until it is known who is here, without a mismatch on a page that is streamed in late
 - [x] Says in words what a click will do where a label is asked for, and is a bare icon elsewhere
 - [x] Adds/removes favorites and follows, refreshes server data and preserves unrelated caches
 - [x] Prevents duplicate writes across two cards and waits for confirmation before changing selection
 - [x] Renders real UA/EN toast failures, safe timeout copy and recoverable read-error controls
 - [x] Rechecks identity before writes and when retrying stale-owner reads
 - [x] Prevents parent card navigation for save and retry clicks
+
+### The Header's List (`favorites-menu.spec.tsx`)
+
+- [x] Counts the member's published favorites, lists the latest five and leads to all of them
+- [x] A model that is taken out stays in its place until the list is closed, and its heart puts it back
+- [x] A heart pressed on the page changes the count and the list
+- [x] Without favorites it says how to save a model, and a failed read offers to try again
 
 ### Session Synchronization (`favorites-session.spec.tsx`)
 
@@ -538,6 +546,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`        | `[x] Covered` |
 | Favorite/follow queries     | `src/business/queries/favorites.ts`                                             | `favorites-queries.spec.ts`       | `[x] Covered` |
 | Favorite/follow controls    | `src/business/hooks/useFavorites.ts` and shared buttons                         | `favorite-buttons.spec.tsx`       | `[x] Covered` |
+| Favorites in the header     | `src/business/components/Header/FavoritesMenu.tsx`                              | `favorites-menu.spec.tsx`         | `[x] Covered` |
 | Favorite session sync       | `src/business/hooks/useFavoritesSession.ts` and `QueryProvider`                 | `favorites-session.spec.tsx`      | `[x] Covered` |
 
 ## Known Gaps

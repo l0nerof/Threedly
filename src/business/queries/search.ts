@@ -22,7 +22,8 @@ const DESIGNERS_SHOWN = 3;
 
 const CATEGORIES_STALE_MS = 5 * 60_000;
 
-const MODEL_SELECT =
+/** What a model's line in a list shows. */
+export const MODEL_LINE_SELECT =
   "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, preview_model_path, minimum_plan, category:categories(slug, name_ua, name_en)";
 
 async function findModels(
@@ -32,7 +33,7 @@ async function findModels(
 ): Promise<{ count: number; models: FoundModel[] }> {
   let query = createClient()
     .from("models")
-    .select(MODEL_SELECT, { count: "exact" })
+    .select(MODEL_LINE_SELECT, { count: "exact" })
     .eq("status", "published");
 
   for (const filter of text ? modelSearchFilters(text, categories) : []) {

@@ -20,6 +20,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "../fixtures";
 import {
   deferredFavorite,
@@ -79,27 +80,41 @@ function renderButtons(children: ReactNode, locale: "en" | "ua" = "en") {
 
 async function ready(name: string) {
   const button = await screen.findByRole("button", { name });
-  await waitFor(() => expect(button).toHaveProperty("disabled", false));
+  await waitFor(() =>
+    expect(button.getAttribute("aria-disabled")).toBe("false"),
+  );
   return button;
 }
 
 describe("favorite and follow controls", () => {
-  it("hides saving controls for confirmed guests", async () => {
+  it("leads guests to the login and from there back to the page", async () => {
     state.user = null;
+    state.pathname = "/en/catalog/oak-chair";
     renderButtons(
       <>
-        <FavoriteModelButton modelId={fixture.modelId} />
+        <FavoriteModelButton modelId={fixture.modelId} showLabel />
         <FollowDesignerButton designerId={fixture.designerId} />
       </>,
     );
-    await waitFor(() =>
-      expect(client.getQueryData(favoritesQueryKeys.currentUser())).toBeNull(),
-    );
+
+    const save = await screen.findByRole("link", {
+      name: "Add to favorites (sign-in needed)",
+    });
+    const follow = screen.getByRole("link", {
+      name: "Follow designer (sign-in needed)",
+    });
+    expect(save.textContent).toBe("Add to favorites");
+    expect(follow.textContent).toBe("Follow");
+    for (const link of [save, follow]) {
+      expect(link.getAttribute("href")).toBe(
+        "/en/login?next=%2Fcatalog%2Foak-chair",
+      );
+    }
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(mocks.request).not.toHaveBeenCalled();
   });
 
-  it("hydrates late without a mismatch and only then shows the buttons", async () => {
+  it("waits in its place until it is known who is here, also when it hydrates late", async () => {
     const page = (
       <QueryClientProvider client={client}>
         <NextIntlClientProvider locale="en" messages={en}>
@@ -110,14 +125,20 @@ describe("favorite and follow controls", () => {
     );
     const container = document.body.appendChild(document.createElement("div"));
     container.innerHTML = renderToString(page);
-    expect(container.innerHTML).toBe("");
+    for (const button of within(container).getAllByRole("button")) {
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+    }
 
-    // The rest of the page was ready first and has already read the session.
+    // The rest of the page was ready first and has already read everything.
+    state.models.set(fixture.user.id, [fixture.modelId]);
     client.setQueryData(favoritesQueryKeys.currentUser(), fixture.user.id);
+    client.setQueryData(favoritesQueryKeys.modelFavorites(fixture.user.id), [
+      fixture.modelId,
+    ]);
     const onRecoverableError = vi.fn();
     render(page, { container, hydrate: true, onRecoverableError });
 
-    await ready("Add to favorites");
+    await ready("Remove from favorites");
     await ready("Follow designer");
     expect(onRecoverableError).not.toHaveBeenCalled();
   });
@@ -207,7 +228,7 @@ describe("favorite and follow controls", () => {
     });
     await waitFor(() =>
       buttons.forEach((button) =>
-        expect(button).toHaveProperty("disabled", false),
+        expect(button.getAttribute("aria-disabled")).toBe("false"),
       ),
     );
     act(() => {
@@ -223,9 +244,10 @@ describe("favorite and follow controls", () => {
     );
     await waitFor(() =>
       buttons.forEach((button) =>
-        expect(button).toHaveProperty("disabled", true),
+        expect(button.getAttribute("aria-disabled")).toBe("true"),
       ),
     );
+    fireEvent.click(buttons[0]);
     await act(async () => write.resolve());
     await waitFor(() =>
       expect(
@@ -235,6 +257,11 @@ describe("favorite and follow controls", () => {
     await waitFor(() =>
       expect(favoriteRouter.refresh).toHaveBeenCalledTimes(1),
     );
+    expect(
+      mocks.request.mock.calls.filter(
+        ([request]) => request.action !== "select",
+      ),
+    ).toHaveLength(1);
   });
 
   it("does not change selection before a write is confirmed", async () => {
@@ -247,8 +274,10 @@ describe("favorite and follow controls", () => {
     fireEvent.click(await ready("Add to favorites"));
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Add to favorites" }),
-      ).toHaveProperty("disabled", true),
+        screen
+          .getByRole("button", { name: "Add to favorites" })
+          .getAttribute("aria-disabled"),
+      ).toBe("true"),
     );
     expect(
       screen

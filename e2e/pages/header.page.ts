@@ -4,11 +4,17 @@ import { BasePage } from "./base.page";
 /** The site header, on every main page. */
 export class HeaderNav extends BasePage {
   readonly bar: Locator;
+  /** The latest models that the member has saved. */
+  readonly favorites: Locator;
   readonly mobileMenu: Locator;
 
   constructor(page: Page) {
     super(page);
     this.bar = page.getByRole("banner");
+    this.favorites = page.getByRole("dialog", {
+      name: "Улюблені моделі",
+      exact: true,
+    });
     this.mobileMenu = page.getByRole("dialog", { name: "Меню", exact: true });
   }
 
@@ -21,6 +27,16 @@ export class HeaderNav extends BasePage {
     await expect(
       this.bar.getByRole("link", { name: /^(Профіль|Profile)/ }),
     ).toBeVisible();
+  }
+
+  async openFavorites() {
+    await this.bar.getByRole("button", { name: /^Улюблені моделі/ }).click();
+    await expect(this.favorites).toBeVisible();
+  }
+
+  async closeFavorites() {
+    await this.page.keyboard.press("Escape");
+    await expect(this.favorites).toBeHidden();
   }
 
   async openCategoryGroup(name: string) {

@@ -33,6 +33,26 @@ export class CatalogPage extends ListPage {
     return this.panel.getByRole("checkbox", { name, exact: true });
   }
 
+  /** A model that the member has not saved yet. */
+  async findUnsaved() {
+    const heart = this.page.getByRole("button", {
+      name: "Додати в улюблені",
+      exact: true,
+      disabled: false,
+    });
+    return this.cards
+      .filter({ has: heart })
+      .first()
+      .getByRole("heading")
+      .innerText();
+  }
+
+  heartOf(title: string): Locator {
+    return this.cards
+      .filter({ has: this.page.getByRole("heading", { name: title }) })
+      .locator("[aria-pressed]");
+  }
+
   /** With the mouse on it a card shows its model in 3D, and only then. */
   async expectLiveCover(index: number) {
     const card = this.cards.nth(index);

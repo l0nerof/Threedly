@@ -122,7 +122,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 | Creator upload        | New editor with manual Save Draft / Publish, one source and cover; no autosave or 3D-preview input                  |
 | Publication drafts    | Private list, new/draftId, manual save/retry/publication and cleanup; actual Chromium flows, conflicts and recovery |
 | Model management      | Editing, archiving, republishing and deletion verified in an end-to-end local Chromium flow                         |
-| Favorites and follows | Core toggle/library/follow flows verified in Chromium; broader transport/error and cross-browser cases remain       |
+| Favorites and follows | Toggles, the header list, the library and follows verified in Chromium; transport errors and other browsers remain  |
 | Library               | Unique accessible models, full counts and 24-item pages in all tabs; URL state and separate read errors             |
 | Local development     | Supabase migrations, seed data, demo user, Vitest and Playwright                                                    |
 

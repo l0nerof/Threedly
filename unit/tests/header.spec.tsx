@@ -17,64 +17,24 @@ import {
   waitFor,
   within,
 } from "../fixtures";
-
-type ProfileRow = {
-  avatar_path: string | null;
-  bio: string;
-  can_upload: boolean;
-  plan_key: "free" | "pro" | "max";
-  username: string;
-};
+import {
+  addCategory,
+  addCategoryGroup,
+  addDesigner,
+  addFavorite,
+  addModels,
+  database,
+  resetDatabase,
+} from "../mocks/database";
 
 const mocks = vi.hoisted(() => ({
   pathname: "/",
   search: "",
-  profile: null as ProfileRow | null,
   routerReplaceMock: vi.fn(),
-  categoryGroups: [
-    {
-      id: "group-furniture",
-      slug: "furniture",
-      name_ua: "Меблі",
-      name_en: "Furniture",
-      sort_order: 10,
-      categories: [
-        {
-          id: "category-chairs",
-          slug: "chairs",
-          name_ua: "Стільці",
-          name_en: "Chairs",
-          sort_order: 10,
-          is_featured: true,
-        },
-      ],
-    },
-  ],
 }));
 
-vi.mock("@/src/business/utils/supabase/client", () => ({
-  createClient: () => ({
-    auth: {
-      getUser: async () => ({
-        data: {
-          user: mocks.profile && { id: "user-1", email: "demo@threedly.local" },
-        },
-      }),
-      onAuthStateChange: () => ({
-        data: { subscription: { unsubscribe: () => {} } },
-      }),
-    },
-    from: (table: string) => ({
-      select: () =>
-        table === "category_groups"
-          ? { order: async () => ({ data: mocks.categoryGroups }) }
-          : {
-              eq: () => ({
-                maybeSingle: async () => ({ data: mocks.profile }),
-              }),
-            },
-    }),
-  }),
+vi.mock("@/src/business/utils/supabase/client", async () => ({
+  createClient: (await import("../mocks/database")).createDatabaseClientMock,
 }));
 
 vi.mock("@/src/i18n/routing", () => ({
@@ -106,15 +66,11 @@ vi.mock("next-themes", () => ({
   useTheme: () => ({ setTheme: () => {}, theme: "dark" }),
 }));
 
-function signIn(profile: Partial<ProfileRow> = {}) {
-  mocks.profile = {
-    avatar_path: null,
-    bio: "",
-    can_upload: false,
-    plan_key: "free",
-    username: "demo_studio",
-    ...profile,
-  };
+const MEMBER = "00000000-0000-4000-8000-00000000a001";
+
+function signIn(profile: Parameters<typeof addDesigner>[1] = {}) {
+  addDesigner("demo_studio", { id: MEMBER, can_upload: false, ...profile });
+  database.viewerId = MEMBER;
 }
 
 function page(children: ReactNode) {
@@ -132,7 +88,7 @@ function page(children: ReactNode) {
 async function renderHeader(children?: ReactNode) {
   const view = render(page(children));
   await screen.findByRole("link", {
-    name: mocks.profile ? /^Profile/ : "Login",
+    name: database.viewerId ? /^Profile/ : "Login",
   });
   return { rerender: () => view.rerender(page(children)) };
 }
@@ -146,8 +102,10 @@ describe("Header", () => {
     window.history.replaceState(null, "", "/en");
     mocks.pathname = "/";
     mocks.search = "";
-    mocks.profile = null;
     mocks.routerReplaceMock.mockReset();
+    resetDatabase();
+    addCategoryGroup("furniture", "Меблі", "Furniture");
+    addCategory("chairs", "Стільці", "Chairs");
     // The menus measure themselves, which jsdom cannot do.
     vi.stubGlobal(
       "ResizeObserver",
@@ -170,6 +128,18 @@ describe("Header", () => {
     expect(hrefOf("Sign up")).toBe("/signup");
     expect(screen.queryByRole("link", { name: /^Profile/ })).toBeNull();
     expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /^Favorite models/ }),
+    ).toBeNull();
+  });
+
+  it("has the favorites of members at hand", async () => {
+    signIn();
+    addModels(1);
+    addFavorite(MEMBER, "model-1");
+    await renderHeader();
+
+    await screen.findByRole("button", { name: "Favorite models: 1" });
   });
 
   it("brings guests back to the page that they sign in from", async () => {
@@ -205,7 +175,7 @@ describe("Header", () => {
   });
 
   it("shows a new username as soon as the settings save it", async () => {
-    signIn({ username: "demo_studio" });
+    signIn();
     await renderHeader(
       <ProfileSettingsForm
         onSubmitAction={async () => ({ ok: true })}

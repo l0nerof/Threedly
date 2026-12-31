@@ -18,12 +18,12 @@ function GuestActions({ className, onNavigate }: GuestActionsProps) {
 
   return (
     <>
-      <Button asChild variant="outline" className={className}>
+      <Button asChild variant="ghost" className={className}>
         <Link href={authHref("/login", { next })} onClick={onNavigate}>
           {t("login")}
         </Link>
       </Button>
-      <Button asChild className={className}>
+      <Button asChild variant="outline" className={className}>
         <Link href={authHref("/signup", { next })} onClick={onNavigate}>
           {t("signup")}
         </Link>
@@ -48,7 +48,7 @@ export function AccountActions({
 
   if (session.status === "member" && session.profile?.can_upload) {
     return (
-      <Button asChild className={className}>
+      <Button asChild variant="outline" className={className}>
         <Link href="/profile/uploads/new" onClick={onNavigate}>
           <PlusIcon aria-hidden />
           {t("addModel")}

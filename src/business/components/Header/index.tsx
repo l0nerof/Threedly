@@ -22,6 +22,7 @@ import { SiteSearch } from "../SiteSearch";
 import { ThemeToggle } from "../ThemeToggle";
 import { AccountActions } from "./AccountActions";
 import { CategoryPanel } from "./CategoryPanel";
+import { FavoritesMenu } from "./FavoritesMenu";
 import { MobileMenu } from "./MobileMenu";
 import { ProfileLink } from "./ProfileLink";
 
@@ -79,22 +80,28 @@ function Header() {
             className={cn(
               "ml-auto max-xl:-mr-2 xl:ml-2",
               // The account takes the place beside it when it loads.
-              session.status === "loading" && "md:max-xl:invisible",
+              session.status === "loading" && "max-xl:invisible",
             )}
           />
 
           <div className="flex items-center gap-1 xl:ml-auto">
             {/* All at once, so that nothing moves when the account loads. */}
             {session.status !== "loading" && (
-              <div className="animate-in fade-in hidden items-center gap-2 duration-300 md:flex">
+              <div className="animate-in fade-in flex items-center gap-2 duration-300">
                 <div className="hidden lg:flex">
                   <LanguageToggle />
                   <ThemeToggle />
                 </div>
-                <AccountActions session={session} />
                 {session.status === "member" && (
-                  <ProfileLink profile={session.profile} />
+                  // The narrowest phones have no room for it.
+                  <FavoritesMenu className="max-[22rem]:hidden" />
                 )}
+                <div className="hidden items-center gap-2 md:flex">
+                  <AccountActions session={session} />
+                  {session.status === "member" && (
+                    <ProfileLink profile={session.profile} />
+                  )}
+                </div>
               </div>
             )}
             <MobileMenu categoryGroups={categoryGroups} session={session} />

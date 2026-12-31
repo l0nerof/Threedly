@@ -1,5 +1,6 @@
 "use client";
 
+import SignInLink from "@/src/business/components/SignInLink";
 import { useFavoriteModel } from "@/src/business/hooks/useFavorites";
 import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
@@ -10,10 +11,11 @@ import { type MouseEvent, useState } from "react";
 type FavoriteModelButtonProps = {
   className?: string;
   modelId: string;
-  /** Says what it does next to its heart. Then only the heart turns red. */
+  /** Says what it does next to its heart. */
   showLabel?: boolean;
 };
 
+/** Until it is known who is here, it waits in its place. */
 function FavoriteModelButton({
   className,
   modelId,
@@ -24,8 +26,8 @@ function FavoriteModelButton({
   // Only a heart that was just switched on pops, not every one on the page.
   const [wasToggled, setWasToggled] = useState(false);
   const {
-    isAuthenticated,
     isFavorite,
+    isGuest,
     isPending,
     isReadError,
     readErrorCode,
@@ -33,12 +35,25 @@ function FavoriteModelButton({
     toggle,
   } = useFavoriteModel(modelId);
 
-  if (!isAuthenticated && !isReadError) {
-    return null;
+  if (isGuest) {
+    return (
+      <Button
+        asChild
+        variant="outline"
+        size={showLabel ? "default" : "icon"}
+        className={className}
+      >
+        <SignInLink
+          aria-label={feedback("needsSignIn", { action: t("favoriteButton") })}
+        >
+          <Heart className="size-5" aria-hidden />
+          {showLabel && t("favoriteButton")}
+        </SignInLink>
+      </Button>
+    );
   }
 
   const isOn = isFavorite && !isReadError;
-  const isRed = isOn && !showLabel;
   const label = isReadError
     ? feedback("retryModel")
     : isFavorite
@@ -48,6 +63,7 @@ function FavoriteModelButton({
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    if (isPending) return;
     if (isReadError) {
       void retry();
       return;
@@ -61,18 +77,13 @@ function FavoriteModelButton({
       aria-label={label}
       aria-pressed={isReadError ? undefined : isFavorite}
       aria-busy={isPending}
+      // Unlike `disabled` it keeps the focus while a change is being saved.
+      aria-disabled={isPending}
       title={isReadError ? feedback(`errors.${readErrorCode}`) : undefined}
-      disabled={isPending}
       onClick={handleClick}
-      variant={isRed ? "default" : "outline"}
+      variant="outline"
       size={showLabel ? "default" : "icon"}
-      className={cn(
-        // The colour stays while a change is being saved.
-        "disabled:opacity-100",
-        isRed &&
-          "disabled:bg-primary disabled:text-primary-foreground disabled:inset-shadow-lip",
-        className,
-      )}
+      className={className}
     >
       {isReadError ? (
         <CircleAlert className="text-destructive size-5" aria-hidden />
@@ -80,8 +91,7 @@ function FavoriteModelButton({
         <Heart
           className={cn(
             "size-5",
-            isOn && "fill-current",
-            isOn && !isRed && "text-primary",
+            isOn && "fill-primary text-primary",
             isOn &&
               wasToggled &&
               "ease-spring motion-safe:animate-in motion-safe:zoom-in-50 duration-500",

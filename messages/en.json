@@ -250,6 +250,15 @@
       "unavailable": "This model or designer is no longer available.",
       "timeout": "Unable to confirm the change in time. Check the current state before trying again.",
       "generic": "Unable to confirm favorites or follows. Please try again."
+    },
+    "needsSignIn": "{action} (sign-in needed)",
+    "menu": {
+      "title": "Favorite models",
+      "count": "Favorite models: {count}",
+      "all": "All favorite models",
+      "loading": "Loading your favorite models…",
+      "error": "Unable to load your favorite models.",
+      "retry": "Try again"
     }
   },
   "Downloads": {
