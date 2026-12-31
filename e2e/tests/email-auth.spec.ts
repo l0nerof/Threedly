@@ -36,6 +36,7 @@ test.describe("email auth — real local mail", () => {
 
   test("signup requires the emailed code, rejects a wrong code and creates a Free profile", async ({
     localEmailAuth: fixture,
+    profileOverviewPage: overview,
     signupPage,
     verifyEmailPage: verify,
     page,
@@ -77,13 +78,9 @@ test.describe("email auth — real local mail", () => {
     await verify.submitCode(mail.code);
     await expect(page).toHaveURL(/\/ua\/?$/);
     expect((await fixture.accountState())?.confirmed).toBe(true);
-    await page.goto("/ua/profile");
+    await overview.open();
     await expect(page.getByText("План Free", { exact: true })).toBeVisible();
-    await expect(
-      page
-        .getByRole("group", { name: "Залишилось завантажень", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText("5");
+    await overview.expectDownloads(0, 5);
   });
 
   test("a used signup code cannot establish another session", async ({

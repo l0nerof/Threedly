@@ -417,13 +417,14 @@
   "Profile": {
     "emptyEmail": "No email found.",
     "sidebar": {
-      "viewPublicProfile": "View public profile",
+      "viewPublicProfile": "Public profile",
       "items": {
         "overview": "Overview",
         "library": "My Library",
-        "uploads": "Uploads",
+        "uploads": "My models",
         "settings": "Settings"
-      }
+      },
+      "label": "Dashboard sections"
     },
     "overview": {
       "title": "Profile Dashboard",
@@ -434,66 +435,54 @@
       "retry": "Try again",
       "stats": {
         "downloads": {
-          "label": "Downloads this month"
+          "label": "Models downloaded"
         },
         "remaining": {
-          "label": "Remaining downloads"
+          "label": "Downloads left",
+          "of": "of {limit} a month"
         },
         "uploads": {
           "label": "Published uploads"
         },
         "favorites": {
-          "label": "Favorites"
+          "label": "Favorite models"
         }
       },
       "continue": {
-        "title": "Your model library",
-        "description": "Return to downloaded models, saved favorites and followed designers in your library.",
+        "title": "Your library",
+        "description": "Models you have downloaded or liked, and the designers you follow.",
         "cta": "Open library"
       },
       "quota": {
-        "title": "Monthly downloads",
-        "description": "Your current allowance is {limit} models per calendar month in UTC.",
-        "rules": "One model uses one download each month. Repeat downloads and other formats of that model do not use extra allowance in the same month. Deleting a model does not restore allowance."
+        "title": "Downloads this month",
+        "rules": "The limit counts models, not files. The same model in another format, or again in the same month, does not use it up. The count starts over on the first of the month (UTC)."
       }
     },
     "library": {
       "title": "My Library",
-      "subtitle": "Downloads, favorite models, and designer subscriptions live here.",
-      "badge": "Saved workspace",
       "primaryCta": "Browse catalog",
       "designersCta": "Browse designers",
       "loadError": "Unable to load your library. Please try again.",
       "loadTimeout": "Loading your library took too long. Please try again.",
       "retry": "Try again",
       "loading": "Loading your library…",
-      "pagination": {
-        "pageOf": "Page {current} of {total}",
-        "previous": "Previous",
-        "next": "Next"
-      },
       "tabs": {
         "downloaded": "Downloaded",
-        "favoriteModels": "Favorite models",
-        "subscriptions": "Subscriptions"
-      },
-      "stats": {
-        "downloaded": "Downloaded",
-        "favoriteModels": "Favorite models",
+        "favoriteModels": "Favorites",
         "subscriptions": "Subscriptions"
       },
       "empty": {
         "downloaded": {
           "title": "No downloaded models yet",
-          "description": "Download a model from the catalog and it will appear here as your personal library history."
+          "description": "Download a model from the catalog and it will show up here."
         },
         "favoriteModels": {
           "title": "No favorite models yet",
-          "description": "Save useful models from the catalog to keep a shortlist for future projects."
+          "description": "Press the heart on a model’s card and it will wait for you here."
         },
         "subscriptions": {
           "title": "No designer subscriptions yet",
-          "description": "Follow designers you trust and their profiles will stay one click away."
+          "description": "Follow designers and their pages will be right here."
         }
       }
     },
@@ -505,7 +494,7 @@
           "close": "Back to editing",
           "description": "A preview of your current edits, not a published page. Opening or closing it does not save or upload anything.",
           "language": "Content language",
-          "unpublished": "Not published · download statistics and publication date are not available yet.",
+          "unpublished": "Not published yet: downloads and the date appear after that.",
           "downloadUnavailable": "Download after publication",
           "profileUnavailable": "Profile navigation is disabled in preview.",
           "emptyTitle": "No title in this language yet",
@@ -519,57 +508,49 @@
           "coverError": "The cover could not be loaded. The saved image may have changed or its link expired. Return to the editor to review a changed draft.",
           "retryCover": "Refresh preview cover"
         },
-        "newTitle": "Create a model",
-        "editTitle": "Publication editor",
+        "newTitle": "Add a model",
+        "editTitle": "Edit draft",
         "back": "My models",
-        "create": "Create model",
+        "create": "Add a model",
         "open": "Continue editing",
         "draftsTitle": "Drafts",
-        "draftsDescription": "Private work in progress. Only published models appear in the catalog.",
-        "noDrafts": "No drafts yet. Start a model and save it when you are ready.",
+        "draftsDescription": "Only you can see them. Finish and publish them when you are ready.",
+        "noDrafts": "No drafts yet.",
+        "noDraftsHint": "Start a model and save it to come back to it later.",
         "draftCount": "Showing {from}–{to} of {total} drafts",
         "previousDrafts": "Previous drafts",
         "nextDrafts": "Next drafts",
         "untitled": "Untitled model",
-        "manualSave": "Nothing is saved automatically. Save the draft to continue on another device, or publish when it is ready.",
-        "contentLanguage": "Content language",
-        "titlePlaceholder": "Give your model a name",
-        "descriptionPlaceholder": "Tell designers about this model…",
-        "noCategory": "Choose later",
-        "coverTitle": "Your model's cover",
-        "coverHint": "One JPEG, PNG or WEBP image, up to 5 MB.",
+        "manualSave": "Nothing is saved automatically. A saved draft opens on any device.",
+        "coverHint": "JPEG, PNG or WEBP, up to 5\u00a0MB",
         "chooseCover": "Choose cover",
-        "replaceCover": "Change cover",
-        "undoCover": "Undo cover change",
-        "coverExpired": "The private image could not be loaded. Its temporary link may have expired.",
+        "replaceCover": "Replace cover",
+        "undoCover": "Back to the saved cover",
+        "coverExpired": "The cover did not open: its temporary link may have expired.",
         "refreshCover": "Refresh cover",
         "sourceTitle": "Model file",
-        "sourceHint": "GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP · up to 50 MB.",
-        "noSource": "Choose your model file",
+        "sourceHint": "GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP, up to 50\u00a0MB",
         "chooseSource": "Choose file",
         "replaceSource": "Replace file",
-        "undoSource": "Undo file change",
+        "undoSource": "Back to the saved file",
         "localFile": "not saved yet",
         "save": "Save draft",
         "publish": "Publish",
         "delete": "Delete draft",
         "cancelPublish": "Cancel publication",
         "retryPublish": "Retry publication",
-        "retryCleanup": "Retry file cleanup",
+        "retryCleanup": "Remove leftover files",
         "retry": "Try again",
-        "loadSaved": "Load saved version",
-        "reviewRequired": "Recheck the saved version before writing again. Your local changes have not been cleared.",
+        "loadSaved": "Open the saved version",
+        "reviewRequired": "Your text is still on the screen: copy what you need and open the saved version.",
         "unsaved": "Unsaved changes",
-        "savedState": "No unsaved changes",
-        "publishRequirements": "To publish, add UA and EN titles (at least two characters), a category, one cover and a model file.",
-        "noUploadAccess": "Creator upload access is unavailable. You can still edit saved text and clean up your existing drafts.",
-        "categoriesUnavailable": "Categories are unavailable. You can save a draft, but publishing is disabled until categories load.",
+        "savedState": "All changes saved",
+        "noUploadAccess": "Right now you cannot upload files or publish models. You can still edit saved text and delete drafts.",
+        "categoriesUnavailable": "The categories did not load. You can save the draft; to publish, refresh the page.",
         "sessionChecking": "Checking your account…",
         "sessionUnavailable": "The account has changed or could not be verified. This editor is hidden.",
         "publishedTitle": "Your model is published",
-        "publishedDescription": "Your model is now available in the catalog. You can edit, archive or delete it from My models.",
-        "stay": "Stay here",
-        "confirmAction": "Continue",
+        "publishedDescription": "It is in the catalog now. You can edit, archive or delete it in My models.",
         "lifecycle": {
           "draft": "Draft",
           "publishing": "Publication in progress",
@@ -578,68 +559,72 @@
           "deleting": "Deleting draft"
         },
         "pending": {
-          "save": "Saving draft and selected files…",
-          "publish": "Saving and publishing…",
-          "cancel": "Cancelling publication…",
-          "delete": "Deleting draft…",
-          "cleanup": "Cleaning up files…",
-          "reload": "Reading saved version…"
+          "save": "Saving the draft…",
+          "publish": "Publishing the model…",
+          "cancel": "Cancelling the publication…",
+          "delete": "Deleting the draft…",
+          "cleanup": "Removing leftover files…",
+          "reload": "Refreshing the draft…"
         },
         "notices": {
-          "saved": "Draft saved. You can continue on another device.",
-          "published": "Model published.",
-          "cleaned": "File cleanup confirmed.",
-          "cancelled": "Publication cancelled. Your private source files are retained.",
-          "partial": "Saved text is retained. Some selected files may still need to be saved."
+          "saved": "Draft saved",
+          "cleaned": "Leftover files are removed.",
+          "cancelled": "The publication is cancelled. The text and files are still in the draft.",
+          "partial": "The text is saved. The files may need saving again."
         },
         "errors": {
           "unauthorized": "Sign in again to continue. Your unsaved changes are still here.",
-          "invalid_request": "Check the fields, file type and size limits.",
-          "draft_unavailable": "This draft no longer exists or is not available to this account.",
-          "upload_not_allowed": "Creator access is unavailable. Uploading files and publishing are disabled.",
-          "conflict": "This draft changed elsewhere. Your local edits are retained; load the saved version before another write.",
-          "busy": "This draft is completing another operation. Recheck its saved state.",
-          "not_ready": "The draft is not ready to publish. Check the titles, category and files.",
-          "file_unavailable": "A saved file is unavailable. Recheck the draft before replacing it.",
-          "already_published": "This model is already published. Manage it in My models.",
-          "cleanup_incomplete": "Cleanup is not finished. Retry; a recent upload reservation may take up to 15 minutes to expire.",
-          "storage_unavailable": "File transfer failed. Confirmed saved content is retained; retry the remaining files.",
-          "timeout": "The request timed out. It may have completed on the server; the editor rechecks before another write.",
-          "session_changed": "The account changed. No further operation will start from this editor.",
-          "generic": "The operation could not be confirmed. Your local changes are retained."
+          "invalid_request": "Check the fields and the format and size of the files.",
+          "draft_unavailable": "This draft no longer exists, or it belongs to another account.",
+          "upload_not_allowed": "Your account cannot upload files or publish models right now.",
+          "conflict": "This draft was changed in another window or on another device.",
+          "busy": "Another action on this draft is still running. Try again a little later.",
+          "not_ready": "The draft is not ready to publish: check the titles, category and files.",
+          "file_unavailable": "The file is not in the storage. Try again or add it once more.",
+          "already_published": "This model is already published. You will find it in My models.",
+          "cleanup_incomplete": "Leftover files are still to be removed. Try again later: it may take up to 15\u00a0minutes.",
+          "storage_unavailable": "The file could not be sent. Everything saved earlier is safe: try again.",
+          "timeout": "The server did not answer in time. The changes may have been saved: the editor checks before another try.",
+          "session_changed": "The account has changed, so this editor saves nothing more.",
+          "generic": "That did not work. Your changes are still here."
         },
         "confirm": {
           "delete": {
             "title": "Delete this draft?",
-            "description": "Its saved text and private files will be removed. An incomplete cleanup remains available to retry."
+            "description": "Its text and files will be deleted for good.",
+            "action": "Delete",
+            "stay": "Keep it"
           },
           "cancel": {
             "title": "Cancel this publication?",
-            "description": "The candidate publication will be cancelled. Your private original files and saved text will be retained."
+            "description": "The model will not appear in the catalog. The text and files stay in the draft.",
+            "action": "Cancel publication",
+            "stay": "Do not cancel"
           },
           "reload": {
-            "title": "Load the saved version?",
-            "description": "This replaces the local text and deselects files that have not been confirmed saved. Changes saved on the server are retained."
+            "title": "Open the saved version?",
+            "description": "It replaces the text on the screen, and chosen files that are not saved are dropped.",
+            "action": "Open the saved one",
+            "stay": "Keep my text"
           },
           "leave": {
             "title": "Leave without saving?",
-            "description": "Local text changes and selected files that have not been saved will be lost."
+            "description": "Unsaved text and chosen files will be lost.",
+            "action": "Leave without saving",
+            "stay": "Stay here"
           }
         },
         "categorySearchPlaceholder": "Search categories",
         "categoryTrigger": "Show categories",
         "clearCategory": "Clear category",
-        "optional": "Optional",
-        "createAnother": "Create another model",
-        "publishedCleanupPending": "Your model is already published. Temporary upload copies still need to be removed.",
+        "optional": "optional",
+        "createAnother": "Add another model",
         "readiness": {
-          "title": "Publication readiness",
-          "progress": "{complete} of {total} required items ready",
-          "required": "Required information",
-          "complete": "Ready",
-          "missing": "Needed",
-          "description": "Both titles need 2–90 characters. Descriptions are optional, up to 600 characters each. You can save an incomplete draft at any time.",
-          "invalidMetadata": "Some information needs attention. Check title and description limits and the selected access plan.",
+          "title": "Readiness",
+          "progress": "{complete} of {total} ready",
+          "complete": "ready",
+          "missing": "still needed",
+          "invalidMetadata": "Check the titles and descriptions: up to 90 and 600 characters.",
           "items": {
             "titleUa": "Ukrainian title",
             "titleEn": "English title",
@@ -654,14 +639,76 @@
           "deleteIncomplete": "Deletion is not finished. Your draft remains listed; retry deletion.",
           "deleteConflict": "This draft changed elsewhere. Review the latest version and confirm deletion again.",
           "deleteFailed": "Deletion could not be confirmed. Recheck the draft before trying again.",
-          "recheck": "Recheck draft"
-        }
+          "recheck": "Recheck draft",
+          "edited": "Edited {date}",
+          "loadError": "The drafts could not be loaded. Try again."
+        },
+        "loadError": "The editor could not be opened. Try again.",
+        "loadTimeout": "The server did not answer in time. Try again.",
+        "noAccessTitle": "You cannot add models right now",
+        "noAccessDescription": "We grant publishing access manually. Your account does not have it yet.",
+        "sourceIntro": "One file: the model itself, or a ZIP archive with its textures.",
+        "sourceDrop": "Drop your model here",
+        "sourceAdd": "Add your model file",
+        "sourceRefused": "This file does not fit. It has to be a GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP up to 50\u00a0MB.",
+        "removeSource": "Remove file",
+        "detailsIntro": "Titles in both languages and a category are needed to publish. The description can wait.",
+        "titleRule": "From 2 to 90 characters",
+        "descriptionRule": "Up to 600 characters",
+        "descriptionLanguage": "Description language",
+        "access": {
+          "title": "Who can download it",
+          "free": "Everyone with an account",
+          "pro": "The Pro and Max plans",
+          "max": "The Max plan only",
+          "label": "Access"
+        },
+        "coverIntro": "It shows in the catalog and at the top of the model’s page. The card keeps a square from the middle.",
+        "coverDrop": "Drop a picture here",
+        "coverAdd": "Add a cover",
+        "coverRefused": "This picture does not fit. It has to be a JPEG, PNG or WEBP up to 5\u00a0MB.",
+        "removeCover": "Remove cover",
+        "coverAlt": "The model’s cover",
+        "coverBroken": "This picture does not open. Choose another one.",
+        "dropHere": "Let go to add it",
+        "publishIntro": "Check the essentials. Once published, the model is in the catalog right away.",
+        "missing": "Still missing:",
+        "newState": "This draft is not saved yet",
+        "leftovers": "Some leftover copies of the files are still to be removed.",
+        "card": {
+          "caption": "How the card will look in the catalog",
+          "cover": "The cover goes here"
+        },
+        "steps": {
+          "label": "Publication steps",
+          "file": "File",
+          "details": "Details",
+          "cover": "Cover",
+          "publish": "Review",
+          "done": "done",
+          "back": "Back",
+          "next": "Next: {step}"
+        },
+        "stuck": {
+          "publishing": {
+            "title": "The publication is not finished yet",
+            "description": "Try again, or cancel it: the text and files stay in the draft."
+          },
+          "cancelling": {
+            "title": "The cancellation is not finished yet",
+            "description": "Copies of the files are still to be removed. After that you can edit the draft again."
+          },
+          "deleting": {
+            "title": "The deletion is not finished yet",
+            "description": "The draft’s files are still to be removed."
+          }
+        },
+        "notYet": "not yet"
       },
       "title": "My models",
-      "subtitle": "Create models, save private drafts and manage your publications.",
-      "loadError": "Could not load the model upload page data.",
+      "loadError": "Your models could not be loaded. Try again.",
       "empty": {
-        "title": "You do not have models yet",
+        "title": "No published models yet",
         "description": "Add your first model and it will appear here and in the catalog."
       },
       "form": {
@@ -741,13 +788,10 @@
         }
       },
       "list": {
-        "title": "Uploaded models",
-        "description": "These models are already linked to your profile.",
+        "title": "Published and archived",
+        "description": "An archived model is hidden from the catalog, but you can bring it back.",
         "unknownFormat": "Unknown format",
-        "unknownSize": "Unknown size",
-        "previousPage": "Previous page",
-        "nextPage": "Next page",
-        "pageOf": "Showing {from}–{to} of {total} models"
+        "unknownSize": "Unknown size"
       },
       "management": {
         "edit": "Edit",
@@ -760,7 +804,7 @@
         "retry": "Try again",
         "editTitle": "Edit model",
         "editDescription": "Update the catalog details. Files and the cover stay unchanged.",
-        "loading": "Loading model…",
+        "loading": "Loading the model…",
         "pending": "Saving changes…",
         "deleting": "Deleting files…",
         "deleteTitle": "Permanently delete this model?",
@@ -771,9 +815,9 @@
         "deleted": "The model is no longer available.",
         "invalidField": "Check this field.",
         "categoriesUnavailable": "Categories are unavailable. Retry loading the page to upload or edit a model.",
-        "publishUnavailable": "Publishing requires creator upload access.",
-        "sessionChecking": "Checking your session…",
-        "sessionUnavailable": "Your session changed or could not be verified. Reload your data before continuing.",
+        "publishUnavailable": "Only creators can publish models, and this account has no creator access right now.",
+        "sessionChecking": "Checking your account…",
+        "sessionUnavailable": "The account has changed or could not be verified. The list is hidden.",
         "recheck": "Reload model data",
         "recheckRequired": "The result could not be confirmed. Reload the model before another change.",
         "success": {
@@ -793,7 +837,7 @@
           "file_unavailable": "The source file or cover is missing. The model cannot be published.",
           "generic": "The change could not be confirmed. Reload the model data and try again.",
           "timeout": "The request took too long. The change may have completed; reload the model data before retrying.",
-          "session_changed": "Your account session changed. Reload the page before continuing."
+          "session_changed": "The account has changed. Reload the page to continue."
         }
       },
       "status": {
@@ -804,22 +848,24 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Update public profile data and manage your account.",
+      "subtitle": "Your photo, username and a few words about you.",
       "profile": {
-        "title": "Profile",
-        "description": "Basic profile data.",
-        "avatarMenuAriaLabel": "Open avatar menu",
-        "avatarMenu": {
-          "upload": "Upload photo",
-          "remove": "Remove photo"
-        },
         "username": "Username",
         "bio": "Bio",
-        "bioPlaceholder": "Tell something short about your creator profile",
+        "bioPlaceholder": "For example: I model soft furniture in Blender",
         "email": "Email",
         "save": "Save changes",
         "saveSuccess": "Changes saved successfully.",
-        "saveError": "Failed to save changes."
+        "saveError": "Failed to save changes.",
+        "avatar": {
+          "alt": "Your photo",
+          "upload": "Upload photo",
+          "change": "Change photo",
+          "remove": "Remove photo",
+          "hint": "JPG, PNG or WebP, up to 5\u00a0MB"
+        },
+        "usernameHint": "3–20 characters: Latin letters, digits and underscores.",
+        "emailHint": "Only for signing in. Others can’t see it."
       },
       "account": {
         "signOut": "Sign out"

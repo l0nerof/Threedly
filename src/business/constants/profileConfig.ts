@@ -1,5 +1,7 @@
 import { Download, Heart, UserRoundPlus } from "lucide-react";
 
+export const AVATAR_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 export const UPLOADS_PAGE_SIZE = 5;
 
 export const PROFILE_LIBRARY_PAGE_SIZE = 24;

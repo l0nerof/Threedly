@@ -173,7 +173,7 @@ test.describe("profile — authenticated", () => {
     await profileLibraryPage.expectLoaded();
     await expect(profileLibraryPage.tabs.getByRole("tab")).toHaveCount(3);
     const favorites = profileLibraryPage.tabs.getByRole("tab", {
-      name: /^Улюблені моделі /,
+      name: /^Улюблені /,
     });
     await favorites.click();
     await expect(profileLibraryPage.page).toHaveURL(/tab=favoriteModels/);
@@ -188,6 +188,7 @@ test.describe("profile — authenticated", () => {
 
   test("uploads page separates private drafts from uploaded models and opens the editor", async ({
     profileUploadsPage,
+    publicationPage,
   }) => {
     await profileUploadsPage.open();
     await profileUploadsPage.expectLoaded();
@@ -197,20 +198,10 @@ test.describe("profile — authenticated", () => {
     await expect(profileUploadsPage.page).toHaveURL(
       /\/ua\/profile\/uploads\/new$/,
     );
-    await expect(
-      profileUploadsPage.page.getByLabel("Назва українською"),
-    ).toBeEnabled();
-    await expect(
-      profileUploadsPage.page.getByRole("button", {
-        name: "Зберегти чернетку",
-      }),
-    ).toBeDisabled();
-    await expect(
-      profileUploadsPage.page.getByRole("button", {
-        name: "Опублікувати",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    await publicationPage.expectStep("Файл");
+    await expect(publicationPage.saveButton).toBeDisabled();
+    await publicationPage.openStep("Публікація");
+    await expect(publicationPage.publishButton).toBeDisabled();
   });
 
   test("sidebar navigation: overview → settings", async ({

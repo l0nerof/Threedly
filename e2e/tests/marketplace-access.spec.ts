@@ -84,9 +84,7 @@ test.describe("marketplace access — isolated local accounts", () => {
     await marketplaceAccessPage.login(localMarketplace.reader);
     await page.goto("/ua/profile/uploads/new");
     await expect(
-      page
-        .getByRole("alert")
-        .filter({ hasText: "Право автора на upload недоступне." }),
+      page.getByText("Додавати моделі зараз не можна", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByLabel("Назва українською", { exact: true }),
@@ -159,31 +157,29 @@ test.describe("marketplace access — isolated local accounts", () => {
     const draftId = path.split("/").at(-1) ?? "";
     const originalAssets = await localMarketplace.ownedDraftAssets(draftId);
     await localMarketplace.revokeUpload();
-    await publicationPage.sourceInput.setInputFiles({
+    await publicationPage.chooseSource({
       ...publicationFixture.source,
       name: "replacement.obj",
     });
     await publicationPage.saveButton.click();
-    await expect(
-      page.getByRole("alert").filter({
-        hasText:
-          "Право автора недоступне. Завантаження файлів і публікацію вимкнено.",
-      }),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Ваш акаунт зараз не може завантажувати файли й публікувати моделі.",
+    );
     expect(await localMarketplace.ownedDraftAssets(draftId)).toEqual(
       originalAssets,
     );
     await expect(publicationPage.sourceInput).toBeDisabled();
     await page
-      .getByRole("button", { name: "Скасувати зміну файлу", exact: true })
+      .getByRole("button", { name: "Повернути збережений файл", exact: true })
       .click();
     const updated = "Текст після відкликання права автора";
-    await publicationPage.titleUa.fill(updated);
+    await publicationPage.changeTitle(updated);
     await publicationPage.save();
     await page.reload();
     await expect(publicationPage.titleUa).toHaveValue(updated);
     await expect(publicationPage.sourceInput).toBeDisabled();
     await expect(publicationPage.coverInput).toBeDisabled();
+    await publicationPage.openStep("Публікація");
     await expect(publicationPage.publishButton).toBeDisabled();
     expect(await localMarketplace.publishedModelCount()).toBe(0);
     await marketplaceAccessPage.deleteDraftAfterRevocation(path);
@@ -198,21 +194,16 @@ test.describe("marketplace access — isolated local accounts", () => {
     await marketplaceAccessPage.login(localMarketplace.owner);
     await publicationPage.open();
     await publicationPage.fillContent();
-    await page
-      .getByRole("combobox", { name: "Категорія", exact: true })
-      .click();
-    await page.getByRole("option", { name: "Стільці", exact: true }).click();
+    await publicationPage.chooseCategory("Стільці");
     await publicationPage.chooseFiles();
     const path = await publicationPage.save();
+    await publicationPage.openStep("Публікація");
     await expect(publicationPage.publishButton).toBeEnabled();
     await localMarketplace.revokeUpload();
     await publicationPage.publishButton.click();
-    await expect(
-      page.getByRole("alert").filter({
-        hasText:
-          "Право автора недоступне. Завантаження файлів і публікацію вимкнено.",
-      }),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Ваш акаунт зараз не може завантажувати файли й публікувати моделі.",
+    );
     await expect(publicationPage.publishButton).toBeDisabled();
     await expect(publicationPage.titleUa).toHaveValue(
       publicationFixture.titleUa,

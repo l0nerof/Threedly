@@ -37,13 +37,10 @@ test.describe("publication recovery — isolated local accounts", () => {
     );
     await editor.expectFailure(recoveryFixture.storageError);
     await editor.expectSavedTitle();
+    await editor.expectFile("Обкладинка", publicationFixture.cover.name, true);
+    await editor.expectFile("Файл", publicationFixture.source.name, true);
     await expect(
-      page.getByText(`${publicationFixture.cover.name} · ще не збережено`, {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Скасувати зміну файлу", exact: true }),
+      page.getByRole("button", { name: "Прибрати файл", exact: true }),
     ).toBeEnabled();
     const drafts = await localMarketplace.ownedDraftStates();
     expect(drafts).toHaveLength(1);
@@ -81,8 +78,8 @@ test.describe("publication recovery — isolated local accounts", () => {
     const path = await editor.startDraft(true);
     const id = path.split("/").at(-1) ?? "";
     const original = await localMarketplace.ownedDraftAssets(id);
-    await editor.titleUa.fill(recoveryFixture.localTitle);
-    await editor.sourceInput.setInputFiles(recoveryFixture.replacement);
+    await editor.changeTitle(recoveryFixture.localTitle);
+    await editor.chooseSource(recoveryFixture.replacement);
     await publicationNetwork.blockSourceUploads();
     await editor.saveButton.click();
     await editor.expectFailure(recoveryFixture.storageError);
@@ -105,7 +102,10 @@ test.describe("publication recovery — isolated local accounts", () => {
       );
     }
     await expect(
-      page.getByRole("button", { name: "Скасувати зміну файлу", exact: true }),
+      page.getByRole("button", {
+        name: "Повернути збережений файл",
+        exact: true,
+      }),
     ).toBeEnabled();
     await publicationNetwork.restore();
     await editor.saveConfirmedDraft();
@@ -126,9 +126,7 @@ test.describe("publication recovery — isolated local accounts", () => {
     );
     await page.reload();
     await expect(editor.titleUa).toHaveValue(recoveryFixture.localTitle);
-    await expect(
-      page.getByText(recoveryFixture.replacement.name, { exact: true }),
-    ).toBeVisible();
+    await editor.expectFile("Файл", recoveryFixture.replacement.name, false);
   });
 
   test("two tabs retry one genuinely prepared publication without creating duplicate models", async ({
@@ -192,8 +190,8 @@ test.describe("publication recovery — isolated local accounts", () => {
       await other.goto(path);
       const stale = new PublicationRecoveryPage(other);
       await expect(stale.titleUa).toBeEnabled();
-      await stale.titleUa.fill(recoveryFixture.localTitle);
-      await editor.titleUa.fill(recoveryFixture.remoteTitle);
+      await stale.changeTitle(recoveryFixture.localTitle);
+      await editor.changeTitle(recoveryFixture.remoteTitle);
       await editor.saveConfirmedDraft();
       await stale.saveButton.click();
       await stale.expectFailure(recoveryFixture.conflictError);
@@ -208,15 +206,15 @@ test.describe("publication recovery — isolated local accounts", () => {
       });
       const cancelled = await stale.openSavedVersionConfirmation();
       await cancelled
-        .getByRole("button", { name: "Залишитися", exact: true })
+        .getByRole("button", { name: "Залишити мій текст", exact: true })
         .click();
       await expect(stale.titleUa).toHaveValue(recoveryFixture.localTitle);
       const confirmed = await stale.openSavedVersionConfirmation();
       await confirmed
-        .getByRole("button", { name: "Продовжити", exact: true })
+        .getByRole("button", { name: "Відкрити збережену", exact: true })
         .click();
       await expect(stale.titleUa).toHaveValue(recoveryFixture.remoteTitle);
-      await stale.titleUa.fill(recoveryFixture.recoveredTitle);
+      await stale.changeTitle(recoveryFixture.recoveredTitle);
       await stale.saveConfirmedDraft();
       expect((await localMarketplace.ownedDraftState(id)).title_ua).toBe(
         recoveryFixture.recoveredTitle,
@@ -233,7 +231,7 @@ test.describe("publication recovery — isolated local accounts", () => {
   }) => {
     const path = await editor.startDraft();
     const id = path.split("/").at(-1) ?? "";
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     const cancelled = await editor.backConfirmation();
     await cancelled
       .getByRole("button", { name: "Залишитися", exact: true })
@@ -241,7 +239,7 @@ test.describe("publication recovery — isolated local accounts", () => {
     await expect(editor.titleUa).toHaveValue(recoveryFixture.localTitle);
     const confirmed = await editor.backConfirmation();
     await confirmed
-      .getByRole("button", { name: "Продовжити", exact: true })
+      .getByRole("button", { name: "Вийти без збереження", exact: true })
       .click();
     await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
     expect((await localMarketplace.ownedDraftState(id)).title_ua).toBe(
@@ -258,11 +256,8 @@ test.describe("publication recovery — isolated local accounts", () => {
   }) => {
     const path = await editor.startDraft();
     const id = path.split("/").at(-1) ?? "";
-    await editor.titleUa.click();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
-    await expect(
-      page.getByText("Незбережені зміни", { exact: true }),
-    ).toBeVisible();
+    await editor.changeTitle(recoveryFixture.localTitle);
+    await expect(editor.saveState).toHaveText("Є незбережені зміни");
     const firstDialog = page.waitForEvent("dialog");
     const firstClose = page.close({ runBeforeUnload: true });
     const first = await firstDialog;
@@ -283,24 +278,23 @@ test.describe("publication recovery — isolated local accounts", () => {
     );
   });
 
-  test("sidebar navigation asks before discarding unsaved editor text", async ({
+  test("starting another model from the header asks before discarding unsaved text", async ({
+    headerNav,
     localMarketplace,
     publicationRecoveryPage: editor,
     page,
   }) => {
     const path = await editor.startDraft();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
-    await page
-      .getByRole("link", { name: "Моя бібліотека", exact: true })
-      .click();
+    await editor.changeTitle(recoveryFixture.localTitle);
+    await headerNav.openLink("Додати модель");
     await editor.stayInEditor();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(editor.titleUa).toHaveValue(recoveryFixture.localTitle);
-    await page
-      .getByRole("link", { name: "Моя бібліотека", exact: true })
-      .click();
+    await headerNav.openLink("Додати модель");
     await editor.discardAndLeave();
-    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await expect(page).toHaveURL(/\/ua\/profile\/uploads\/new$/);
+    await editor.expectStep("Файл");
+    await expect(editor.titleUa).toHaveValue("");
     expect((await localMarketplace.ownedDraftStates())[0].title_ua).toBe(
       publicationFixture.titleUa,
     );
@@ -312,7 +306,7 @@ test.describe("publication recovery — isolated local accounts", () => {
     page,
   }) => {
     const path = await editor.startDraft();
-    await editor.sourceInput.setInputFiles(recoveryFixture.replacement);
+    await editor.chooseSource(recoveryFixture.replacement);
     const catalog = page
       .getByRole("link", { name: "Каталог", exact: true })
       .first();
@@ -350,7 +344,7 @@ test.describe("publication recovery — isolated local accounts", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await editor.open();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     await headerNav.openMobileMenu();
     const catalog = headerNav.mobileMenu.getByRole("link", {
       name: "Каталог",
@@ -383,7 +377,7 @@ test.describe("publication recovery — isolated local accounts", () => {
   }) => {
     const path = await editor.startDraft();
     await editor.openDraftFromList(path);
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     await page.goBack();
     await editor.stayInEditor();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
@@ -402,44 +396,39 @@ test.describe("publication recovery — isolated local accounts", () => {
     page,
   }) => {
     const path = await editor.startDraft();
-    await page
-      .getByRole("link", { name: "Моя бібліотека", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await editor.backLink.click();
+    await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
     await page.goBack();
     await expect(editor.titleUa).toBeEnabled();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     await page.goForward();
     await editor.stayInEditor();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(editor.titleUa).toHaveValue(recoveryFixture.localTitle);
     await page.goForward();
     await editor.discardAndLeave();
-    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
     expect((await localMarketplace.ownedDraftStates())[0].title_ua).toBe(
       publicationFixture.titleUa,
     );
   });
 
   test("clean and successfully saved editors allow navigation without confirmation", async ({
+    headerNav,
     localMarketplace,
     publicationRecoveryPage: editor,
     page,
   }) => {
     await editor.open();
-    await page
-      .getByRole("link", { name: "Моя бібліотека", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await headerNav.openLink("Каталог");
+    await expect(page).toHaveURL(/\/ua\/catalog$/);
     expect(await localMarketplace.ownedDraftStates()).toHaveLength(0);
     const path = await editor.startDraft();
     await expect(editor.leaveDialog).toBeHidden();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     await editor.saveConfirmedDraft();
-    await page
-      .getByRole("link", { name: "Моя бібліотека", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await editor.backLink.click();
+    await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
     await expect(editor.leaveDialog).toBeHidden();
     const draft = (await localMarketplace.ownedDraftStates())[0];
     expect(draft.id).toBe(path.split("/").at(-1));
@@ -452,13 +441,13 @@ test.describe("publication recovery — isolated local accounts", () => {
     page,
   }) => {
     await editor.startDraft();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
+    await editor.changeTitle(recoveryFixture.localTitle);
     await page
       .getByRole("button", { name: "Видалити чернетку", exact: true })
       .click();
     await page
       .getByRole("alertdialog", { name: "Видалити цю чернетку?" })
-      .getByRole("button", { name: "Продовжити", exact: true })
+      .getByRole("button", { name: "Видалити", exact: true })
       .click();
     await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
     await expect(editor.leaveDialog).toBeHidden();
@@ -472,11 +461,8 @@ test.describe("publication recovery — isolated local accounts", () => {
   }) => {
     const path = await editor.startDraft();
     const id = path.split("/").at(-1) ?? "";
-    await editor.titleUa.click();
-    await editor.titleUa.fill(recoveryFixture.localTitle);
-    await expect(
-      page.getByText("Незбережені зміни", { exact: true }),
-    ).toBeVisible();
+    await editor.changeTitle(recoveryFixture.localTitle);
+    await expect(editor.saveState).toHaveText("Є незбережені зміни");
     const prompted = page.waitForEvent("dialog");
     const reloaded = page.reload();
     const dialog = await prompted;

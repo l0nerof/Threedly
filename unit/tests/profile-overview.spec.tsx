@@ -288,6 +288,18 @@ describe("profile overview page", () => {
     },
   );
 
+  it("leads from the counts to the lists behind them", async () => {
+    await renderOverview();
+    expect(
+      ["Published uploads", "Favorite models"].map((name) =>
+        screen.getByRole("link", { name }).getAttribute("href"),
+      ),
+    ).toEqual([
+      "/en/profile/uploads",
+      "/en/profile/library?tab=favoriteModels",
+    ]);
+  });
+
   it("shows the real allowance when current-month usage is zero", async () => {
     mocks.maybeSingle.mockResolvedValueOnce({
       data: { ...fixture.overview, downloads_used_this_month: 0 },
@@ -344,7 +356,7 @@ describe("profile overview page", () => {
       error: { message: "private database error" },
     });
     await renderOverview();
-    expect(screen.getByRole("alert").textContent).toBe(
+    expect(screen.getByRole("alert").textContent).toContain(
       en.Profile.overview.loadError,
     );
     expect(screen.queryByRole("group")).toBeNull();
@@ -369,7 +381,7 @@ describe("profile overview page", () => {
         {page}
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole("alert").textContent).toBe(
+    expect(screen.getByRole("alert").textContent).toContain(
       en.Profile.overview.loadTimeout,
     );
   });

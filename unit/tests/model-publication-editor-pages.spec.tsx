@@ -1,11 +1,11 @@
 import en from "@/messages/en.json";
 import ua from "@/messages/ua.json";
 import PublicationPage, {
-  metadata as draftMetadata,
+  generateMetadata as draftMetadata,
 } from "@/src/app/[locale]/(main-pages)/profile/uploads/[draftId]/page";
 import PublicationDrafts from "@/src/app/[locale]/(main-pages)/profile/uploads/components/PublicationDrafts";
 import NewPublicationPage, {
-  metadata as newMetadata,
+  generateMetadata as newMetadata,
 } from "@/src/app/[locale]/(main-pages)/profile/uploads/new/page";
 import ProfileUploadsPage from "@/src/app/[locale]/(main-pages)/profile/uploads/page";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
@@ -129,10 +129,27 @@ describe("publication editor routes", () => {
       expect(mocks.rpc).not.toHaveBeenCalled();
     },
   );
-  it("keeps private editor routes out of search indexing", () => {
-    expect(newMetadata.robots.index).toBe(false);
-    expect(draftMetadata.robots.index).toBe(false);
-  });
+  it.each([
+    ["en", "Add a model - Threedly", "Edit draft - Threedly"],
+    ["ua", "Додати модель - Threedly", "Редагування чернетки - Threedly"],
+  ])(
+    "names the private editor pages in %s and keeps them out of search",
+    async (locale, newTitle, editTitle) => {
+      const params = Promise.resolve({
+        locale,
+        draftId: editorFixture.draftId,
+      });
+      const robots = { index: false, follow: false };
+      expect(await newMetadata({ params })).toEqual({
+        title: newTitle,
+        robots,
+      });
+      expect(await draftMetadata({ params })).toEqual({
+        title: editTitle,
+        robots,
+      });
+    },
+  );
   it("rejects invalid locale/UUID before any data access", async () => {
     await expect(existing("en", "bad")).rejects.toMatchObject({
       digest: "NEXT_HTTP_ERROR_FALLBACK;404",
@@ -166,9 +183,17 @@ describe("publication editor routes", () => {
       error: { message: "offline" },
     });
     show(await existing());
-    expect(screen.getByRole("alert").textContent).toBe(
-      en.Profile.uploads.editor.errors.generic,
-    );
+    const messages = en.Profile.uploads.editor;
+    const alert = screen.getByRole("alert");
+    expect(within(alert).getByText(messages.loadError)).not.toBeNull();
+    expect(
+      within(alert)
+        .getByRole("link", { name: messages.retry })
+        .getAttribute("href"),
+    ).toBe(`/en/profile/uploads/${editorFixture.draftId}`);
+    expect(
+      screen.getByRole("heading", { level: 1, name: messages.editTitle }),
+    ).not.toBeNull();
     expect(screen.queryByLabelText(en.Profile.uploads.form.titleEn)).toBeNull();
   });
   it("denies new creation after upload access is revoked but keeps an existing text editor", async () => {
@@ -177,9 +202,12 @@ describe("publication editor routes", () => {
       error: null,
     });
     const first = show(await create());
-    expect(screen.getByRole("alert").textContent).toBe(
-      en.Profile.uploads.editor.noUploadAccess,
-    );
+    const alert = within(screen.getByRole("alert"));
+    expect(
+      alert.getByText(en.Profile.uploads.editor.noAccessDescription),
+    ).not.toBeNull();
+    // Trying again would not help here.
+    expect(alert.getByRole("link").getAttribute("href")).toBe("/en/catalog");
     expect(screen.queryByLabelText(en.Profile.uploads.form.titleEn)).toBeNull();
     first.unmount();
     show(await existing());
@@ -195,8 +223,8 @@ describe("unfinished publication list", () => {
     const data = editorInitialData();
     return show(
       <PublicationDrafts
-        ownerId={editorFixture.user.id}
         canUpload
+        ownerId={editorFixture.user.id}
         result={{
           ok: true,
           data: {
@@ -221,7 +249,7 @@ describe("unfinished publication list", () => {
         screen.getByRole("alertdialog", {
           name: messages.confirm.delete.title,
         }),
-      ).getByRole("button", { name: messages.confirmAction }),
+      ).getByRole("button", { name: messages.confirm.delete.action }),
     );
   }
   const storedDraft = () => ({
@@ -233,8 +261,8 @@ describe("unfinished publication list", () => {
     const data = editorInitialData();
     show(
       <PublicationDrafts
-        ownerId={editorFixture.user.id}
         canUpload
+        ownerId={editorFixture.user.id}
         result={{
           ok: true,
           data: {
@@ -258,20 +286,20 @@ describe("unfinished publication list", () => {
   it("separates empty from failed lists and does not expose a stale account's drafts", () => {
     const first = show(
       <PublicationDrafts
-        ownerId={editorFixture.user.id}
         canUpload
+        ownerId={editorFixture.user.id}
         result={{ ok: false, error: "timeout" }}
       />,
     );
     expect(screen.getByRole("alert").textContent).toBe(
-      en.Profile.uploads.editor.errors.timeout,
+      en.Profile.uploads.editor.draftList.loadError,
     );
     expect(screen.queryByText(en.Profile.uploads.editor.noDrafts)).toBeNull();
     first.unmount();
     show(
       <PublicationDrafts
-        ownerId={editorFixture.draftId}
         canUpload
+        ownerId={editorFixture.draftId}
         result={{
           ok: true,
           data: {
@@ -288,8 +316,8 @@ describe("unfinished publication list", () => {
   it("keeps draft and model pagination independent", () => {
     show(
       <PublicationDrafts
-        ownerId={editorFixture.user.id}
         canUpload
+        ownerId={editorFixture.user.id}
         result={{
           ok: true,
           data: {
@@ -313,7 +341,9 @@ describe("unfinished publication list", () => {
     const dialog = openDelete();
     expect(within(dialog).getByText("Sofa")).not.toBeNull();
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.stay }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.delete.stay,
+      }),
     );
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(mocks.rpc).not.toHaveBeenCalled();
@@ -333,6 +363,18 @@ describe("unfinished publication list", () => {
     });
     expect(modelManagementRouter.refresh).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+  it("hands the focus to the list when a deleted draft takes its button away", async () => {
+    showList();
+    screen.getByRole("button", { name: messages.delete }).focus();
+    openDelete();
+    confirmDelete();
+    await screen.findByText(messages.draftList.deleted);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("region", { name: messages.draftsTitle }),
+      ),
+    );
   });
   it("blocks duplicate confirmations while deletion is pending", async () => {
     showList();

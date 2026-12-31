@@ -397,15 +397,14 @@ describe("publication page preview in the real editor", () => {
   });
   it("shows the unsaved access plan and keeps it local after preview", () => {
     show();
-    const select = screen.getByRole("combobox", {
-      name: en.Profile.uploads.form.minimumPlan,
-    });
-    fireEvent.keyDown(select, { key: "ArrowDown" });
-    fireEvent.click(screen.getByRole("option", { name: "Pro" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Details/ }));
+    const pro = screen.getByRole("radio", { name: /^Pro/ });
+    expect(pro).toHaveProperty("checked", false);
+    fireEvent.click(pro);
     const view = open();
     expect(view.getByText("Pro")).not.toBeNull();
     fireEvent.click(view.getByRole("button", { name: t.close }));
-    expect(select.textContent).toBe("Pro");
+    expect(pro).toHaveProperty("checked", true);
     expect(
       screen.getByRole("button", { name: en.Profile.uploads.editor.save }),
     ).toHaveProperty("disabled", false);

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 type ListMessageProps = {
   art: ReactNode;
   title: string;
-  description: string;
+  description?: string;
   role?: "alert";
   children?: ReactNode;
 };
@@ -23,9 +23,11 @@ export function ListMessage({
     >
       {art}
       <h2 className="mt-4 text-2xl text-balance sm:text-4xl">{title}</h2>
-      <p className="text-muted-foreground max-w-md text-balance wrap-anywhere">
-        {description}
-      </p>
+      {description && (
+        <p className="text-muted-foreground max-w-md text-balance wrap-anywhere">
+          {description}
+        </p>
+      )}
       {children && <div className="mt-3">{children}</div>}
     </div>
   );

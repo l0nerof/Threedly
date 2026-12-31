@@ -18,6 +18,10 @@ function isPrivateFavoriteList(query: Query) {
   );
 }
 
+/**
+ * The account that is signed in. A later check that fails keeps the last known
+ * one, so nothing that is open or typed goes away with the network.
+ */
 export function useFavoritesUser() {
   return useQuery({
     queryKey: favoritesQueryKeys.currentUser(),

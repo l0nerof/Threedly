@@ -167,7 +167,7 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 - [x] Overview page shows the seeded Pro badge and four accessible statistic groups
 - [x] Settings page renders heading
 - [x] Library renders three tabs, URL transitions and selection persistence after reload
-- [x] Uploads separates private drafts and existing models and opens the manual-save editor
+- [x] Uploads separates private drafts and existing models and opens the editor at its first step, with nothing to save or publish yet
 - [x] Uploads page renders the uploaded models panel
 - [x] Sidebar navigation: overview → settings
 - [x] Sidebar navigation: overview → library
@@ -184,9 +184,9 @@ Nine scenarios use the existing `localMarketplace` fixture and local-write opt-i
 - [x] Username and bio save, whitespace/case normalization and persistence after reload; email remains read-only and Save is disabled for the saved form.
 - [x] An anonymous browser sees the renamed public profile and updated bio; the former username no longer resolves to that profile.
 - [x] Taken, empty, too-short, too-long and unsupported-character usernames fail without partially saving the bio; rejected input remains editable and reload restores the saved values.
-- [x] On a 390 px viewport, the avatar menu opens a real file chooser; uploading an avatar preserves an unsaved bio until explicit Save.
+- [x] On a 390 px viewport, the photo's button opens a real file chooser; uploading an avatar preserves an unsaved bio until explicit Save.
 - [x] Upload, replacement with a different valid PNG, image decoding, persisted paths and exact Storage bytes are checked. Replacement removes the old object rather than accumulating files.
-- [x] An anonymous browser renders the avatar; removal clears the public image, profile reference and Storage bytes, including after reload.
+- [x] An anonymous browser renders the avatar; removal clears the public image, profile reference and Storage bytes, including after reload, and hands the focus to the button that uploads another photo.
 - [x] SVG and a file larger than 5 MiB produce a visible failure while preserving the previous avatar bytes and unsaved bio.
 
 Fixture teardown now discovers all avatar objects under the IDs created by the current test, including unreferenced files, removes them through the Storage API before deleting Auth users, and verifies that none remain. Fixed account collisions still fail rather than reusing existing users. This covers normal avatar operations and validation failures, not interrupted transfers, a failed profile update after upload, or a failed old-file deletion. Desktop/mobile screenshots and traces accompany the run; this is not a full accessibility or cross-browser review.
@@ -252,8 +252,10 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 
 ## Publication (`publication.spec.ts`)
 
+`PublicationPage` goes through the editor as a creator does: by its steps (`openStep`), with files picked in the real file chooser.
+
 - [x] Guest editor access redirects to login
-- [x] Unsupported source file produces a visible error and cannot enable save/publication
+- [x] An unsupported source file is refused with what fits, and cannot enable save/publication
 - [x] Searchable category/group selection supports empty results, keyboard selection, Escape/focus and clearing
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left
@@ -263,7 +265,7 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 - [x] Leaving with changes prompts for confirmation; staying preserves input
 - [x] Explicit partial save survives reload, reopens from My Models and supports confirmed deletion
 - [x] Draft-list deletion can be cancelled; confirmation removes the saved row through reload
-- [x] Real OBJ/PNG selection, preview file listing, private asset save and reload
+- [x] Real OBJ/PNG selection, preview file listing, private asset save and reload, after which the finished draft opens at the publication step
 - [x] Complete unchanged draft publishes and becomes searchable in the public catalog
 - [x] Published success and its next-action links survive reload without draft hints or readiness progress
 - [x] File-specific browser downloads match the uploaded bytes and filename
@@ -275,7 +277,7 @@ These checkboxes describe registered assertions. A passing run must enable local
 
 ## Publication Recovery (`publication-recovery.spec.ts`)
 
-Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), using isolated local accounts and the local-write opt-in. The sidebar regression now passes with the real navigation provider. Five additional desktop/history/clean-save/delete scenarios also passed together (53.5 seconds). The suite now registers 14 recovery/navigation scenarios. The mobile-menu regression passed after the approved Header fix, including cancellation, confirmed navigation and a subsequent browser Back with the menu closed.
+Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), using isolated local accounts and the local-write opt-in. The scenario that left through the sidebar now leaves through «Додати модель» in the header: since December 2026 the editor stands without the sidebar. Five additional desktop/history/clean-save/delete scenarios also passed together (53.5 seconds). The suite now registers 14 recovery/navigation scenarios. The mobile-menu regression passed after the approved Header fix, including cancellation, confirmed navigation and a subsequent browser Back with the menu closed.
 
 - Initial source-transfer failure preserves acknowledged text, pending source/cover selections and the original draft ID on retry.
 - Failed source replacement leaves previous active bytes intact, saves acknowledged metadata and supports a real retry with byte verification.
@@ -284,7 +286,7 @@ Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), u
 - The editor's own Back dialog supports keeping edits and explicitly discarding only the unsaved version.
 - A native `beforeunload` close dialog can keep the dirty tab open or confirm closing without saving its text.
 - A confirmed native reload restores the saved version and does not persist unsaved edits.
-- Sidebar and desktop header navigation preserve text/file-only changes on cancellation and leave only after confirmation; Escape and initial dialog focus are checked.
+- The header's links, starting another model included, preserve text/file-only changes on cancellation and leave only after confirmation; Escape and initial dialog focus are checked.
 - Actual browser Back/Forward can be cancelled or confirmed without saving local text.
 - Clean/new and successfully saved editors navigate without a dialog; confirmed deletion does not trigger a second leave prompt.
 - Mobile header cancellation preserves text and leaves the menu open; confirmed navigation and subsequent browser Back close the menu.

@@ -5,6 +5,7 @@ import { publicationFixture } from "../fixtures/model-publication";
 import { LoginPage } from "./auth.page";
 import { BasePage } from "./base.page";
 import { ModelPage } from "./model.page";
+import { ProfileOverviewPage } from "./profile.page";
 
 export class MarketplaceAccessPage extends BasePage {
   constructor(page: Page) {
@@ -53,17 +54,9 @@ export class MarketplaceAccessPage extends BasePage {
   }
 
   async expectQuota(used: number, remaining: number) {
-    await this.goto("/ua/profile");
-    await expect(
-      this.page
-        .getByRole("group", { name: "Завантаження за місяць", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText(String(used));
-    await expect(
-      this.page
-        .getByRole("group", { name: "Залишилось завантажень", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText(String(remaining));
+    const overview = new ProfileOverviewPage(this.page);
+    await overview.open();
+    await overview.expectDownloads(used, remaining);
   }
 
   async deleteDraftAfterRevocation(path: string) {
@@ -73,7 +66,7 @@ export class MarketplaceAccessPage extends BasePage {
       .click();
     await this.page
       .getByRole("alertdialog", { name: "Видалити цю чернетку?" })
-      .getByRole("button", { name: "Продовжити", exact: true })
+      .getByRole("button", { name: "Видалити", exact: true })
       .click();
     await expect(this.page).toHaveURL(/\/ua\/profile\/uploads$/);
     await expect(
@@ -84,7 +77,7 @@ export class MarketplaceAccessPage extends BasePage {
       }),
     ).toBeVisible();
     await expect(
-      this.page.getByRole("link", { name: "Створити модель" }),
+      this.page.getByRole("link", { name: "Додати модель" }),
     ).toHaveCount(0);
     await expect(this.page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }

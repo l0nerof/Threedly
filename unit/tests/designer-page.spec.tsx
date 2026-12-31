@@ -151,6 +151,12 @@ describe("the designer's page", () => {
     ["/catalog", "Back", "/en/catalog"],
     ["/catalog/cloud-sofa", "Back", "/en/catalog/cloud-sofa"],
     ["/profile/library", "Back", "/en/profile/library"],
+    [
+      "/profile/library?tab=subscriptions",
+      "Back",
+      "/en/profile/library?tab=subscriptions",
+    ],
+    ["/profile/library/evil", "All designers", "/en/designers"],
     ["/profile/settings", "All designers", "/en/designers"],
     ["https://evil.test/catalog", "All designers", "/en/designers"],
     ["//evil.test", "All designers", "/en/designers"],

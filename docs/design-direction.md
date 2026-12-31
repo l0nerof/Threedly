@@ -72,7 +72,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - A designer card shows what the person makes: how many models they have published and the covers of the three most downloaded. The whole card leads to their page, and «Підписатися» lies above it.
 - The cards stand on neutral clay. A designer's own tone, picked by the username, is on their avatar and on the slab at the top of their page, where the avatar breathes.
 - The page shows every model of the designer, the newest first. It leads back to the list, or to the catalog, the model or the library that it was opened from.
-- Only people who may publish have a page. Any other username is a 404 that leads to the list, and the profile offers «Переглянути публічний профіль» only to those who have one.
+- Only people who may publish have a page. Any other username is a 404 that leads to the list, and the profile offers «Публічний профіль» only to those who have one.
 
 ## Model Page
 
@@ -82,7 +82,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Nothing hides behind tabs: every file is listed, with a button of its own.
 - Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.
 - A missing model has its own 404, which leads to the catalog first. A failed read shows the error page instead, so an outage never looks like a removed model.
-- The preview in the publication editor is built from the same parts, so creators see the page as it will be.
+- The preview in the model editor is built from the same parts, so creators see the page as it will be.
 
 ## Home Page
 
@@ -107,6 +107,22 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - A page has one title, one form and one link to the page that people look for when this one is not theirs. What is wrong with the whole form is said in a `ClayNote` above its button.
 - The rule for a field stands under it, and an error takes its place. The fields are checked when the form is sent, and from then on while they are typed in. Not when a field is left: the error would come with the press that left it, and take the link or the button from under the mouse.
 
+## Profile
+
+- The member stands on a slab of their own clay, with their plan as a sticker. The sections follow it: a column beside the page from `lg`, a row of pills that scrolls sideways below that.
+- The overview shows the month's downloads as pebbles on a tray (`QuotaTray`), and a taken one leaves its dent. A plan with more than 100 a month gets the numbers alone. The other counts lead to the lists behind them.
+- The library shows the cards of the catalog and of the designers' list, and a designer opened from «Підписки» leads back there.
+- «Мої моделі» lists drafts and models as rows of one kind (`UploadRow`): a picture, what it is, what to do with it. A published model leads to its page. What went wrong with a row is said under it. An account that cannot publish is told so, and is not asked for models.
+- Messages that stay on the page are slips of clay (`ClayNote`): red for what failed, yellow for what to know, green for what is done. Toasts only report the result of a change.
+
+## Model Editor
+
+- A model goes to the catalog in four steps: the file, the details, the cover and the publication. They stand as pebbles on a groove and can go in any order. The editor has the page to itself, without the profile's sections.
+- By every step stand the box that saves, the catalog's card as it will look, and what is still missing. Each missing thing leads to its field, on whatever step it is.
+- Nothing is saved by itself, and the editor says so. A saved draft opens at the first step that is not done yet. A check of the account that fails, as without a network, hides nothing that was typed or chosen.
+- A file can be dropped on its place or on the file that it replaces. One that does not fit is refused there, with what does. A file dropped anywhere else on the page does nothing.
+- Whatever would lose work asks first, and the buttons of the question name what they do («Залишити мій текст», «Відкрити збережену»), never «Так» or «Продовжити».
+
 ## Rollout
 
 The whole redesign ships as one pull request. Each phase is its own commit (or a few) on that branch, and the pull request stays a draft until the last one is in.
@@ -119,7 +135,7 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 6. Designers and pricing. Designers get the shared avatar with its initials and tone.
 7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
 
-Separate features come later: a 3D viewer with clay, material and wireframe modes, search and favorites in the header, the download quota display and model dimensions.
+Separate features come later: a 3D viewer with clay, material and wireframe modes, search and favorites in the header, the download quota and the model's dimensions on its page.
 
 ## Owner Decisions That Stay
 

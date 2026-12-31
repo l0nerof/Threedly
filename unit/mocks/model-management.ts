@@ -30,6 +30,8 @@ export const modelManagementFixture = {
   listRow: {
     id: modelId,
     creator_id: userId,
+    slug: "model-a921",
+    cover_image_path: "/logo.png",
     title_ua: "Назва моделі",
     title_en: "Model title",
     status: "published",

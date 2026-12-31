@@ -44,13 +44,12 @@ For the first check the forms are rendered to HTML, typed into and only then bro
 
 The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16.4.3, Zod 4.6.6 and shadcn CLI 4.22.2. Typecheck and production build passed; both npm audits reported zero known vulnerabilities. The real Chromium suite also passed 76/76 without skips on these dependencies. The user separately approved React compatibility fixes for the new lint preset: lint now has zero errors and seven warnings (six previous warnings plus the React Hook Form/Compiler warning; an obsolete Waves disable was removed).
 
-Seventeen added checks cover:
+Of the seventeen checks added then, these remain:
 
 - `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, reset and unmount without a late navigation.
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
-- Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
 
-`unit/mocks/url-filters.ts` controls the Next routing boundary. SidebarMenuSkeleton has no current caller. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The rest of the seventeen covered the carousel, which left together with the old home page in December 2026.
+`unit/mocks/url-filters.ts` controls the Next routing boundary. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The others covered the carousel and the mobile hook, which left with the old home page and the old sidebar in December 2026.
 
 ## Publication Navigation Guard — 26 October 2026
 
@@ -90,6 +89,14 @@ Three new specs exercise 46 checks through the actual routes/editor, React Hook 
 - [x] Conflict preservation, explicit discard before loading the saved version, failed reconciliation and bounded waits.
 - [x] Duplicate-write prevention, hidden stale-account editors and ignored late session results.
 - [x] Expired/failed private image refresh without losing edits, editor Back confirmation and beforeunload warning.
+- [x] A sent file is not called missing while the next one is on its way, and a published model can be left while its private copies are removed.
+- [x] The editor opens at the first step that is not done, and goes on from the same step after the first save, with the focus by the save button.
+- [x] A later account check lets the typing go on, keeps the text and the files when it fails, and only the writes wait for it.
+- [x] The text of a draft that was changed elsewhere can be copied, though not edited.
+- [x] An account without upload access is told how the access is given, with a way to the catalog and no useless retry.
+- [x] «Далі» and «Назад» move the focus to the title of the step, a missing item leads to its field, and a save that the details keep from going through opens them.
+- [x] A file dropped on its place is taken or refused with what fits, and one dropped beside it does not replace the page.
+- [x] A declined question gives the focus back to its button, and a deleted draft hands it to the list.
 - [x] Unfinished list states/links, independent draft pagination and completed-publication exclusion in count/range.
 
 The SDK fixture controls responses; it is not a replacement for real-role SQL coverage or browser verification. HTTP cookies, real Storage bytes, file-picker behavior, sidebar/browser-history navigation, browser focus restoration and responsive layout remain for final QA. Page preview now has separate unit coverage above. The old upload form still has isolated component/action coverage but is no longer mounted by My Models. Existing E2E expectations for that form need updating during final QA.
@@ -116,13 +123,6 @@ Database permissions, the final privileged Storage INSERT guard and late-copy to
 - Vitest uses `jsdom` together with `React Testing Library`.
 - Shared test exports live in `unit/fixtures`.
 - Reusable browser and environment mocks live in `unit/mocks`.
-
-## Shared Hooks (`use-mobile.spec.ts`)
-
-- [x] `useIsMobile` returns `false` for a desktop viewport
-- [x] `useIsMobile` flips to `true` when the viewport crosses below the mobile breakpoint
-- [x] `useIsMobile` returns to `false` when the viewport goes back to desktop width
-- [x] The behavior is exercised through a reusable `matchMedia` mock rather than per-test inline stubs
 
 ## Catalog UI Shell (`catalog-shell.spec.tsx`)
 
@@ -200,7 +200,10 @@ The real page, queries and messages over the same in-memory database.
 
 ## Profile Sidebar (`profile-sidebar.spec.tsx`)
 
+- [x] The section that is open is marked, the overview only on its own address
 - [x] Only those who may publish get a link to their public page
+- [x] The editor of a model has the page to itself
+- [x] A name saved in the settings shows on the card at once
 
 ## Featured Models Copy (`featured-models-copy.spec.ts`)
 
@@ -303,6 +306,8 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 ## Profile Settings (`profile-settings-form.spec.tsx`)
 
 - [x] Saving public profile details invalidates cached designers data
+- [x] Only a photo that is there can be removed, and the focus goes to the button that uploads another
+- [x] A server that cannot be reached is reported, for the texts and for the photo alike
 
 ## Owned Model Management (`model-management-action.spec.ts`, `model-management-utils.spec.ts`, `model-management-ui.spec.tsx`, `profile-uploads.spec.tsx`)
 
@@ -322,6 +327,9 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] Preserves unsaved values after failure, retries editor reads and ignores late responses after close/reopen
 - [x] Archives/publishes with server confirmation, respects revoked publication permission and prevents duplicate pending writes
 - [x] Requires explicit deletion confirmation, focuses Cancel, supports Escape cancellation and keeps pending deletion non-cancellable
+- [x] Hands the focus to the list when a deleted model takes its buttons away, the last one included
+- [x] Keeps both lists and an open edit when a later account check fails
+- [x] Does not ask for models from an account that cannot upload them
 - [x] Retries incomplete file cleanup without edit/publication controls or false success; requires a reread when the mutation and reconciliation are both unconfirmed
 - [x] Invalidates existing client data, refreshes server data, displays actual UA/EN toasts and ignores another session's results
 - [x] Closes private editor/confirmation UI and hides old list rows after an account change; does not reuse old session state on return
@@ -373,6 +381,7 @@ The metadata reader and async `ModelFiles` are invoked directly in these tests w
 - [x] Handles rejected requests and a shared ten-second deadline for client creation, Auth and RPC; clears timers
 - [x] Preserves real Next.js control-flow errors rather than converting them to profile failures
 - [x] Renders actual Free/Pro/Max plan labels, usage, remaining quota, published uploads and favorites
+- [x] The counts of models and favorites lead to the lists behind them
 - [x] Supports zero usage, lowered/zero limits, UA number formatting, localized login redirects and invalid locales
 - [x] Shows recoverable generic/timeout states and locale-aware library/retry links without fixed Free/zero placeholders
 
@@ -390,6 +399,7 @@ The async page is invoked directly with the real action, schemas, translation me
 - [x] Navigates pages through the real pagination component, preserves URL state and resets the page on tab change
 - [x] Restores active section/page from changed server props and supports keyboard tab activation
 - [x] Renders distinct empty/error/timeout states and localized retry links without fabricated counts
+- [x] A designer opened from «Підписки» gets the way back to the same page of it
 
 These specs use shared Supabase/Next boundary fixtures in `unit/mocks/profile-library.ts`, real React Query/providers, schemas, translations and shared UI. They do not verify actual browser history, HTTP cookies, navigation pending timing or visual layout. Favorite/follow synchronization has separate unit coverage below; its real app flows remain for final MVP QA. Database grouping, isolation and stable pagination have separate real-role coverage in `supabase/tests/database/profile_library_pagination.test.sql`.
 
@@ -436,7 +446,6 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 
 | Area                        | Source                                                                          | Spec                              | Status        |
 | --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
-| Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`              | `[x] Covered` |
 | Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`             | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
 | Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |

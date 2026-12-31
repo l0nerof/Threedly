@@ -1,9 +1,10 @@
 import { CLAY_TONES } from "@/src/business/constants/clay";
 import type { CategoryGroupOption } from "@/src/business/types/category";
 import { Link } from "@/src/i18n/routing";
+import { useScrollToCurrent } from "@/src/shared/hooks/use-scroll-to-current";
 import { cn } from "@/src/shared/utils/cn";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 const FOUR_CLAYS =
   "bg-[conic-gradient(from_20deg,var(--chart-1)_0_25%,var(--chart-2)_0_50%,var(--chart-4)_0_75%,var(--chart-3)_0)]";
@@ -78,18 +79,7 @@ export function GroupChips({
 }: GroupChipsProps) {
   const t = useTranslations("List");
   const listRef = useRef<HTMLUListElement>(null);
-  const currentKey = current.join(",");
-
-  // On a phone the row scrolls sideways, and the current chip may be off it.
-  // Not scrollIntoView: it would move the page too, which Back has to restore.
-  useEffect(() => {
-    const list = listRef.current;
-    const chip = list?.querySelector<HTMLElement>("[aria-current]");
-    if (list && chip) {
-      list.scrollLeft =
-        chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2;
-    }
-  }, [currentKey]);
+  useScrollToCurrent(listRef, current.join(","));
 
   return (
     <nav aria-label={t("groupsLabel")} className="-mx-4 md:mx-0">

@@ -1,5 +1,4 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { SidebarInset, SidebarProvider } from "@/src/shared/components/Sidebar";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ReactNode } from "react";
@@ -20,13 +19,9 @@ export default async function ProfileLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <section className="container w-full pt-28 pb-10">
-      <SidebarProvider className="flex min-h-[calc(100svh-14rem)] flex-col items-center gap-6 md:flex-row md:items-start">
-        <ProfileSidebar />
-        <SidebarInset className="min-w-0 bg-transparent">
-          {children}
-        </SidebarInset>
-      </SidebarProvider>
-    </section>
+    <div className="container flex min-h-[calc(100svh-9rem)] flex-col gap-7 pt-28 pb-16 lg:flex-row lg:items-start lg:gap-8 xl:gap-10">
+      <ProfileSidebar />
+      <div className="w-full min-w-0 flex-1">{children}</div>
+    </div>
   );
 }

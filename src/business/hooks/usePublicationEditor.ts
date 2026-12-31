@@ -51,6 +51,8 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
+export type PublicationEditorHandle = ReturnType<typeof usePublicationEditor>;
+
 export function usePublicationEditor(props: PublicationEditorProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -91,12 +93,9 @@ export function usePublicationEditor(props: PublicationEditorProps) {
       !!files.cover);
   const lifecycle = saved?.draft.lifecycle ?? "draft";
   const canUpload = props.canUpload && !uploadDenied;
-  const editable =
-    lifecycle === "draft" &&
-    !gone &&
-    !pending &&
-    !needsReview &&
-    !identity.isFetching;
+  const editable = lifecycle === "draft" && !gone && !pending && !needsReview;
+  // Typing goes on while the account is checked again, only writes wait.
+  const canWrite = editable && !identity.isFetching;
   const readiness = publicationReadiness(
     values,
     files,
@@ -104,8 +103,13 @@ export function usePublicationEditor(props: PublicationEditorProps) {
     props.categoryGroups,
   );
   const ready = readiness.ready;
+  // A published model has nothing left to lose, even while its copies are removed.
   const navigationGuard = useNavigationGuard({
-    enabled: ({ type }) => type !== "refresh" && !gone && (dirty || !!pending),
+    enabled: ({ type }) =>
+      type !== "refresh" &&
+      !gone &&
+      lifecycle !== "published" &&
+      (dirty || !!pending),
   });
 
   useEffect(() => {
@@ -242,48 +246,56 @@ export function usePublicationEditor(props: PublicationEditorProps) {
       form.reset(metadata);
       setNotice("partial");
     }
-    let attached = false;
-    for (const kind of ["source", "cover"] as const) {
-      const file = files[kind];
-      if (!file) continue;
-      if (!canUpload)
-        throw new PublicationEditorRequestError("upload_not_allowed");
-      const row = publicationMutationData(
-        await request(
-          () =>
-            uploadPublicationAsset({
-              userId: props.ownerId,
-              draftId: current.draft.id,
-              revision: current.draft.revision,
-              kind,
-              file,
-              signal: operation.current?.signal,
-              reserve: reservePublicationAssetAction,
-              attach: attachPublicationAssetAction,
-            }),
-          PUBLICATION_UPLOAD_TIMEOUT_MS + PUBLICATION_EDITOR_REQUEST_TIMEOUT_MS,
-        ),
-        current.draft.id,
-      );
-      if (
-        row.lifecycle !== "draft" ||
-        row.revision !== current.draft.revision + 1
-      )
-        throw new PublicationEditorRequestError("generic");
-      current = {
-        ...current,
-        draft: { ...current.draft, revision: row.revision },
-      };
+    const sent: (keyof PublicationEditorFiles)[] = [];
+    try {
+      for (const kind of ["source", "cover"] as const) {
+        const file = files[kind];
+        if (!file) continue;
+        if (!canUpload)
+          throw new PublicationEditorRequestError("upload_not_allowed");
+        const row = publicationMutationData(
+          await request(
+            () =>
+              uploadPublicationAsset({
+                userId: props.ownerId,
+                draftId: current.draft.id,
+                revision: current.draft.revision,
+                kind,
+                file,
+                signal: operation.current?.signal,
+                reserve: reservePublicationAssetAction,
+                attach: attachPublicationAssetAction,
+              }),
+            PUBLICATION_UPLOAD_TIMEOUT_MS +
+              PUBLICATION_EDITOR_REQUEST_TIMEOUT_MS,
+          ),
+          current.draft.id,
+        );
+        if (
+          row.lifecycle !== "draft" ||
+          row.revision !== current.draft.revision + 1
+        )
+          throw new PublicationEditorRequestError("generic");
+        current = {
+          ...current,
+          draft: { ...current.draft, revision: row.revision },
+        };
+        observe(current);
+        sent.push(kind);
+      }
+      current = await read();
       observe(current);
-      setFiles((previous) => ({ ...previous, [kind]: null }));
-      attached = true;
+    } finally {
+      // Only the draft read again names the sent files: they stay until then.
+      setFiles((previous) => ({
+        source: sent.includes("source") ? null : previous.source,
+        cover: sent.includes("cover") ? null : previous.cover,
+      }));
     }
-    current = await read();
-    observe(current);
     if (!samePublicationMetadata(metadata, publicationMetadata(current)))
       throw new PublicationEditorRequestError("conflict");
     form.reset(publicationMetadata(current));
-    if (attached) await cleanup();
+    if (sent.length) await cleanup();
     return current;
   }
   async function run(intent: PublicationEditorIntent, discard = false) {
@@ -432,12 +444,10 @@ export function usePublicationEditor(props: PublicationEditorProps) {
       if (isCurrent()) setPending(null);
     }
   }
-  function selectFile(kind: "source" | "cover", file: File | null) {
+  /** Whether the file was taken: it has to be of a known format and size. */
+  function selectFile(kind: keyof PublicationEditorFiles, file: File | null) {
     if (inFlight.current || !editable || (file && !canUpload)) return false;
-    if (file && !getPublicationManifest(file, kind)) {
-      setError("invalid_request");
-      return false;
-    }
+    if (file && !getPublicationManifest(file, kind)) return false;
     setFiles((previous) => ({ ...previous, [kind]: file }));
     setError(null);
     setNotice(null);
@@ -445,6 +455,8 @@ export function usePublicationEditor(props: PublicationEditorProps) {
   }
   return {
     form,
+    /** What the form holds right now. */
+    metadata: values,
     saved,
     files,
     pending,
@@ -455,6 +467,7 @@ export function usePublicationEditor(props: PublicationEditorProps) {
     dirty,
     lifecycle,
     editable,
+    canWrite,
     ready,
     readiness,
     gone,

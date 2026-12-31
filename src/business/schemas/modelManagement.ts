@@ -128,6 +128,8 @@ export const ownedModelsRowSchema = z
   .object({
     id: modelManagementIdSchema,
     creator_id: modelManagementIdSchema,
+    slug: z.string().min(1),
+    cover_image_path: z.string().min(1),
     title_ua: z.string(),
     title_en: z.string(),
     status: z.enum(Constants.public.Enums.model_status),
@@ -144,6 +146,8 @@ export const ownedModelsRowSchema = z
     Tables<"models">,
     | "id"
     | "creator_id"
+    | "slug"
+    | "cover_image_path"
     | "title_ua"
     | "title_en"
     | "status"

@@ -1,5 +1,6 @@
 export {
   act,
+  createEvent,
   fireEvent,
   render,
   renderHook,

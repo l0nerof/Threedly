@@ -11,6 +11,7 @@ import {
   act,
   afterEach,
   beforeEach,
+  createEvent,
   describe,
   expect,
   fireEvent,
@@ -21,7 +22,10 @@ import {
   within,
 } from "../fixtures";
 import { installMatchMediaMock } from "../mocks/match-media";
-import { modelManagementRouter as router } from "../mocks/model-management";
+import {
+  modelManagementMocks,
+  modelManagementRouter as router,
+} from "../mocks/model-management";
 import {
   publicationDeferred,
   publicationFixture,
@@ -113,10 +117,51 @@ const changeTitle = (value: string) =>
   fireEvent.change(screen.getByLabelText(en.Profile.uploads.form.titleEn), {
     target: { value },
   });
+/** The account is checked again, as after a minute in another tab. Gives the way to answer. */
+async function recheckAccount() {
+  const check = publicationDeferred<{
+    data: { user: typeof editorFixture.user | null };
+    error: { message: string; status: number } | null;
+  }>();
+  modelManagementMocks.getUser.mockReturnValueOnce(check.promise);
+  act(() => {
+    void client.invalidateQueries({
+      queryKey: favoritesQueryKeys.currentUser(),
+    });
+  });
+  const button = screen.getByRole("button", { name: messages.save });
+  await waitFor(() => expect(button).toHaveProperty("disabled", true));
+
+  return async (answer: "known" | "offline") => {
+    await act(async () =>
+      check.resolve(
+        answer === "known"
+          ? { data: { user: editorFixture.user }, error: null }
+          : {
+              data: { user: null },
+              error: { message: "Failed to fetch", status: 0 },
+            },
+      ),
+    );
+    await waitFor(() => expect(button).toHaveProperty("disabled", false));
+  };
+}
 const operations = () =>
   mocks.rpc.mock.calls.map((call) => call[1].requested_operation);
+/** A text the way Testing Library reads it: with plain spaces only. */
+const plain = (text: string) => text.replace(/\s+/g, " ");
+const openStep = (step: "file" | "details" | "cover" | "publish") =>
+  fireEvent.click(
+    within(
+      screen.getByRole("navigation", { name: messages.steps.label }),
+    ).getByRole("button", { name: new RegExp(messages.steps[step]) }),
+  );
+const openedStep = () =>
+  screen
+    .getByRole("navigation", { name: messages.steps.label })
+    .querySelector('[aria-current="step"]')?.textContent;
 const readiness = () =>
-  screen.getByRole("complementary", { name: messages.readiness.title });
+  screen.getByRole("region", { name: messages.readiness.title });
 function expectReadiness(complete: number) {
   const progress = within(readiness()).getByRole("progressbar", {
     name: messages.readiness.title,
@@ -124,7 +169,7 @@ function expectReadiness(complete: number) {
   expect(progress).toHaveProperty("value", complete);
   expect(progress).toHaveProperty("max", 5);
   expect(
-    within(readiness()).getByText(`${complete} of 5 required items ready`),
+    within(readiness()).getByText(`${complete} of 5 ready`),
   ).not.toBeNull();
 }
 function publishedInitial(
@@ -180,12 +225,12 @@ describe("manual publication editor", () => {
     show({ initial: null });
     expectReadiness(0);
     expect(
-      within(readiness()).getAllByText(messages.readiness.missing),
+      within(readiness()).getAllByRole("button", { name: /still needed$/ }),
     ).toHaveLength(5);
 
+    openStep("details");
     changeTitle("New sofa");
     expectReadiness(1);
-    fireEvent.click(screen.getByRole("tab", { name: "Українська" }));
     fireEvent.change(screen.getByLabelText(en.Profile.uploads.form.titleUa), {
       target: { value: "Новий диван" },
     });
@@ -212,14 +257,17 @@ describe("manual publication editor", () => {
       },
     });
     expectReadiness(5);
+    openStep("publish");
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", false);
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.upload).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: messages.undoCover }));
+    openStep("cover");
+    fireEvent.click(screen.getByRole("button", { name: messages.removeCover }));
     expectReadiness(4);
+    openStep("publish");
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
@@ -242,6 +290,7 @@ describe("manual publication editor", () => {
         },
       ],
     });
+    openStep("details");
     const category = screen.getByRole("combobox", {
       name: en.Profile.uploads.form.category,
     });
@@ -272,6 +321,7 @@ describe("manual publication editor", () => {
     );
     expect(category).toHaveProperty("value", "");
     expectReadiness(4);
+    openStep("publish");
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
@@ -280,6 +330,7 @@ describe("manual publication editor", () => {
   it("searches current input when an empty popup is immediately reopened", async () => {
     resetEditorMocks(true);
     show({ initial: null });
+    openStep("details");
     const category = screen.getByRole("combobox", {
       name: en.Profile.uploads.form.category,
     });
@@ -311,8 +362,13 @@ describe("manual publication editor", () => {
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", false);
 
+    expect(
+      screen.getByRole("button", { name: "Details, done" }),
+    ).not.toBeNull();
+
     fireEvent.change(description, { target: { value: "x".repeat(601) } });
     expectReadiness(5);
+    expect(screen.getByRole("button", { name: "Details" })).not.toBeNull();
     expect(within(readiness()).getByRole("alert").textContent).toBe(
       messages.readiness.invalidMetadata,
     );
@@ -365,6 +421,7 @@ describe("manual publication editor", () => {
       `/en/profile/uploads/${editorFixture.draftId}`,
       { scroll: false },
     );
+    openStep("publish");
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
@@ -397,21 +454,48 @@ describe("manual publication editor", () => {
     );
     expect(mocks.remove).not.toHaveBeenCalled();
   });
+  it("does not call a sent file missing while the next one is on its way", async () => {
+    resetEditorMocks(true);
+    show({ initial: null });
+    fireEvent.change(screen.getByLabelText(messages.chooseSource), {
+      target: { files: [new File(["model"], "sofa.obj")] },
+    });
+    fireEvent.change(screen.getByLabelText(messages.chooseCover), {
+      target: {
+        files: [new File(["image"], "sofa.png", { type: "image/png" })],
+      },
+    });
+    const coverSent = publicationDeferred<{
+      data: { path: string };
+      error: null;
+    }>();
+    mocks.upload
+      .mockResolvedValueOnce({ data: { path: "source" }, error: null })
+      .mockReturnValueOnce(coverSent.promise);
+    save();
+    await waitFor(() => expect(mocks.upload).toHaveBeenCalledTimes(2));
+    expectReadiness(2);
+    await act(async () =>
+      coverSent.resolve({ data: { path: "cover" }, error: null }),
+    );
+    await screen.findByText(messages.notices.saved);
+    expectReadiness(2);
+  });
   it("rejects unsupported files before any upload and can undo a valid local selection", () => {
     show();
+    openStep("cover");
     fireEvent.change(screen.getByLabelText(messages.chooseCover), {
       target: {
         files: [new File(["x"], "bad.svg", { type: "image/svg+xml" })],
       },
     });
-    expect(screen.getByRole("alert").textContent).toBe(
-      messages.errors.invalid_request,
-    );
+    expect(screen.getByRole("alert").textContent).toBe(messages.coverRefused);
     fireEvent.change(screen.getByLabelText(messages.chooseCover), {
       target: {
         files: [new File(["png"], "cover.png", { type: "image/png" })],
       },
     });
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: messages.undoCover }));
     expect(screen.getByRole("button", { name: messages.save })).toHaveProperty(
@@ -454,25 +538,31 @@ describe("manual publication editor", () => {
     });
     save();
     await screen.findByText(messages.errors.conflict);
-    expect(
-      screen.getByLabelText(en.Profile.uploads.form.titleEn),
-    ).toHaveProperty("value", "Local edit");
+    const title = screen.getByLabelText(en.Profile.uploads.form.titleEn);
+    // Locked for changes, but a disabled field would not let its text be copied.
+    expect(title).toMatchObject({
+      value: "Local edit",
+      readOnly: true,
+      disabled: false,
+    });
     expect(screen.getByRole("button", { name: messages.save })).toHaveProperty(
       "disabled",
       true,
     );
     fireEvent.click(screen.getByRole("button", { name: messages.loadSaved }));
     const dialog = screen.getByRole("alertdialog");
-    expect(within(dialog).getByRole("button", { name: messages.stay })).toBe(
-      document.activeElement,
-    );
+    expect(
+      within(dialog).getByRole("button", {
+        name: messages.confirm.reload.stay,
+      }),
+    ).toBe(document.activeElement);
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.confirmAction }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.reload.action,
+      }),
     );
     await waitFor(() =>
-      expect(
-        screen.getByLabelText(en.Profile.uploads.form.titleEn),
-      ).toHaveProperty("value", "Other device"),
+      expect(title).toMatchObject({ value: "Other device", readOnly: false }),
     );
     expect(operations()).toHaveLength(1);
   });
@@ -488,6 +578,27 @@ describe("manual publication editor", () => {
     ]);
     expect(mocks.copy).toHaveBeenCalledTimes(2);
     expect(router.refresh).toHaveBeenCalled();
+  });
+  it("lets the creator leave while the copies of a published model are removed", async () => {
+    show();
+    const removed = publicationDeferred<{
+      data: null;
+      count: number;
+      error: null;
+    }>();
+    mocks.assetCountResult.mockReturnValueOnce(removed.promise);
+    fireEvent.click(screen.getByRole("button", { name: messages.publish }));
+    const title = await screen.findByRole("heading", {
+      name: messages.publishedTitle,
+    });
+    expect(document.activeElement).toBe(title);
+    expect(screen.queryByText(messages.leftovers)).toBeNull();
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    await act(async () =>
+      removed.resolve({ data: null, count: 0, error: null }),
+    );
   });
   it.each(["en", "ua"] as const)(
     "shows a clean published result after reload in %s",
@@ -521,7 +632,7 @@ describe("manual publication editor", () => {
     fireEvent.click(
       screen.getByRole("button", { name: messages.retryCleanup }),
     );
-    await screen.findByText(messages.errors.cleanup_incomplete);
+    await screen.findByText(plain(messages.errors.cleanup_incomplete));
     expect(
       screen.getByRole("heading", { name: messages.publishedTitle }),
     ).not.toBeNull();
@@ -574,7 +685,7 @@ describe("manual publication editor", () => {
     fireEvent.click(
       screen.getByRole("button", { name: messages.retryCleanup }),
     );
-    await screen.findByText(messages.errors.cleanup_incomplete);
+    await screen.findByText(plain(messages.errors.cleanup_incomplete));
     expect(
       screen.getByRole("heading", { name: messages.publishedTitle }),
     ).not.toBeNull();
@@ -618,7 +729,7 @@ describe("manual publication editor", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", {
-        name: messages.confirmAction,
+        name: messages.confirm.delete.action,
       }),
     );
     await waitFor(() =>
@@ -631,6 +742,7 @@ describe("manual publication editor", () => {
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
+    openStep("file");
     expect(
       screen.getByRole("button", { name: messages.replaceSource }),
     ).toHaveProperty("disabled", true);
@@ -642,6 +754,7 @@ describe("manual publication editor", () => {
   it("retains draft saving when category reads fail, without enabling publication", async () => {
     show({ categoryGroups: null });
     changeTitle("Text only");
+    openStep("publish");
     expect(
       screen.getByRole("button", { name: messages.publish }),
     ).toHaveProperty("disabled", true);
@@ -674,6 +787,62 @@ describe("manual publication editor", () => {
     expect(mocks.readSingle).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
   });
+  it("lets the typing go on while the account is checked again, and only the writes wait", async () => {
+    show();
+    changeTitle("Kept title");
+    const answer = await recheckAccount();
+    openStep("publish");
+    expect(
+      screen.getByRole("button", { name: messages.publish }),
+    ).toHaveProperty("disabled", true);
+    openStep("details");
+    expect(
+      screen.getByLabelText(en.Profile.uploads.form.titleEn),
+    ).toHaveProperty("disabled", false);
+    openStep("file");
+    fireEvent.change(screen.getByLabelText(messages.chooseSource), {
+      target: { files: [new File(["model"], "walnut-sofa.obj")] },
+    });
+    expect(screen.getByText("walnut-sofa.obj")).not.toBeNull();
+    await answer("known");
+    openStep("publish");
+    expect(
+      screen.getByRole("button", { name: messages.publish }),
+    ).toHaveProperty("disabled", false);
+  });
+  it("loses nothing when the account cannot be checked again", async () => {
+    show();
+    changeTitle("Kept title");
+    fireEvent.change(screen.getByLabelText(messages.chooseSource), {
+      target: { files: [new File(["model"], "walnut-sofa.obj")] },
+    });
+    const answer = await recheckAccount();
+    await answer("offline");
+    expect(
+      screen.getByLabelText(en.Profile.uploads.form.titleEn),
+    ).toHaveProperty("value", "Kept title");
+    expect(screen.getByText("walnut-sofa.obj")).not.toBeNull();
+    save();
+    await screen.findByText(messages.notices.saved);
+  });
+  it("opens after a retry when the account could not be checked at first", async () => {
+    client.removeQueries({ queryKey: favoritesQueryKeys.currentUser() });
+    modelManagementMocks.getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: { message: "Failed to fetch", status: 0 },
+    });
+    show();
+    expect(screen.getByRole("status").textContent).toBe(
+      messages.sessionChecking,
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      messages.sessionUnavailable,
+    );
+    fireEvent.click(screen.getByRole("button", { name: messages.retry }));
+    expect(
+      await screen.findByRole("button", { name: messages.save }),
+    ).not.toBeNull();
+  });
   it("bounds an unresponsive client transport and requires a saved-state recheck", async () => {
     show();
     changeTitle("Keep this");
@@ -704,7 +873,7 @@ describe("manual publication editor", () => {
     );
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", {
-        name: messages.stay,
+        name: messages.confirm.leave.stay,
       }),
     );
     expect(
@@ -718,7 +887,9 @@ describe("manual publication editor", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(router.push).not.toHaveBeenCalled();
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.confirmAction }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.leave.action,
+      }),
     );
     await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
     expect(router.push).toHaveBeenCalledWith(
@@ -734,10 +905,13 @@ describe("manual publication editor", () => {
     fireEvent.click(screen.getByRole("link", { name: messages.back }));
     const dialog = await screen.findByRole("alertdialog");
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.stay }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.leave.stay,
+      }),
     );
     expect(screen.getByText("replacement.obj")).not.toBeNull();
     expect(router.push).not.toHaveBeenCalled();
+    openStep("file");
     fireEvent.click(screen.getByRole("button", { name: messages.undoSource }));
     const event = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(event);
@@ -774,10 +948,14 @@ describe("manual publication editor", () => {
     fireEvent.click(screen.getByRole("link", { name: messages.back }));
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      within(dialog).getByRole("button", { name: messages.confirmAction }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.leave.action,
+      }),
     ).toHaveProperty("disabled", true);
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.stay }),
+      within(dialog).getByRole("button", {
+        name: messages.confirm.leave.stay,
+      }),
     );
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
@@ -869,7 +1047,7 @@ describe("manual publication editor", () => {
     );
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", {
-        name: messages.confirmAction,
+        name: messages.confirm.cancel.action,
       }),
     );
     await screen.findByText(messages.notices.cancelled);
@@ -906,7 +1084,7 @@ describe("manual publication editor", () => {
       target: { files: [new File(["new"], "replacement.obj")] },
     });
     save();
-    await screen.findByText(messages.errors.cleanup_incomplete);
+    await screen.findByText(plain(messages.errors.cleanup_incomplete));
     expect(screen.getByRole("button", { name: messages.save })).toHaveProperty(
       "disabled",
       true,
@@ -928,5 +1106,148 @@ describe("manual publication editor", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(
       "blob:http://localhost/selected-cover",
     );
+  });
+});
+
+describe("the steps of the editor", () => {
+  const { draft, ...rest } = editorInitialData();
+  const labels = en.Profile.uploads.form;
+  /** What a browser hands over with files that are dragged from a folder. */
+  const dragged = (...files: File[]) => ({
+    dataTransfer: { types: ["Files"], files },
+  });
+
+  it.each([
+    ["a new draft", null, messages.steps.file],
+    [
+      "a draft without a category",
+      { ...rest, draft: { ...draft, category_id: null } },
+      messages.steps.details,
+    ],
+    [
+      "a draft without a cover",
+      { ...rest, draft, cover: null, coverUrl: null },
+      messages.steps.cover,
+    ],
+    ["a complete draft", { ...rest, draft }, messages.steps.publish],
+  ])("opens %s where there is still something to do", (_, initial, step) => {
+    show({ initial });
+    expect(openedStep()).toContain(step);
+    expect(screen.getAllByRole("heading", { level: 2 })[0].textContent).toBe(
+      step === messages.steps.file ? messages.sourceTitle : step,
+    );
+  });
+  it("goes on from the same step on the page of a draft that was just saved", async () => {
+    resetEditorMocks(true);
+    const first = show({ initial: null });
+    changeTitle("Sofa");
+    openStep("cover");
+    save();
+    await screen.findByText(messages.notices.saved);
+    first.unmount();
+    // The complete draft alone would open at its last step.
+    show({ initial: { ...rest, draft } });
+    expect(openedStep()).toContain(messages.steps.cover);
+  });
+  it("keeps the keyboard by the save button when the first save changes the page", async () => {
+    resetEditorMocks(true);
+    const first = show({ initial: null });
+    changeTitle("Sofa");
+    save();
+    await screen.findByText(messages.notices.saved);
+    first.unmount();
+    const second = show({ initial: { ...rest, draft } });
+    expect(document.activeElement).toBe(screen.getByText(messages.savedState));
+
+    // Opened again later, the page leaves the keyboard at its top.
+    second.unmount();
+    show({ initial: { ...rest, draft } });
+    expect(document.activeElement).toBe(document.body);
+  });
+  it("moves on with the focus on the title of the next step", () => {
+    resetEditorMocks(true);
+    show({ initial: null });
+    fireEvent.click(screen.getByRole("button", { name: "Next: Details" }));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: messages.steps.details }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: messages.steps.back }));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: messages.sourceTitle }),
+    );
+  });
+  it("leads from what is missing to its field", () => {
+    show({ initial: { ...rest, draft: { ...draft, title_en: "" } } });
+    openStep("publish");
+    fireEvent.click(screen.getByRole("button", { name: labels.titleEn }));
+    expect(openedStep()).toContain(messages.steps.details);
+    expect(document.activeElement).toBe(screen.getByLabelText(labels.titleEn));
+
+    fireEvent.click(
+      within(readiness()).getByRole("button", { name: /^Cover image/ }),
+    );
+    expect(openedStep()).toContain(messages.steps.cover);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: messages.replaceCover }),
+    );
+  });
+  it("opens the details when they keep the draft from being saved", async () => {
+    show();
+    changeTitle("x".repeat(91));
+    openStep("file");
+    save();
+    const title = screen.getByLabelText(labels.titleEn);
+    await waitFor(() => expect(document.activeElement).toBe(title));
+    expect(openedStep()).toContain(messages.steps.details);
+    expect(
+      screen.getByRole("textbox", { description: messages.titleRule }),
+    ).toBe(title);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("takes a file that is dropped on its place, or says what fits there", () => {
+    resetEditorMocks(true);
+    show({ initial: null });
+    const place = screen.getByText(messages.sourceDrop);
+    fireEvent.dragOver(place, dragged());
+    expect(place.textContent).toBe(messages.dropHere);
+    fireEvent.drop(place, dragged(new File(["text"], "notes.txt")));
+    expect(place.textContent).toBe(messages.sourceDrop);
+    expect(screen.getByRole("alert").textContent).toBe(messages.sourceRefused);
+
+    fireEvent.dragOver(place, dragged());
+    fireEvent.drop(place, dragged(new File(["model"], "sofa.obj")));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("sofa.obj")).not.toBeNull();
+    // The button that chose the file is gone: its place has the focus.
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: messages.replaceSource }),
+    );
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
+  it("does not let a file dropped beside its place replace the page", () => {
+    show();
+    const beside = screen.getByRole("heading", { level: 1 });
+    const file = createEvent.drop(beside, dragged(new File(["x"], "sofa.obj")));
+    fireEvent(beside, file);
+    expect(file.defaultPrevented).toBe(true);
+
+    const text = createEvent.drop(beside, {
+      dataTransfer: { types: ["text/plain"] },
+    });
+    fireEvent(beside, text);
+    expect(text.defaultPrevented).toBe(false);
+  });
+  it("gives the focus back to the button whose question was declined", async () => {
+    show();
+    const button = screen.getByRole("button", { name: messages.delete });
+    button.focus();
+    fireEvent.click(button);
+    fireEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: messages.confirm.delete.stay,
+      }),
+    );
+    await waitFor(() => expect(document.activeElement).toBe(button));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 });

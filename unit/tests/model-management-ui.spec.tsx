@@ -1,13 +1,18 @@
 import en from "@/messages/en.json";
 import ua from "@/messages/ua.json";
 import ModelManagementActions from "@/src/app/[locale]/(main-pages)/profile/uploads/components/ModelManagementActions";
+import UploadedModelsList from "@/src/app/[locale]/(main-pages)/profile/uploads/components/UploadedModelsList";
 import { LocaleCode } from "@/src/business/constants/localization";
 import { modelManagementRpcErrors } from "@/src/business/constants/modelManagement";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
-import type { ModelManagementControlsProps } from "@/src/business/types/modelManagement";
+import type {
+  ModelManagementControlsProps,
+  ModelManagementRow,
+} from "@/src/business/types/modelManagement";
 import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement } from "react";
 import { Toaster, toast } from "sonner";
 import { vi } from "vitest";
 import {
@@ -82,6 +87,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const withProviders = (
+  content: ReactElement,
+  locale: LocaleCode = LocaleCode.English,
+) => (
+  <QueryClientProvider client={client}>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={locale === LocaleCode.Ukrainian ? ua : en}
+    >
+      {content}
+      <Toaster />
+    </NextIntlClientProvider>
+  </QueryClientProvider>
+);
+const show = (content: ReactElement, locale?: LocaleCode) =>
+  render(withProviders(content, locale));
+
 function renderControls(
   overrides: Partial<ModelManagementControlsProps> = {},
   locale: LocaleCode = LocaleCode.English,
@@ -96,17 +118,7 @@ function renderControls(
     ),
     ...overrides,
   };
-  return render(
-    <QueryClientProvider client={client}>
-      <NextIntlClientProvider
-        locale={locale}
-        messages={locale === LocaleCode.Ukrainian ? ua : en}
-      >
-        <ModelManagementActions {...props} />
-        <Toaster />
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
-  );
+  return show(<ModelManagementActions {...props} />, locale);
 }
 async function click(name: string) {
   const button = await screen.findByRole("button", { name });
@@ -131,6 +143,33 @@ function queueArchived(pending = false) {
 }
 
 describe("owned model management UI", () => {
+  it("keeps an open edit and its text when the account cannot be checked again", async () => {
+    renderControls();
+    const dialog = await openEditor();
+    const title = within(dialog).getByLabelText(
+      en.Profile.uploads.form.titleEn,
+    );
+    fireEvent.change(title, { target: { value: "Kept title" } });
+    const check = deferredModelManagementResponse();
+    mocks.getUser.mockReturnValueOnce(check.promise);
+    act(() => {
+      void client.invalidateQueries({
+        queryKey: favoritesQueryKeys.currentUser(),
+      });
+    });
+    const saveButton = within(dialog).getByRole("button", { name: copy.save });
+    await waitFor(() => expect(saveButton).toHaveProperty("disabled", true));
+    await act(async () =>
+      check.resolve({
+        data: { user: null },
+        error: { message: "Failed to fetch", status: 0 },
+      }),
+    );
+    await waitFor(() => expect(saveButton).toHaveProperty("disabled", false));
+    expect(title).toHaveProperty("value", "Kept title");
+    fireEvent.click(saveButton);
+    await screen.findByText(copy.success.update);
+  });
   it("loads current editor values, keeps files out of the form and saves only editable metadata", async () => {
     client.setQueryData(["unrelated"], { keep: true });
     client.setQueryData(["catalog", "list"], []);
@@ -339,6 +378,38 @@ describe("owned model management UI", () => {
     expect(
       mocks.rpc.mock.calls.map((call) => call[1]?.requested_operation),
     ).toEqual(["begin_delete", "finish_delete"]);
+  });
+  it("hands the focus to the list when a deleted model takes its buttons away", async () => {
+    queueModelCleanup();
+    const list = (models: ModelManagementRow[]) => (
+      <UploadedModelsList
+        page={{
+          profileId: fixture.user.id,
+          canUpload: true,
+          models,
+          totalCount: models.length,
+          currentPage: 1,
+          totalPages: 1,
+        }}
+        categoryGroups={null}
+      />
+    );
+    const view = show(list([{ ...fixture.listRow, status: "published" }]));
+    screen.getByRole("button", { name: copy.delete }).focus();
+    const dialog = await openDeletion();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: copy.confirmDelete }),
+    );
+    await screen.findByText(copy.deleted);
+    const region = screen.getByRole("region", {
+      name: en.Profile.uploads.list.title,
+    });
+    await waitFor(() => expect(document.activeElement).toBe(region));
+
+    // It was the last one: the page comes back without models.
+    view.rerender(withProviders(list([])));
+    expect(screen.getByText(en.Profile.uploads.empty.title)).not.toBeNull();
+    expect(document.activeElement).toBe(region);
   });
   it("prevents cancellation and duplicate confirmation during deletion", async () => {
     const pending = deferredModelManagementResponse<{

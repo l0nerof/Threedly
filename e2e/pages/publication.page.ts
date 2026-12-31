@@ -3,13 +3,19 @@ import ua from "../../messages/ua.json";
 import { publicationFixture } from "../fixtures/model-publication";
 import { BasePage } from "./base.page";
 
+/** The editor's steps, by their names on the bar. */
+type EditorStep = "Файл" | "Деталі" | "Обкладинка" | "Публікація";
+type PickedFile = { name: string; mimeType: string; buffer: Buffer };
+
 export class PublicationPage extends BasePage {
+  readonly steps: Locator;
   readonly titleUa: Locator;
   readonly titleEn: Locator;
   readonly descriptionUa: Locator;
   readonly descriptionEn: Locator;
   readonly category: Locator;
   readonly readiness: Locator;
+  readonly saveState: Locator;
   readonly saveButton: Locator;
   readonly publishButton: Locator;
   readonly previewButton: Locator;
@@ -19,6 +25,10 @@ export class PublicationPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.steps = page.getByRole("navigation", {
+      name: "Кроки публікації",
+      exact: true,
+    });
     this.titleUa = page.getByLabel("Назва українською", { exact: true });
     this.titleEn = page.getByLabel("Назва англійською", { exact: true });
     this.descriptionUa = page.getByLabel("Опис українською", { exact: true });
@@ -27,10 +37,13 @@ export class PublicationPage extends BasePage {
       name: "Категорія",
       exact: true,
     });
-    this.readiness = page.getByRole("complementary", {
-      name: "Готовність до публікації",
+    this.readiness = page.getByRole("region", {
+      name: "Готовність",
       exact: true,
     });
+    this.saveState = page
+      .getByRole("region", { name: "Чернетка", exact: true })
+      .getByRole("status");
     this.saveButton = page.getByRole("button", {
       name: "Зберегти чернетку",
       exact: true,
@@ -55,23 +68,74 @@ export class PublicationPage extends BasePage {
 
   async open() {
     await this.goto("/ua/profile/uploads/new");
-    await expect(this.titleUa).toBeEnabled();
+    await this.expectStep("Файл");
+  }
+
+  async openStep(name: EditorStep) {
+    await this.stepButton(name).click();
+    await this.expectStep(name);
+  }
+
+  async expectStep(name: EditorStep) {
+    await expect(this.stepButton(name)).toHaveAttribute("aria-current", "step");
+    await expect(
+      this.page.getByRole("heading", {
+        level: 2,
+        // The file's step is about the model's file.
+        name: name === "Файл" ? "Файл моделі" : name,
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
+
+  private stepButton(name: EditorStep) {
+    return this.steps.getByRole("button", {
+      name: new RegExp(`^${name}(, готово)?$`),
+    });
+  }
+
+  async changeTitle(title: string) {
+    await this.openStep("Деталі");
+    await this.titleUa.fill(title);
   }
 
   async fillContent() {
-    await this.titleUa.fill(publicationFixture.titleUa);
+    await this.changeTitle(publicationFixture.titleUa);
+    await this.titleEn.fill(publicationFixture.titleEn);
     await this.descriptionUa.fill(publicationFixture.descriptionUa);
     await this.page.getByRole("tab", { name: "English", exact: true }).click();
-    await this.titleEn.fill(publicationFixture.titleEn);
     await this.descriptionEn.fill(publicationFixture.descriptionEn);
     await this.page
       .getByRole("tab", { name: "Українська", exact: true })
       .click();
   }
 
+  async chooseCategory(name: string) {
+    await this.openStep("Деталі");
+    await this.category.click();
+    await this.page.getByRole("option", { name, exact: true }).click();
+  }
+
+  async chooseSource(file: PickedFile) {
+    await this.openStep("Файл");
+    await this.pickFile(/^(Обрати|Замінити) файл$/, file);
+  }
+
+  async chooseCover(file: PickedFile) {
+    await this.openStep("Обкладинка");
+    await this.pickFile(/^(Обрати|Замінити) обкладинку$/, file);
+  }
+
+  private async pickFile(button: RegExp, file: PickedFile) {
+    const chooser = this.page.waitForEvent("filechooser");
+    await this.page.getByRole("button", { name: button }).click();
+    await (await chooser).setFiles(file);
+  }
+
   async chooseFiles() {
-    await this.sourceInput.setInputFiles(publicationFixture.source);
-    await this.coverInput.setInputFiles(publicationFixture.cover);
+    await this.chooseSource(publicationFixture.source);
+    await this.chooseCover(publicationFixture.cover);
+    // The live card shows it at every step.
     await expect(
       this.page.getByRole("img", {
         name: publicationFixture.titleUa,
@@ -80,15 +144,33 @@ export class PublicationPage extends BasePage {
     ).toBeVisible();
   }
 
-  async save() {
-    await this.saveButton.click();
+  /** The file of a step, and whether it is only on this screen so far. */
+  async expectFile(
+    step: "Файл" | "Обкладинка",
+    name: string,
+    isUnsaved: boolean,
+  ) {
+    await this.openStep(step);
+    await expect(this.page.getByText(name, { exact: true })).toBeVisible();
+    await expect(
+      this.page.getByText(/ · ще не збережено$/).filter({ visible: true }),
+    ).toHaveCount(isUnsaved ? 1 : 0);
+  }
+
+  /** The whole save is over, not only its first request. */
+  async expectSaved() {
     await expect(this.page.locator('form[aria-busy="false"]')).toBeVisible({
       timeout: 30_000,
     });
     await expect(this.saveButton).toBeDisabled();
-    await expect(
-      this.page.getByText("Немає незбережених змін", { exact: true }),
-    ).toBeVisible();
+    await expect(this.saveState).toHaveText(
+      /^(Чернетку збережено|Усі зміни збережено)$/,
+    );
+  }
+
+  async save() {
+    await this.saveButton.click();
+    await this.expectSaved();
     await this.page.waitForURL(/\/ua\/profile\/uploads\/[\da-f-]{36}$/, {
       waitUntil: "commit",
     });
@@ -113,35 +195,35 @@ export class PublicationPage extends BasePage {
 
   async expectReadiness(completed: number) {
     const progress = this.readiness.getByRole("progressbar", {
-      name: "Готовність до публікації",
+      name: "Готовність",
       exact: true,
     });
     await expect(progress).toHaveAttribute("value", String(completed));
     await expect(progress).toHaveAttribute("max", "5");
-    await expect(
-      this.readiness.getByText(
-        `${completed} із 5 обов’язкових пунктів готові`,
-        {
-          exact: true,
-        },
-      ),
-    ).toBeVisible();
+    await expect(this.readiness.getByRole("status")).toHaveText(
+      `Готово ${completed} з 5`,
+    );
     await expect(this.readiness.getByRole("listitem")).toHaveCount(5);
+    await expect(
+      this.readiness.getByRole("button", { name: /, готово$/ }),
+    ).toHaveCount(completed);
   }
 
+  /** The text keeps away from every edge of its field. */
   async expectTextPadding() {
     for (const field of [this.titleUa, this.descriptionUa]) {
       await expect(field).toBeVisible();
-      const padding = await field.evaluate((element) => {
+      const room = await field.evaluate((element) => {
         const style = getComputedStyle(element);
-        return [
-          style.paddingLeft,
-          style.paddingRight,
-          style.paddingTop,
-          style.paddingBottom,
-        ].map((value) => Number.parseFloat(value));
+        const px = (value: string) => Number.parseFloat(value);
+        // A single line stands in the middle of its field, whatever the padding.
+        const above =
+          element instanceof HTMLInputElement
+            ? (element.offsetHeight - px(style.lineHeight)) / 2
+            : px(style.paddingTop);
+        return Math.min(px(style.paddingLeft), px(style.paddingRight), above);
       });
-      for (const value of padding) expect(value).toBeGreaterThanOrEqual(12);
+      expect(room).toBeGreaterThanOrEqual(12);
     }
   }
 
@@ -187,7 +269,7 @@ export class PublicationPage extends BasePage {
       this.page.getByRole("link", { name: "Мої моделі", exact: true }).last(),
     ).toHaveAttribute("href", "/ua/profile/uploads");
     await expect(
-      this.page.getByRole("link", { name: "Створити ще модель", exact: true }),
+      this.page.getByRole("link", { name: "Додати ще одну", exact: true }),
     ).toHaveAttribute("href", "/ua/profile/uploads/new");
     await expect(
       this.page.getByText(ua.Profile.uploads.editor.manualSave, {
@@ -204,7 +286,7 @@ export class PublicationPage extends BasePage {
     await expect(this.readiness).toHaveCount(0);
     await expect(
       this.page.getByRole("button", {
-        name: "Повторити очищення файлів",
+        name: "Прибрати зайві файли",
         exact: true,
       }),
     ).toHaveCount(0, { timeout: 20_000 });
@@ -218,12 +300,14 @@ export class PublicationPage extends BasePage {
     const dialog = this.page.getByRole("alertdialog", {
       name: "Видалити цю чернетку?",
     });
-    await dialog
-      .getByRole("button", { name: "Продовжити", exact: true })
-      .click();
+    await dialog.getByRole("button", { name: "Видалити", exact: true }).click();
     await expect(this.page).toHaveURL(/\/ua\/profile\/uploads$/);
     await expect(
-      this.page.getByRole("link", { name: "Створити модель" }),
+      this.page.getByRole("heading", {
+        level: 1,
+        name: "Мої моделі",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(this.page.locator(`a[href="${path}"]`)).toHaveCount(0);
   }

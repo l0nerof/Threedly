@@ -10,13 +10,11 @@ import type {
   PublicationPreviewAuthor,
   PublicationPreviewSnapshot,
 } from "@/src/business/types/modelPublicationPreview";
-import {
-  awaitPublicationRequest,
-  getPublicationManifest,
-} from "@/src/business/utils/modelPublication";
+import { awaitPublicationRequest } from "@/src/business/utils/modelPublication";
 import {
   PublicationEditorRequestError,
   publicationEditorData,
+  publicationSource,
 } from "@/src/business/utils/modelPublicationEditor";
 import { z } from "zod";
 
@@ -57,9 +55,7 @@ export function publicationPreviewSnapshot(
   files: PublicationEditorFiles,
   saved: PublicationEditorData | null,
 ): PublicationPreviewSnapshot {
-  const source = files.source
-    ? getPublicationManifest(files.source, "source")
-    : saved?.source;
+  const source = publicationSource(files, saved);
   return {
     metadata: { ...metadata },
     source: source

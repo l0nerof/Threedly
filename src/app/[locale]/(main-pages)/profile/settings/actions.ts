@@ -1,6 +1,7 @@
 "use server";
 
 import { LocaleCode } from "@/src/business/constants/localization";
+import { AVATAR_FILE_TYPES } from "@/src/business/constants/profileConfig";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { createClient } from "@/src/business/utils/supabase/server";
 import { AVATARS_BUCKET } from "@/src/business/utils/supabase/storage";
@@ -36,12 +37,6 @@ export type AvatarActionResult = {
 };
 
 const MAX_AVATAR_FILE_SIZE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_AVATAR_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-
 function getAvatarFileExtension(mimeType: string): string {
   switch (mimeType) {
     case "image/jpeg":
@@ -165,7 +160,7 @@ export async function uploadAvatarAction(
     return { ok: false, error: "fileTooLarge" };
   }
 
-  if (!ALLOWED_AVATAR_MIME_TYPES.has(avatarFile.type)) {
+  if (!AVATAR_FILE_TYPES.includes(avatarFile.type)) {
     return { ok: false, error: "unsupportedFileType" };
   }
 

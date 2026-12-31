@@ -31,7 +31,8 @@ function resolveBackHref(from = ""): string {
   const isKnown =
     from === "/catalog" ||
     from.startsWith("/catalog/") ||
-    from === "/profile/library";
+    from === "/profile/library" ||
+    from.startsWith("/profile/library?");
 
   return isKnown ? from : ALL_DESIGNERS;
 }

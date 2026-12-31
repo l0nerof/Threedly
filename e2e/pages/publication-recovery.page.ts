@@ -1,23 +1,19 @@
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { publicationFixture } from "../fixtures/model-publication";
 import { PublicationPage } from "./publication.page";
 
 export class PublicationRecoveryPage extends PublicationPage {
+  readonly backLink: Locator;
+
   constructor(page: Page) {
     super(page);
+    this.backLink = page.getByRole("link", { name: "Мої моделі", exact: true });
   }
 
   async startDraft(withFiles = false, complete = false) {
     await this.open();
     await this.fillContent();
-    if (complete) {
-      await this.page
-        .getByRole("combobox", { name: "Категорія", exact: true })
-        .click();
-      await this.page
-        .getByRole("option", { name: "Стільці", exact: true })
-        .click();
-    }
+    if (complete) await this.chooseCategory("Стільці");
     if (withFiles) await this.chooseFiles();
     await this.saveConfirmedDraft();
     await expect(this.page).toHaveURL(/\/ua\/profile\/uploads\/[\da-f-]{36}$/);
@@ -33,32 +29,23 @@ export class PublicationRecoveryPage extends PublicationPage {
 
   async saveConfirmedDraft() {
     await this.saveButton.click();
-    await expect(this.page.locator('form[aria-busy="false"]')).toBeVisible({
-      timeout: 30_000,
-    });
-    await expect(this.saveButton).toBeDisabled();
-    await expect(
-      this.page.getByText("Немає незбережених змін", { exact: true }),
-    ).toBeVisible();
+    await this.expectSaved();
   }
 
   async openSavedVersionConfirmation() {
     await this.page
       .getByRole("button", {
-        name: "Завантажити збережену версію",
+        name: "Відкрити збережену версію",
         exact: true,
       })
       .click();
     return this.page.getByRole("alertdialog", {
-      name: "Завантажити збережену версію?",
+      name: "Відкрити збережену версію?",
     });
   }
 
   async backConfirmation() {
-    await this.page
-      .getByRole("link", { name: "Мої моделі", exact: true })
-      .last()
-      .click();
+    await this.backLink.click();
     return this.leaveDialog;
   }
 
@@ -79,16 +66,13 @@ export class PublicationRecoveryPage extends PublicationPage {
   async discardAndLeave() {
     await expect(this.leaveDialog).toBeVisible();
     await this.leaveDialog
-      .getByRole("button", { name: "Продовжити", exact: true })
+      .getByRole("button", { name: "Вийти без збереження", exact: true })
       .click();
     await expect(this.leaveDialog).toBeHidden();
   }
 
   async openDraftFromList(path: string) {
-    await this.page
-      .getByRole("link", { name: "Мої моделі", exact: true })
-      .first()
-      .click();
+    await this.backLink.click();
     await expect(this.page).toHaveURL(/\/ua\/profile\/uploads$/);
     await this.page.locator(`a[href="${path}"]`).click();
     await expect(this.page).toHaveURL(new RegExp(`${path}$`));

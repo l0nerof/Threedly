@@ -324,6 +324,99 @@ export function MetronomeArt({ className, beat, pebbles }: MetronomeArtProps) {
   );
 }
 
+const MAKE_ROOM =
+  "ease-spring transition-[translate] duration-400 motion-reduce:transition-none";
+
+/**
+ * Three pebbles in the empty place for a model. They part for a file that hangs
+ * over them: over the nearest `group/drop` with `data-over`.
+ */
+export function ModelDropArt() {
+  return (
+    <svg
+      viewBox="0 62 200 144"
+      aria-hidden
+      className="h-28 w-auto overflow-visible sm:h-32"
+    >
+      <GroundShadow cx={102} rx={66} />
+      <g className={cn(MAKE_ROOM, "group-data-over/drop:translate-x-3")}>
+        <Pebble className="text-chart-4" cx={138} cy={158} r={30} />
+      </g>
+      <g className={cn(MAKE_ROOM, "group-data-over/drop:-translate-x-3")}>
+        <Pebble className="text-chart-1" cx={74} cy={148} r={38} />
+      </g>
+      <g className={cn(MAKE_ROOM, "group-data-over/drop:-translate-y-4")}>
+        <g className="motion-safe:animate-clay-bump">
+          <Pebble className="text-chart-2" cx={119} cy={101} r={26} />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/** A picture frame in the empty place for a cover: its sun hops. */
+export function CoverDropArt() {
+  return (
+    <svg
+      viewBox="0 62 200 144"
+      aria-hidden
+      className="h-28 w-auto overflow-visible sm:h-32"
+    >
+      <GroundShadow cx={100} rx={70} />
+      <Block
+        className="text-chart-2"
+        d="M44 162 L78 122 L104 150 L122 134 L156 162 Z"
+        round={14}
+      />
+      <g className={cn(MAKE_ROOM, "group-data-over/drop:-translate-y-4")}>
+        <g className="motion-safe:animate-clay-bump">
+          <Pebble className="text-chart-3" cx={132} cy={106} r={13} />
+        </g>
+      </g>
+      <Coil
+        className="text-chart-1"
+        d="M34 80 H166 V174 H34 Z"
+        light="M34 168 V80 H160"
+        width={20}
+      />
+    </svg>
+  );
+}
+
+/** A tick that hops for a model in the catalog, and the pebbles that cheer it. */
+export function PublishedArt() {
+  return (
+    <svg
+      viewBox="0 0 260 206"
+      aria-hidden
+      className="h-40 w-auto overflow-visible sm:h-48"
+    >
+      <GroundShadow cx={34} rx={17} />
+      <GroundShadow
+        cx={122}
+        rx={52}
+        className="motion-safe:animate-clay-hop-shadow"
+      />
+      <GroundShadow cx={226} rx={21} />
+
+      <g className="motion-safe:animate-clay-bump">
+        <Pebble className="text-chart-3" cx={34} cy={175} r={14} />
+        <Pebble className="text-chart-1" cx={226} cy={171} r={18} />
+      </g>
+      <g
+        style={{ transformOrigin: "122px 190px" }}
+        className="motion-safe:animate-clay-hop"
+      >
+        <Coil
+          className="text-chart-4"
+          d="M70 116 L112 160 L188 58"
+          width={42}
+        />
+      </g>
+    </svg>
+  );
+}
+
 /** A clay exclamation mark that rocks on its dot, with two crumbs beside it. */
 export function UnexpectedArt() {
   return (

@@ -30,10 +30,10 @@ describe("publication editor values", () => {
       metadataValid: true,
     });
     expect(ready.items.map((item) => item.key)).toEqual([
+      "source",
       "titleUa",
       "titleEn",
       "category",
-      "source",
       "cover",
     ]);
     expect(

@@ -61,14 +61,6 @@
   --tone-yellow: #f5e198;
   --tone-green: #bae4c1;
   --logo-tile: #15274d;
-  --sidebar: #f2e6cb;
-  --sidebar-foreground: #15274d;
-  --sidebar-primary: #c93126;
-  --sidebar-primary-foreground: #fdfbed;
-  --sidebar-accent: #eee1c3;
-  --sidebar-accent-foreground: #15274d;
-  --sidebar-border: rgb(21 39 77 / 0.14);
-  --sidebar-ring: #15274d;
   --radius: 0.75rem;
   /* Soft clay shadows, tinted with the ink colour. */
   --shadow-2xs: 0 1px 1px rgb(21 39 77 / 0.05);
@@ -143,14 +135,6 @@
   --tone-yellow: #7e5904;
   --tone-green: #1f6f3d;
   --logo-tile: #273b67;
-  --sidebar: #2b2824;
-  --sidebar-foreground: #f4edd7;
-  --sidebar-primary: #c93126;
-  --sidebar-primary-foreground: #fdfbed;
-  --sidebar-accent: #383531;
-  --sidebar-accent-foreground: #f4edd7;
-  --sidebar-border: rgb(244 237 215 / 0.12);
-  --sidebar-ring: #f4edd7;
   --shadow-2xs: 0 1px 1px rgb(10 9 7 / 0.35);
   --shadow-xs: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
   --shadow-sm: 0 1px 1px rgb(10 9 7 / 0.35), 0 6px 14px -6px rgb(10 9 7 / 0.55);
@@ -222,14 +206,6 @@
   --color-logo-tile: var(--logo-tile);
   --color-clay-light: var(--clay-light);
   --color-clay-shade: var(--clay-shade);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
   /* Plan badge tokens */
   --color-plan-free-text: var(--plan-free-text);
