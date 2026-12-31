@@ -1,4 +1,6 @@
 import * as THREE from "three";
+// A plain copy of a model with a skeleton would still follow the old bones.
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 export type StageLook = "render" | "clay" | "wire";
 
@@ -69,7 +71,7 @@ export class DressedModel {
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
     this.own = new THREE.Group();
-    this.own.add(model.clone());
+    this.own.add(clone(model));
     this.own.position.set(-center.x, -box.min.y, -center.z);
     this.own.traverse((part) => {
       if (!(part instanceof THREE.Mesh)) return;
@@ -88,7 +90,7 @@ export class DressedModel {
 
   /** The same parts, in `material` when there is one. */
   copy(material?: THREE.Material): THREE.Object3D {
-    const copy = this.own.clone();
+    const copy = clone(this.own);
     copy.visible = true;
     copy.traverse((part) => {
       if (material && part instanceof THREE.Mesh) part.material = material;
