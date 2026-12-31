@@ -39,7 +39,7 @@ try {
 
     const take = (frame, width, figures) => {
       const canvas = document.createElement("canvas");
-      const turntable = new Turntable(canvas, frame);
+      const turntable = new Turntable(canvas, { frame });
       turntable.resize(width, width / frame.aspect, 1);
 
       return figures.flatMap(({ figure, color }) =>

@@ -5,10 +5,13 @@ export class FakeTurntable {
 
   readonly shown: string[] = [];
   readonly frames: { angle: number; squash: number }[] = [];
+  readonly sizes: [number, number, number][] = [];
+  readonly isFrugal: boolean;
   isDisposed = false;
 
-  constructor() {
+  constructor(_canvas: HTMLCanvasElement, { isFrugal = false } = {}) {
     if (!FakeTurntable.isSupported) throw new Error("No WebGL");
+    this.isFrugal = isFrugal;
     FakeTurntable.made.push(this);
   }
 
@@ -25,7 +28,9 @@ export class FakeTurntable {
     this.shown.push(`${figure} ${color}`);
   }
 
-  resize() {}
+  resize(...size: [number, number, number]) {
+    this.sizes.push(size);
+  }
 
   render(angle: number, squash: number) {
     this.frames.push({ angle, squash });

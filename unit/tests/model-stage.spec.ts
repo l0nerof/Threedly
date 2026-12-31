@@ -297,6 +297,16 @@ describe("the 3D stages", () => {
       expect(stage.sizes.at(-1)).toEqual([300, 200, 2]);
     });
 
+    it("spares no work, but draws a huge screen less sharp", async () => {
+      const { stage } = await openStage();
+      expect(stage.isFrugal).toBe(false);
+      expect(stage.sizes.at(-1)).toEqual([800, 600, 1]);
+
+      await browser.resize(4000, 3600);
+
+      expect(stage.sizes.at(-1)).toEqual([4000, 3600, 0.5]);
+    });
+
     it("says when the browser takes WebGL away", async () => {
       const { stage } = await openStage();
 

@@ -4,9 +4,12 @@ import { HorizontalBlurShader } from "three/examples/jsm/shaders/HorizontalBlurS
 import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
+/** The side of the picture that the shadow is painted in (px). */
 const SIZE = 1024;
+const FRUGAL_SIZE = 256;
 /** Points of the softbox that the shadow is cast from, one shadow for each. */
 const SAMPLES = 28;
+const FRUGAL_SAMPLES = 8;
 /** Half the width of the softbox, for a light one metre away. */
 const SPREAD = 0.42;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -38,11 +41,12 @@ const CONTACT_WEIGHT = 0.55;
  */
 export class FloorShadow {
   readonly plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private readonly target = new THREE.WebGLRenderTarget(SIZE, SIZE, {
-    type: THREE.HalfFloatType,
-  });
-  private readonly layer = new THREE.WebGLRenderTarget(SIZE, SIZE);
-  private readonly spare = new THREE.WebGLRenderTarget(SIZE, SIZE);
+  private readonly samples: number;
+  private readonly target: THREE.WebGLRenderTarget;
+  private readonly layer: THREE.WebGLRenderTarget;
+  private readonly spare: THREE.WebGLRenderTarget;
+  /** What models are dressed in for their shadows, by how dense they are. */
+  private readonly flats = new Map<number, THREE.MeshBasicMaterial>();
   private readonly depth = new THREE.MeshDepthMaterial({
     side: THREE.DoubleSide,
   });
@@ -73,7 +77,15 @@ export class FloorShadow {
     },
   );
 
-  constructor() {
+  /** `isFrugal`: for a processor that does the work of a graphics card. */
+  constructor(isFrugal = false) {
+    const size = isFrugal ? FRUGAL_SIZE : SIZE;
+    this.samples = isFrugal ? FRUGAL_SAMPLES : SAMPLES;
+    this.target = new THREE.WebGLRenderTarget(size, size, {
+      type: THREE.HalfFloatType,
+    });
+    this.layer = new THREE.WebGLRenderTarget(size, size);
+    this.spare = new THREE.WebGLRenderTarget(size, size);
     this.depth.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );",
@@ -106,23 +118,13 @@ export class FloorShadow {
     const reach = Math.max(size.x, size.z) + size.y * slant * 2;
     const half = reach / 2;
     const scene = new THREE.Scene();
-    const flats = new Map<number, THREE.MeshBasicMaterial>();
     const copy = clone(model);
     copy.traverse((part) => {
       if (!(part instanceof THREE.Mesh)) return;
       // Glass lets light through, and more of it where there is less glass.
-      const opacity = part.material.transparent ? part.material.opacity : 1;
-      const flat =
-        flats.get(opacity) ??
-        new THREE.MeshBasicMaterial({
-          color: "#000000",
-          depthTest: false,
-          opacity,
-          side: THREE.DoubleSide,
-          transparent: true,
-        });
-      flats.set(opacity, flat);
-      part.material = flat;
+      part.material = this.flat(
+        part.material.transparent ? part.material.opacity : 1,
+      );
     });
     scene.add(copy);
 
@@ -139,8 +141,8 @@ export class FloorShadow {
     above.updateMatrixWorld();
     scene.matrixAutoUpdate = false;
     renderer.autoClear = false;
-    for (let sample = 0; sample < SAMPLES; sample += 1) {
-      const radius = SPREAD * Math.sqrt((sample + 0.5) / SAMPLES);
+    for (let sample = 0; sample < this.samples; sample += 1) {
+      const radius = SPREAD * Math.sqrt((sample + 0.5) / this.samples);
       const angle = sample * GOLDEN_ANGLE;
       const x = light.x / light.y + Math.cos(angle) * radius;
       const z = light.z / light.y + Math.sin(angle) * radius;
@@ -150,7 +152,7 @@ export class FloorShadow {
       renderer.setRenderTarget(this.layer);
       renderer.clear();
       renderer.render(scene, above);
-      this.pour(renderer, CAST_WEIGHT / SAMPLES);
+      this.pour(renderer, CAST_WEIGHT / this.samples);
     }
     // Melts the separate shadows of a thin leg into one.
     this.blur(renderer, this.target, 0.9);
@@ -182,7 +184,6 @@ export class FloorShadow {
     renderer.setRenderTarget(null);
     renderer.setClearAlpha(alpha);
     renderer.shadowMap.enabled = isShadowed;
-    for (const flat of flats.values()) flat.dispose();
 
     this.plane.scale.set(reach, 1, reach);
     this.plane.position.y = 0.0004 * reach;
@@ -192,6 +193,7 @@ export class FloorShadow {
     this.target.dispose();
     this.layer.dispose();
     this.spare.dispose();
+    for (const flat of this.flats.values()) flat.dispose();
     this.depth.dispose();
     this.add.dispose();
     this.addQuad.dispose();
@@ -202,6 +204,23 @@ export class FloorShadow {
       quad.dispose();
     }
   }
+
+  private flat(opacity: number) {
+    const flat =
+      this.flats.get(opacity) ??
+      new THREE.MeshBasicMaterial({
+        color: "#000000",
+        depthTest: false,
+        // Black on black needs no order: the back and the front go at once.
+        forceSinglePass: true,
+        opacity,
+        side: THREE.DoubleSide,
+        transparent: true,
+      });
+    this.flats.set(opacity, flat);
+    return flat;
+  }
+
   /** Adds the layer to the shadow that is there already. */
   private pour(
     renderer: THREE.WebGLRenderer,

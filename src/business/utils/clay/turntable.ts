@@ -13,6 +13,12 @@ export type Frame = {
 /** The hero's: a canvas of any shape shows it as `object-contain` would. */
 export const HERO_FRAME: Frame = { aspect: 4 / 3, fill: 0.66 };
 
+type TurntableOptions = {
+  frame?: Frame;
+  /** For a processor that does the work of a graphics card. */
+  isFrugal?: boolean;
+};
+
 const FOV = 26;
 /** Three-quarter view from the front left, slightly above. */
 const AZIMUTH = -0.62;
@@ -74,12 +80,15 @@ export class Turntable {
   private figure: THREE.Group | null = null;
 
   /** Throws where there is no WebGL. */
-  constructor(canvas: HTMLCanvasElement, frame: Frame = HERO_FRAME) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    { frame = HERO_FRAME, isFrugal = false }: TurntableOptions = {},
+  ) {
     this.frame = frame;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: !isFrugal,
     });
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -87,13 +96,17 @@ export class Turntable {
 
     const studio = new THREE.PMREMGenerator(this.renderer);
     const room = new RoomEnvironment();
-    this.scene.environment = studio.fromScene(room, 0.04).texture;
+    this.scene.environment = studio.fromScene(
+      room,
+      isFrugal ? 0 : 0.04,
+    ).texture;
     this.scene.environmentIntensity = 0.8;
     room.dispose();
     studio.dispose();
 
     this.light.castShadow = true;
-    this.light.shadow.mapSize.set(1024, 1024);
+    // Drawn anew for every frame, as the figure turns and the light does not.
+    this.light.shadow.mapSize.setScalar(isFrugal ? 512 : 1024);
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.02;
     this.ground.receiveShadow = true;

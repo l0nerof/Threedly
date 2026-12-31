@@ -144,6 +144,7 @@ The Supabase environment values are used by:
 ## Models In 3D
 
 - `src/business/utils/stage` shows one model: `ModelStage` draws it on its floor in one or two looks, `LiveStage` puts that into a page (turning, dragging, resting when nothing moves) and `readModelFile` reads a GLB, glTF, FBX or OBJ that the visitor has chosen. Components take it through `useModelStage`.
+- Without a graphics card the page stands still while the processor draws in 3D. The live classes ask `hasGraphicsCard` and hand `isFrugal` to their stage or turntable, which then spares what costs the most, and after a slow frame `frameLoop` leaves the page as much time as the frame took. A stage spares nothing by itself: the scripts that take the pictures run without a card too.
 - `three` and its loaders come through `import()` when a model is about to be shown, never with the page.
 - A browser gives a page only a few WebGL contexts. The cards share one canvas, and the model editor keeps a stage only for the step that is open.
 

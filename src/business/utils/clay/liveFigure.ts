@@ -1,4 +1,8 @@
 import type { ClayFigure } from "@/src/business/constants/clay";
+import {
+  hasGraphicsCard,
+  pixelRatioFor,
+} from "@/src/business/utils/stage/graphics";
 import { type FrameLoop, startFrameLoop } from "./frameLoop";
 import { Turntable } from "./turntable";
 
@@ -35,7 +39,9 @@ export class LiveFigure {
   constructor(host: HTMLElement, onLost: () => void) {
     this.host = host;
     this.onLost = onLost;
-    this.turntable = new Turntable(this.canvas);
+    this.turntable = new Turntable(this.canvas, {
+      isFrugal: !hasGraphicsCard(),
+    });
     this.canvas.className = "size-full";
     this.canvas.addEventListener("webglcontextlost", onLost);
     host.append(this.canvas);
@@ -95,7 +101,7 @@ export class LiveFigure {
     this.turntable.resize(
       clientWidth,
       clientHeight,
-      Math.min(window.devicePixelRatio, 2),
+      pixelRatioFor(clientWidth, clientHeight),
     );
     this.draw();
   };

@@ -23,14 +23,16 @@ export class FakeModelStage {
   readonly looks: [StageLook, StageLook, number][] = [];
   readonly sizes: [number, number, number][] = [];
   readonly canvas: HTMLCanvasElement;
+  readonly isFrugal: boolean;
   colors?: StageColors;
   frames = 0;
   hasGrid = false;
   isDisposed = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, isFrugal = false) {
     if (!FakeModelStage.isSupported) throw new Error("No WebGL");
     this.canvas = canvas;
+    this.isFrugal = isFrugal;
     FakeModelStage.made.push(this);
   }
 

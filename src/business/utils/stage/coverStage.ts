@@ -3,6 +3,7 @@ import {
   startFrameLoop,
 } from "@/src/business/utils/clay/frameLoop";
 import type { Object3D } from "three";
+import { hasGraphicsCard, pixelRatioFor } from "./graphics";
 import { HOME_VIEW, ModelStage } from "./modelStage";
 
 /** How fast the model follows the pointer. */
@@ -25,7 +26,7 @@ function openStage() {
       canvas = null;
       stage = null;
     });
-    stage = new ModelStage(canvas);
+    stage = new ModelStage(canvas, !hasGraphicsCard());
   }
   return { canvas, stage };
 }
@@ -52,7 +53,7 @@ export class CoverStage {
     this.stage.resize(
       host.clientWidth,
       host.clientHeight,
-      Math.min(window.devicePixelRatio, 2),
+      pixelRatioFor(host.clientWidth, host.clientHeight),
     );
     this.stage.show(model);
     this.draw();

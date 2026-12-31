@@ -265,11 +265,12 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The call to publish leads guests to signup and creators to the editor, and tells everybody without access how it is given
 - [x] There are no empty sections in a new marketplace, nor when the database does not answer
 
-## Living Clay (`living-clay.spec.tsx`, `clay-workshop.spec.ts`, `clay-figures.spec.ts`)
+## Living Clay (`living-clay.spec.tsx`, `clay-workshop.spec.ts`, `clay-figures.spec.ts`, `frame-loop.spec.ts`)
 
 - [x] The figure on the turntable is a picture until it is seen, and also without WebGL, after a lost context and under reduced motion
 - [x] It follows the picked category and the theme, turns under a sideways drag and flies on when it is let go in motion
 - [x] One button stops everything that JavaScript moves on the stage, another does so in the workshop, and both go on from there
+- [x] After a slow frame a drawing leaves the page as much time for itself, but no more than a second
 - [x] Nothing is drawn off the screen, after the page is left or when there is nothing left to move
 - [x] The clay leans to a mouse, but not to a finger that scrolls the page
 - [x] Pebbles fall, flatten and rest without sinking into each other, or float in their places and shy away from the pointer
@@ -279,7 +280,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 
 `unit/mocks/clay-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/turntable.ts` stands in for WebGL. CSS animations belong to `e2e/tests/home.spec.ts`, and how the clay looks to a check in the browser.
 
-## Models in 3D (`model-stage.spec.ts`, `add-wires.spec.ts`, `model-viewer.spec.tsx`)
+## Models in 3D (`model-stage.spec.ts`, `add-wires.spec.ts`, `model-viewer.spec.tsx`, `no-graphics-card.spec.ts`)
 
 - [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
 - [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
@@ -288,6 +289,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The rulers lie along the model, and their labels stay inside the stage
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
 - [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
+- [x] Without a graphics card the stages and the turntable spare work and pixels; the browser is asked about the card once
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
 
 `unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
@@ -559,6 +561,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Designer's page             | `src/app/[locale]/(main-pages)/designers/[username]`                            | `designer-page.spec.tsx`           | `[x] Covered` |
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
 | Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`               | `[x] Covered` |
+| Frames of what is live      | `src/business/utils/clay/frameLoop.ts`                                          | `frame-loop.spec.ts`               | `[x] Covered` |
 | Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`             | `[x] Covered` |
 | Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`            | `[x] Covered` |
 | Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`             | `[x] Covered` |
@@ -566,6 +569,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Title from a file name      | `src/business/utils/titleFromFileName.ts`                                       | `title-from-file-name.spec.ts`     | `[x] Covered` |
 | Editor in 3D                | `src/business/hooks/usePublicationModel.ts` and the editor's stage and camera   | `model-publication-stage.spec.tsx` | `[x] Covered` |
 | Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`              | `[x] Covered` |
+| 3D without a graphics card  | `src/business/utils/stage/graphics.ts`                                          | `no-graphics-card.spec.ts`         | `[x] Covered` |
 | Wireframe of a model        | `src/business/utils/stage/addWires.ts`                                          | `add-wires.spec.ts`                | `[x] Covered` |
 | 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`            | `[x] Covered` |
 | Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`              | `[x] Covered` |
