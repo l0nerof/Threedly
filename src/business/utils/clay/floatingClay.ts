@@ -1,4 +1,4 @@
-import { type FrameLoop, startFrameLoop } from "./frameLoop";
+import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
 import {
   type Body,
   type PebbleSpec,

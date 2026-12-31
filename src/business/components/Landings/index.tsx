@@ -3,18 +3,9 @@
 import { usePrefersReducedMotion } from "@/src/shared/hooks/use-prefers-reduced-motion";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-/** Soft clay set down: it comes up, flattens and springs back. */
-const LANDING: Keyframe[] = [
-  {
-    translate: "0 28px",
-    scale: "0.98 1.02",
-    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-  },
-  { translate: "0 0", scale: "1.022 0.975", offset: 0.58 },
-  { translate: "0 0", scale: "0.995 1.006", offset: 0.82 },
-  { translate: "0 0", scale: "1 1" },
-];
-const LANDING_DURATION = 620;
+/** A short way up to its place. */
+const LANDING: Keyframe[] = [{ translate: "0 20px" }, { translate: "0 0" }];
+const LANDING_DURATION = 520;
 /** Between the items that come into view together (ms). */
 const LANDING_STAGGER = 55;
 
@@ -54,6 +45,7 @@ function Landings({ children, className }: LandingsProps) {
       if (item.getBoundingClientRect().top < window.innerHeight) continue;
       const landing = item.animate(LANDING, {
         duration: LANDING_DURATION,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "backwards",
       });
       landing.pause();

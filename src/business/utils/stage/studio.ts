@@ -1,55 +1,100 @@
 import * as THREE from "three";
+import { createGrid } from "./grid";
+import { LookMaterials, type StageColors } from "./looks";
+import { createSoftboxes } from "./softboxes";
 
-type Panel = {
-  position: [number, number, number];
-  size: [number, number];
-  /** How many times brighter than white paper. */
-  light: number;
-  color?: string;
+/** Where the key light is from the middle of what it lights, in its reach. */
+const KEY_LIGHT = new THREE.Vector3(-2, 2.3, 0.95);
+
+const DEFAULT_COLORS: StageColors = {
+  clay: "#cfcac1",
+  solid: "#3a3d43",
+  wire: "#ff8a4c",
+  grid: "#8d9095",
+  axisX: "#f0666b",
+  axisY: "#63c386",
+  accent: "#ff7a3d",
+  hint: "#ecebe6",
 };
 
-/** Softboxes around the model: metal and gloss show them as their highlights. */
-const PANELS: Panel[] = [
-  { position: [-2, 9, 0], size: [8, 6], light: 7, color: "#fffaf2" },
-  { position: [-10, 5, 1], size: [4, 7], light: 5, color: "#fff3e2" },
-  { position: [9, 4, -2], size: [1.6, 9], light: 6, color: "#e6eeff" },
-  { position: [4, 2, 10], size: [7, 3], light: 0.8 },
-  { position: [-3, 4, -10], size: [3, 8], light: 4, color: "#eaf0ff" },
-];
+/** A canvas, the light of a photo studio and a floor with a grid. */
+export class Studio {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly key = new THREE.DirectionalLight("#fff4e6", 2.3);
+  readonly grid = createGrid();
+  readonly materials = new LookMaterials();
 
-/** A dim room with softboxes, for the reflections and the light from around. */
-export function createStudio(): { scene: THREE.Scene; dispose: () => void } {
-  const scene = new THREE.Scene();
-  const walls = new THREE.Mesh(
-    new THREE.BoxGeometry(24, 20, 24),
-    new THREE.MeshBasicMaterial({
-      color: new THREE.Color("#ffffff").multiplyScalar(0.2),
-      side: THREE.BackSide,
-    }),
-  );
-  scene.add(walls);
+  /** Throws where there is no WebGL. */
+  constructor(canvas: HTMLCanvasElement) {
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      // Buckets mark there where they have been.
+      stencil: true,
+    });
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Only the camera moves. Who moves a model asks for new shadows.
+    this.renderer.shadowMap.autoUpdate = false;
 
-  const panels = PANELS.map(({ position, size, light, color = "#ffffff" }) => {
-    const panel = new THREE.Mesh(
-      new THREE.PlaneGeometry(...size),
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(color).multiplyScalar(light),
-        side: THREE.DoubleSide,
-      }),
-    );
-    panel.position.set(...position);
-    panel.lookAt(0, 0, 0);
-    scene.add(panel);
-    return panel;
-  });
+    const softboxes = createSoftboxes();
+    const reflections = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = reflections.fromScene(
+      softboxes.scene,
+      0.03,
+    ).texture;
+    reflections.dispose();
+    softboxes.dispose();
 
-  return {
-    scene,
-    dispose: () => {
-      for (const { geometry, material } of [walls, ...panels]) {
-        geometry.dispose();
-        material.dispose();
-      }
-    },
-  };
+    this.key.castShadow = true;
+    this.key.shadow.bias = -0.0004;
+    this.key.shadow.normalBias = 0.02;
+    this.grid.visible = false;
+    this.setColors(DEFAULT_COLORS);
+    this.scene.add(this.grid, this.key, this.key.target);
+  }
+
+  setColors(colors: StageColors) {
+    this.materials.setColors(colors);
+    const { axisX, axisY, color } = this.grid.material.uniforms;
+    color.value.set(colors.grid);
+    axisX.value.set(colors.axisX);
+    axisY.value.set(colors.axisY);
+  }
+
+  /** Aims the key light at what stands around `middle`, `reach` big. */
+  light(middle: THREE.Vector3, reach: number, shadowSize = 1024) {
+    this.key.target.position.copy(middle);
+    this.key.position.copy(KEY_LIGHT).multiplyScalar(reach).add(middle);
+    const { camera, mapSize } = this.key.shadow;
+    mapSize.set(shadowSize, shadowSize);
+    camera.left = -reach * 1.4;
+    camera.right = reach * 1.4;
+    camera.top = reach * 1.4;
+    camera.bottom = -reach * 1.4;
+    camera.near = 0.01 * reach;
+    camera.far = reach * 8;
+    camera.updateProjectionMatrix();
+  }
+
+  /** `cell`: the side of the smallest square; the lines end at `reach`. */
+  setGrid(cell: number, reach: number) {
+    this.grid.scale.set(reach * 3, 1, reach * 3);
+    this.grid.material.uniforms.cell.value = cell;
+    this.grid.material.uniforms.reach.value = reach;
+  }
+
+  dispose() {
+    this.scene.environment?.dispose();
+    this.grid.geometry.dispose();
+    this.grid.material.dispose();
+    this.materials.dispose();
+    this.key.dispose();
+    this.renderer.dispose();
+    // The browser keeps only so many contexts, and frees them late by itself.
+    this.renderer.forceContextLoss();
+  }
 }

@@ -1,18 +1,7 @@
 import * as THREE from "three";
-import { FloorShadow } from "./floorShadow";
-import { createGrid } from "./grid";
-import { createStudio } from "./studio";
-
-export type StageLook = "render" | "clay" | "wire";
-
-/** CSS colours of the theme around the stage. */
-export type StageColors = {
-  clay: string;
-  /** The solid that hides the wires behind it. */
-  solid: string;
-  wire: string;
-  grid: string;
-};
+import { FloorShadow, ShadowPainter } from "./floorShadow";
+import { DressedModel, type StageColors, type StageLook } from "./looks";
+import { Studio } from "./studio";
 
 export type StageView = {
   /** Radians around the model, 0 is its front. */
@@ -44,12 +33,6 @@ const MIN_ELEVATION = 0.04;
 const MAX_ELEVATION = 1.45;
 
 const FOV = 26;
-const DEFAULT_COLORS: StageColors = {
-  clay: "#cfcac1",
-  solid: "#3a3d43",
-  wire: "#ff8a4c",
-  grid: "#8d9095",
-};
 
 export const clampView = ({
   azimuth,
@@ -63,27 +46,12 @@ export const clampView = ({
 
 /** A model under studio light and a camera that orbits it. Draws on demand. */
 export class ModelStage {
-  private readonly renderer: THREE.WebGLRenderer;
-  private readonly scene = new THREE.Scene();
+  private readonly studio: Studio;
   private readonly camera = new THREE.PerspectiveCamera(FOV);
-  private readonly key = new THREE.DirectionalLight("#fff4e6", 2.3);
-  private readonly clay = new THREE.MeshStandardMaterial({
-    roughness: 0.92,
-    side: THREE.DoubleSide,
-  });
-  private readonly solid = new THREE.MeshBasicMaterial({
-    side: THREE.DoubleSide,
-    // Keeps the wires that lie on the surface in front of it.
-    polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
-  });
-  private readonly wire = new THREE.MeshBasicMaterial({ wireframe: true });
+  private readonly painter: ShadowPainter;
   private readonly floorShadow = new FloorShadow();
-  private readonly grid = createGrid();
-  /** The same model, dressed for each look. */
-  private readonly looks = new Map<StageLook, THREE.Object3D>();
-  private readonly box = new THREE.Box3();
+  private model: DressedModel | null = null;
+  private box = new THREE.Box3();
   private readonly aim = { target: new THREE.Vector3(), distance: 1 };
   private readonly fill: number;
   private readonly canvasSize = { width: 1, height: 1 };
@@ -98,35 +66,9 @@ export class ModelStage {
    */
   constructor(canvas: HTMLCanvasElement, fill = 0.72) {
     this.fill = fill;
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-    });
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // The light and the model stand still, only the camera moves.
-    this.renderer.shadowMap.autoUpdate = false;
-
-    const studio = createStudio();
-    const reflections = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = reflections.fromScene(studio.scene, 0.03).texture;
-    reflections.dispose();
-    studio.dispose();
-
-    this.key.castShadow = true;
-    this.key.shadow.mapSize.set(1024, 1024);
-    this.key.shadow.bias = -0.0004;
-    this.key.shadow.normalBias = 0.02;
-    this.grid.visible = false;
-    this.setColors(DEFAULT_COLORS);
-    this.scene.add(
-      this.floorShadow.plane,
-      this.grid,
-      this.key,
-      this.key.target,
-    );
+    this.studio = new Studio(canvas);
+    this.painter = new ShadowPainter(this.studio.renderer);
+    this.studio.scene.add(this.floorShadow.plane);
   }
 
   /** Width, depth and height in the units of the file: metres in a GLB. */
@@ -137,40 +79,28 @@ export class ModelStage {
 
   /** The stage never frees the model: its geometry may be on show elsewhere. */
   show(model: THREE.Object3D) {
-    for (const dressed of this.looks.values()) dressed.removeFromParent();
-    this.looks.clear();
+    this.model?.group.removeFromParent();
+    this.model = new DressedModel(model, this.studio.materials);
+    this.box = this.model.box;
+    this.studio.scene.add(this.model.group);
 
-    const box = new THREE.Box3().setFromObject(model);
-    const center = box.getCenter(new THREE.Vector3());
-    const holder = new THREE.Group();
-    holder.add(model.clone());
-    // Wherever the file has it, here it stands on the floor in the middle.
-    holder.position.set(-center.x, -box.min.y, -center.z);
-    holder.traverse((part) => {
-      if (!(part instanceof THREE.Mesh)) return;
-      part.castShadow = !part.material.transparent;
-      part.receiveShadow = true;
-    });
-    this.box.copy(box).translate(holder.position);
-    this.looks.set("render", holder);
-    this.scene.add(holder);
-
-    this.light();
-    this.floorShadow.cast(this.renderer, holder, this.box, this.key.position);
-    this.renderer.shadowMap.needsUpdate = true;
+    const { width, depth, height } = this.size;
+    const reach = Math.max(width, depth, height);
+    // The cells of a floor plan: a quarter of a metre, or less under a lamp.
+    this.studio.setGrid(reach > 1.2 ? 0.25 : reach / 8, reach * 1.9);
+    this.studio.light(new THREE.Vector3(0, height / 2, 0), reach);
+    this.floorShadow.cast(this.painter, this.model, this.studio.key.position);
+    this.studio.renderer.shadowMap.needsUpdate = true;
     this.setLook(this.left);
     this.takeAim();
   }
 
-  setColors({ clay, solid, wire, grid }: StageColors) {
-    this.clay.color.set(clay);
-    this.solid.color.set(solid);
-    this.wire.color.set(wire);
-    this.grid.material.uniforms.color.value.set(grid);
+  setColors(colors: StageColors) {
+    this.studio.setColors(colors);
   }
 
   setGrid(isVisible: boolean) {
-    this.grid.visible = isVisible;
+    this.studio.grid.visible = isVisible;
   }
 
   /** `left` up to `divider` (0–1 across the canvas), `right` after it. */
@@ -184,8 +114,8 @@ export class ModelStage {
   resize(width: number, height: number, pixelRatio: number) {
     this.canvasSize.width = width;
     this.canvasSize.height = height;
-    this.renderer.setPixelRatio(pixelRatio);
-    this.renderer.setSize(width, height, false);
+    this.studio.renderer.setPixelRatio(pixelRatio);
+    this.studio.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.takeAim();
   }
@@ -216,12 +146,13 @@ export class ModelStage {
       this.draw(this.left);
       return;
     }
-    this.renderer.setScissorTest(true);
-    this.renderer.setScissor(0, 0, edge, height);
+    const { renderer } = this.studio;
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, edge, height);
     this.draw(this.left);
-    this.renderer.setScissor(edge, 0, width - edge, height);
+    renderer.setScissor(edge, 0, width - edge, height);
     this.draw(this.right);
-    this.renderer.setScissorTest(false);
+    renderer.setScissorTest(false);
   }
 
   /** The three sides of the model that face the camera, a step away from it. */
@@ -257,16 +188,17 @@ export class ModelStage {
 
   /** The model alone as it is seen now, `width` px wide. */
   async picture(width: number, aspect: number): Promise<Blob | null> {
-    const before = { ...this.canvasSize, ratio: this.renderer.getPixelRatio() };
-    const hadGrid = this.grid.visible;
-    this.grid.visible = false;
+    const { grid, renderer } = this.studio;
+    const before = { ...this.canvasSize, ratio: renderer.getPixelRatio() };
+    const hadGrid = grid.visible;
+    grid.visible = false;
     this.resize(width, Math.round(width / aspect), 1);
     this.draw("render");
     // The canvas has to be read before it is drawn on again.
     const blob = new Promise<Blob | null>((resolve) =>
-      this.renderer.domElement.toBlob(resolve, "image/webp", 0.9),
+      renderer.domElement.toBlob(resolve, "image/webp", 0.9),
     );
-    this.grid.visible = hadGrid;
+    grid.visible = hadGrid;
     this.resize(before.width, before.height, before.ratio);
     this.render();
     return blob;
@@ -274,70 +206,13 @@ export class ModelStage {
 
   dispose() {
     this.floorShadow.dispose();
-    this.scene.environment?.dispose();
-    this.grid.geometry.dispose();
-    for (const material of [
-      this.grid.material,
-      this.clay,
-      this.solid,
-      this.wire,
-    ]) {
-      material.dispose();
-    }
-    this.key.dispose();
-    this.renderer.dispose();
-    // The browser keeps only so many contexts, and frees them late by itself.
-    this.renderer.forceContextLoss();
+    this.painter.dispose();
+    this.studio.dispose();
   }
 
   private draw(look: StageLook) {
-    const shown = this.dress(look);
-    for (const dressed of this.looks.values()) {
-      dressed.visible = dressed === shown;
-    }
-    this.renderer.render(this.scene, this.camera);
-  }
-
-  private dress(look: StageLook): THREE.Object3D | undefined {
-    const dressed = this.looks.get(look);
-    const model = this.looks.get("render");
-    if (dressed || !model) return dressed;
-
-    const copy = model.clone();
-    const parts: THREE.Mesh[] = [];
-    copy.traverse((part) => {
-      if (part instanceof THREE.Mesh) parts.push(part);
-    });
-    for (const part of parts) {
-      part.material = look === "clay" ? this.clay : this.solid;
-      if (look === "wire") {
-        part.add(new THREE.Mesh(part.geometry, this.wire));
-      }
-    }
-    this.looks.set(look, copy);
-    this.scene.add(copy);
-    return copy;
-  }
-
-  private light() {
-    const { width, depth, height } = this.size;
-    const reach = Math.max(width, depth, height);
-    const middle = height / 2;
-    this.grid.scale.set(reach * 6, 1, reach * 6);
-    // The cells of a floor plan: a quarter of a metre, or the tenth of a lamp.
-    this.grid.material.uniforms.cell.value = reach > 1.2 ? 0.25 : reach / 8;
-    this.grid.material.uniforms.reach.value = reach * 1.9;
-
-    this.key.target.position.set(0, middle, 0);
-    this.key.position.set(-reach * 2, middle + reach * 2.3, reach * 0.95);
-    const { camera } = this.key.shadow;
-    camera.left = -reach * 1.4;
-    camera.right = reach * 1.4;
-    camera.top = reach * 1.4;
-    camera.bottom = -reach * 1.4;
-    camera.near = 0.01 * reach;
-    camera.far = reach * 8;
-    camera.updateProjectionMatrix();
+    this.model?.wear(look);
+    this.studio.renderer.render(this.studio.scene, this.camera);
   }
 
   /** Finds from where the model's box fills its share of the canvas. */

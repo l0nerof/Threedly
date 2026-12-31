@@ -1,7 +1,4 @@
-import {
-  type FrameLoop,
-  startFrameLoop,
-} from "@/src/business/utils/clay/frameLoop";
+import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
 import type { Object3D } from "three";
 import { HOME_VIEW, ModelStage } from "./modelStage";
 

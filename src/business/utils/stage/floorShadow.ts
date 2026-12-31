@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { HorizontalBlurShader } from "three/examples/jsm/shaders/HorizontalBlurShader.js";
 import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShader.js";
+import type { DressedModel } from "./looks";
 
+/** The side of the picture that shadows are painted in (px). */
 const SIZE = 1024;
 /** Points of the softbox that the shadow is cast from, one shadow for each. */
 const SAMPLES = 28;
@@ -31,13 +33,11 @@ void main() {
 const CAST_WEIGHT = 0.4;
 const CONTACT_WEIGHT = 0.55;
 
-/**
- * The shadow on the floor under a model that stands still, painted once: a soft
- * one away from a big light, and the dark of what stands close to the floor.
- */
-export class FloorShadow {
-  readonly plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private readonly target = new THREE.WebGLRenderTarget(SIZE, SIZE, {
+/** Paints the shadows of models on the floor. One is enough for them all. */
+export class ShadowPainter {
+  private readonly renderer: THREE.WebGLRenderer;
+  /** Many faint layers add up here: it needs finer steps than a picture. */
+  private readonly sum = new THREE.WebGLRenderTarget(SIZE, SIZE, {
     type: THREE.HalfFloatType,
   });
   private readonly layer = new THREE.WebGLRenderTarget(SIZE, SIZE);
@@ -72,41 +72,34 @@ export class FloorShadow {
     },
   );
 
-  constructor() {
+  constructor(renderer: THREE.WebGLRenderer) {
+    this.renderer = renderer;
     this.depth.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );",
         "gl_FragColor = vec4( vec3( 0.0 ), pow( 1.0 - fragCoordZ, 1.5 ) );",
       );
     };
-    this.plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({
-        map: this.target.texture,
-        transparent: true,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    );
   }
 
   /**
-   * `model` stands on the floor in the middle, `box` is around it, `light` is
-   * where the light comes from.
+   * Paints the shadow of a model that stands on the floor in the middle and
+   * tells how long the side of the painted square is. `light` is where the
+   * light comes from.
    */
-  cast(
-    renderer: THREE.WebGLRenderer,
-    model: THREE.Object3D,
-    box: THREE.Box3,
+  paint(
+    target: THREE.WebGLRenderTarget,
+    model: DressedModel,
     light: THREE.Vector3,
-  ) {
-    const size = box.getSize(new THREE.Vector3());
+  ): number {
+    const { renderer } = this;
+    const size = model.box.getSize(new THREE.Vector3());
     const slant = Math.hypot(light.x, light.z) / light.y + SPREAD;
     const reach = Math.max(size.x, size.z) + size.y * slant * 2;
     const half = reach / 2;
     const scene = new THREE.Scene();
     const flats = new Map<number, THREE.MeshBasicMaterial>();
-    const copy = model.clone();
+    const copy = model.copy();
     copy.traverse((part) => {
       if (!(part instanceof THREE.Mesh)) return;
       // Glass lets light through, and more of it where there is less glass.
@@ -129,7 +122,7 @@ export class FloorShadow {
     const isShadowed = renderer.shadowMap.enabled;
     renderer.shadowMap.enabled = false;
     renderer.setClearAlpha(0);
-    renderer.setRenderTarget(this.target);
+    renderer.setRenderTarget(this.sum);
     renderer.clear();
 
     const above = new THREE.OrthographicCamera(-half, half, half, -half, 0, 2);
@@ -149,10 +142,10 @@ export class FloorShadow {
       renderer.setRenderTarget(this.layer);
       renderer.clear();
       renderer.render(scene, above);
-      this.pour(renderer, CAST_WEIGHT / SAMPLES);
+      this.pour(this.layer, this.sum, CAST_WEIGHT / SAMPLES);
     }
     // Melts the separate shadows of a thin leg into one.
-    this.blur(renderer, this.target, 0.9);
+    this.blur(this.sum, 0.9);
 
     const height = Math.max(size.x, size.y, size.z) * 0.24;
     const below = new THREE.OrthographicCamera(
@@ -172,53 +165,52 @@ export class FloorShadow {
     renderer.clear();
     renderer.render(scene, below);
     for (const spread of [2.2, 1.2, 0.5]) {
-      this.blur(renderer, this.layer, spread);
+      this.blur(this.layer, spread);
     }
     // From below, the back of the floor is at the bottom.
-    this.pour(renderer, CONTACT_WEIGHT, true);
+    this.pour(this.layer, this.sum, CONTACT_WEIGHT, true);
+
+    renderer.setRenderTarget(target);
+    renderer.clear();
+    this.pour(this.sum, target, 1);
 
     renderer.autoClear = true;
     renderer.setRenderTarget(null);
     renderer.setClearAlpha(alpha);
     renderer.shadowMap.enabled = isShadowed;
     for (const flat of flats.values()) flat.dispose();
-
-    this.plane.scale.set(reach, 1, reach);
-    this.plane.position.y = 0.0004 * reach;
+    return reach;
   }
 
   dispose() {
-    this.target.dispose();
+    this.sum.dispose();
     this.layer.dispose();
     this.spare.dispose();
     this.depth.dispose();
     this.add.dispose();
     this.addQuad.dispose();
-    this.plane.geometry.dispose();
-    this.plane.material.dispose();
     for (const { material, quad } of this.blurs) {
       material.dispose();
       quad.dispose();
     }
   }
-  /** Adds the layer to the shadow that is there already. */
+
+  /** Adds one shadow to another. */
   private pour(
-    renderer: THREE.WebGLRenderer,
+    from: THREE.WebGLRenderTarget,
+    to: THREE.WebGLRenderTarget,
     weight: number,
     isFlipped = false,
   ) {
-    this.add.uniforms.shadow.value = this.layer.texture;
+    this.add.uniforms.shadow.value = from.texture;
     this.add.uniforms.weight.value = weight;
     this.add.uniforms.isFlipped.value = isFlipped;
-    renderer.setRenderTarget(this.target);
-    this.addQuad.render(renderer);
+    this.renderer.setRenderTarget(to);
+    this.addQuad.render(this.renderer);
   }
 
-  private blur(
-    renderer: THREE.WebGLRenderer,
-    target: THREE.WebGLRenderTarget,
-    spread: number,
-  ) {
+  private blur(target: THREE.WebGLRenderTarget, spread: number) {
+    const { renderer } = this;
     const [across, along] = this.blurs;
     across.material.uniforms.tDiffuse.value = target.texture;
     across.material.uniforms.h.value = spread / 256;
@@ -230,5 +222,39 @@ export class FloorShadow {
     renderer.setRenderTarget(target);
     renderer.clear();
     along.quad.render(renderer);
+  }
+}
+
+/**
+ * The shadow on the floor under a model, painted once: a soft one away from a
+ * big light, and the dark of what stands close to the floor.
+ */
+export class FloorShadow {
+  readonly plane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly picture: THREE.WebGLRenderTarget;
+
+  constructor(size = SIZE) {
+    this.picture = new THREE.WebGLRenderTarget(size, size);
+    this.plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        map: this.picture.texture,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+  }
+
+  cast(painter: ShadowPainter, model: DressedModel, light: THREE.Vector3) {
+    const reach = painter.paint(this.picture, model, light);
+    this.plane.scale.set(reach, 1, reach);
+    this.plane.position.y = 0.0004 * reach;
+  }
+
+  dispose() {
+    this.picture.dispose();
+    this.plane.geometry.dispose();
+    this.plane.material.dispose();
   }
 }

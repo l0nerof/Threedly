@@ -10,6 +10,9 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform vec3 color;
+/** The two axes that lie on the floor: across, and towards the camera. */
+uniform vec3 axisX;
+uniform vec3 axisY;
 uniform float cell;
 uniform float reach;
 varying vec2 at;
@@ -23,7 +26,10 @@ float lines(vec2 point, float size) {
 void main() {
   float ink = max(lines(at, cell) * 0.22, lines(at, cell * 4.0) * 0.42);
   float fade = 1.0 - smoothstep(reach * 0.25, reach, length(at));
-  gl_FragColor = vec4(color, ink * fade);
+  vec2 near = 1.0 - min(abs(at) / (fwidth(at) * 1.2), 1.0);
+  vec3 paint = mix(mix(color, axisY, step(0.01, near.x)), axisX, step(0.01, near.y));
+  ink = max(ink, max(near.x, near.y) * 0.75);
+  gl_FragColor = vec4(paint, ink * fade);
   #include <colorspace_fragment>
 }`;
 
@@ -39,6 +45,8 @@ export function createGrid() {
       side: THREE.DoubleSide,
       uniforms: {
         color: { value: new THREE.Color() },
+        axisX: { value: new THREE.Color() },
+        axisY: { value: new THREE.Color() },
         cell: { value: 0.25 },
         reach: { value: 1 },
       },

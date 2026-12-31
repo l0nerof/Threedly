@@ -1,5 +1,5 @@
 import type { ClayFigure } from "@/src/business/constants/clay";
-import { type FrameLoop, startFrameLoop } from "./frameLoop";
+import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
 import { Turntable } from "./turntable";
 
 /** Radians a second: a full turn takes 66 s. */
