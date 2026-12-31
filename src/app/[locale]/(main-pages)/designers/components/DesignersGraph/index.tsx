@@ -8,7 +8,7 @@ import Image from "next/image";
 const DESIGNERS = [
   { className: "top-[52%] left-[6%] md:top-[10%] md:left-[36%]" },
   { className: "max-md:hidden md:top-[42%] md:left-[46%]" },
-  { className: "max-md:hidden md:top-[74%] md:left-[34%]" },
+  { className: "max-md:hidden md:top-[74%] md:left-[38%] lg:left-[34%]" },
 ];
 const COVERS = [
   { designer: 0, cover: 0, className: "top-[34%] left-[66%] md:top-[4%]" },
@@ -25,12 +25,13 @@ const COVERS = [
   {
     designer: 1,
     cover: 1,
-    className: "max-md:hidden md:top-[8%] md:left-[91%]",
+    className:
+      "max-md:hidden md:top-[8%] md:left-[86%] lg:left-[88%] xl:left-[91%]",
   },
   {
     designer: 2,
     cover: 0,
-    className: "max-md:hidden md:top-[72%] md:left-[57%]",
+    className: "max-md:hidden md:top-[72%] md:left-[62%] lg:left-[57%]",
   },
   {
     designer: 2,
@@ -65,7 +66,7 @@ function DesignersGraph({ designers }: DesignersGraphProps) {
             data-node={id}
             className={cn(
               NODE,
-              "flex max-w-48 items-center gap-2.5 p-2 pr-3.5",
+              "flex max-w-48 items-center gap-2.5 p-2 pr-3.5 md:max-lg:max-w-40",
               DESIGNERS[index].className,
             )}
           >

@@ -165,25 +165,27 @@ export default async function ProfilePage({ params }: Props) {
       <section
         aria-labelledby="continue-title"
         data-region-track
-        className="bg-stage relative isolate flex min-h-76 flex-col items-start justify-end gap-2 overflow-clip rounded-2xl border p-5"
+        className="bg-stage overflow-clip rounded-2xl border"
       >
         <RenderRegion
           scene="sofas"
           sizes="(min-width: 1024px) 1100px, 100vw"
           regionClassName="h-3/4 w-1/4"
           isRoaming
-          className="absolute inset-x-0 top-4 bottom-26 -z-10"
+          className="relative mt-4 h-46"
         />
-        <h2 id="continue-title" className="text-xl text-balance">
-          {t("overview.continue.title")}
-        </h2>
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <p className="text-muted-foreground max-w-md text-sm text-pretty">
-            {t("overview.continue.description")}
-          </p>
-          <Button asChild variant="outline">
-            <Link href="/profile/library">{t("overview.continue.cta")}</Link>
-          </Button>
+        <div className="flex flex-col gap-2 p-5">
+          <h2 id="continue-title" className="text-xl text-balance">
+            {t("overview.continue.title")}
+          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground max-w-md text-sm text-pretty">
+              {t("overview.continue.description")}
+            </p>
+            <Button asChild variant="outline">
+              <Link href="/profile/library">{t("overview.continue.cta")}</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </section>
