@@ -17,7 +17,7 @@ function GroupChip({ children, href, isCurrent }: GroupChipProps) {
         href={href}
         scroll={false}
         aria-current={isCurrent ? "true" : undefined}
-        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-[current]:border-primary aria-[current]:text-foreground flex h-11 items-center border-b-2 border-transparent px-1 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-md focus-visible:ring-3"
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-[current]:border-primary aria-[current]:text-foreground relative flex h-11 items-center border-b-2 border-transparent px-1 text-sm font-medium whitespace-nowrap transition-colors outline-none after:absolute after:-inset-x-2.5 after:inset-y-0 focus-visible:rounded-md focus-visible:ring-3"
       >
         {children}
       </Link>

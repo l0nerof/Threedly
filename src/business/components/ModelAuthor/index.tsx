@@ -43,7 +43,7 @@ function ModelAuthor({
         <Link
           href={href}
           onClick={onNavigate}
-          className="group/author focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3"
+          className="group/author focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3 pointer-coarse:min-h-11"
         >
           {identity}
         </Link>

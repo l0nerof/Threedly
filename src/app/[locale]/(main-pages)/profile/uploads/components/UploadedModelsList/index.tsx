@@ -54,7 +54,7 @@ export default function UploadedModelsList({
           model.status === "published" && !model.deletion_pending ? (
             <Link
               href={`/catalog/${model.slug}`}
-              className="hover:decoration-primary focus-visible:ring-ring/50 relative inline-block rounded-md underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 outline-none after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:ring-[3px]"
+              className="hover:decoration-primary focus-visible:ring-ring/50 relative inline-block rounded-md underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 outline-none after:absolute after:-inset-x-2 after:-inset-y-3.5 focus-visible:ring-[3px]"
             >
               {title}
             </Link>
