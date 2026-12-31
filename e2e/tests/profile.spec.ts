@@ -259,6 +259,49 @@ test.describe("profile — authenticated", () => {
       .toBe("/ua/profile/uploads");
   });
 
+  test("the menu behind the picture tells the month's downloads, sets the theme and leads to the member's models", async ({
+    headerNav,
+    page,
+    profileOverviewPage,
+  }) => {
+    await profileOverviewPage.open();
+    const { remaining, used } = await profileOverviewPage.downloads();
+    await page.goto("/ua/pricing");
+
+    await headerNav.openAccount();
+    await expect(headerNav.account).toContainText(
+      `Залишилось ${remaining} з ${remaining + used} завантажень`,
+    );
+    for (const [theme, className] of [
+      ["Темна", /\bdark\b/],
+      ["Світла", /\blight\b/],
+    ] as const) {
+      await headerNav.account
+        .getByRole("button", { name: theme, exact: true })
+        .click();
+      await expect(page.locator("html")).toHaveClass(className);
+    }
+
+    await headerNav.account.getByRole("link", { name: "Мої моделі" }).click();
+    await expect(page).toHaveURL(/\/ua\/profile\/uploads$/);
+    await expect(headerNav.account).toBeHidden();
+  });
+
+  test("on a phone the menu has the member's sections and closes behind them", async ({
+    headerNav,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/ua/pricing");
+    await headerNav.openMobileMenu();
+    await headerNav.mobileMenu
+      .getByRole("link", { name: "Моя бібліотека" })
+      .click();
+
+    await expect(page).toHaveURL(/\/ua\/profile\/library$/);
+    await expect(headerNav.mobileMenu).toBeHidden();
+  });
+
   test("sidebar shows sign-out button", async ({
     profileOverviewPage,
     profileSidebarNav,

@@ -17,18 +17,22 @@
       "light": "Світла",
       "dark": "Темна",
       "system": "Системна",
-      "toggle": "Переключити тему"
+      "toggle": "Переключити тему",
+      "label": "Тема"
     },
     "language": {
       "en": "English",
       "ua": "Українська",
-      "toggle": "Перемкнути мову"
+      "toggle": "Перемкнути мову",
+      "label": "Мова"
     },
     "login": "Увійти",
     "signup": "Зареєструватися",
     "profile": "Профіль",
     "addModel": "Додати модель",
-    "allCategories": "Усі категорії"
+    "allCategories": "Усі категорії",
+    "account": "Меню акаунта",
+    "signOutError": "Не вдалося вийти. Спробуйте ще раз."
   },
   "Hero": {
     "designers": "{form, select, one {{count} дизайнер} few {{count} дизайнери} other {{count} дизайнерів}}",

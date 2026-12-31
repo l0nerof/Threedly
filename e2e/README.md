@@ -177,6 +177,8 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 - [x] Sidebar navigation: overview → settings
 - [x] Sidebar navigation: overview → library
 - [x] Sidebar navigation: overview → uploads
+- [x] The menu behind the member's picture tells what is left of the month's downloads, sets the theme and leads to their models
+- [x] At 390 px the header's menu leads to the library and closes
 - [x] Sidebar shows sign-out button
 - [x] Sign out redirects to home
 - [x] A saved model comes first in the header's list and stands in the library, until its heart is pressed again in that list
@@ -255,9 +257,10 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Marketplace Access (`marketplace-access.spec.ts`)
 
-Seven registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
+Eight registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
 
 - A guest signs in from a model's page, comes back to it and downloads the model; nothing is counted before that.
+- Signing out in the header's menu leaves a model's page open for the guest, and a private page to the login.
 - A Free account is led from a Pro model to the plans, with unchanged download history and available quota.
 - Five distinct Free downloads with byte checks and the number that is left after each, a sixth model that waits for the next month, a repeat download allowed at exhausted quota and exactly five history rows.
 - New upload page denies an account without creator permission.

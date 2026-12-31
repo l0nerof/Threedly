@@ -104,13 +104,6 @@ export function FavoritesMenu({ className }: { className?: string }) {
         aria-labelledby={titleId}
         // Below the bar, not over its edge.
         sideOffset={16}
-        // By itself the focus would start on a heart, where a second Enter
-        // takes the model out.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          if (event.currentTarget instanceof HTMLElement)
-            event.currentTarget.focus();
-        }}
         className="flex flex-col gap-2"
       >
         <h2 id={titleId} className="px-1.5 pt-1 text-sm">

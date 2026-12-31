@@ -5,11 +5,9 @@ import {
   PLAN_MONTHLY_DOWNLOADS,
 } from "@/src/business/constants/plans";
 import { useModelAccess } from "@/src/business/hooks/useDownloads";
+import { useQuotaText } from "@/src/business/hooks/useQuotaText";
 import type { CatalogPlanKey } from "@/src/business/types/catalog";
-import { downloadsMonth } from "@/src/business/utils/downloadsMonth";
-import { formatDay } from "@/src/business/utils/formatDay";
-import { pluralForm } from "@/src/business/utils/pluralForm";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 type DownloadNoteProps = {
   modelId: string;
@@ -19,7 +17,7 @@ type DownloadNoteProps = {
 /** What a download takes from this viewer, or why they cannot have it yet. */
 function DownloadNote({ modelId, minimumPlan }: DownloadNoteProps) {
   const t = useTranslations("Downloads.note");
-  const locale = useLocale();
+  const quotaText = useQuotaText();
   const access = useModelAccess(modelId, minimumPlan);
 
   switch (access.status) {
@@ -36,16 +34,8 @@ function DownloadNote({ modelId, minimumPlan }: DownloadNoteProps) {
     case "again":
       return t("again");
     case "left":
-      return t("left", {
-        left: access.left,
-        limit: access.limit,
-        form: pluralForm(access.limit, locale),
-      });
     case "limit":
-      return t("limit", {
-        limit: access.limit,
-        date: formatDay(downloadsMonth().end, locale),
-      });
+      return quotaText(access.left, access.limit);
     default:
       return t("access", { plan: minimumPlan });
   }

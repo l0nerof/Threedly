@@ -29,7 +29,7 @@ function emptyTables(): { [Name in TableName]: DatabaseTables[Name][] } {
 export const database = {
   viewerId: null as string | null,
   /** These tables and functions answer with an error. */
-  broken: new Set<TableName | "get_profile_overview">(),
+  broken: new Set<TableName | "auth" | "get_profile_overview">(),
   /** What is asked from now on is answered only after this. */
   gate: null as Promise<void> | null,
   tables: emptyTables(),
@@ -428,6 +428,9 @@ function profileOverview() {
   };
 }
 
+type AuthListener = (event: "SIGNED_OUT", session: null) => void;
+const authListeners = new Set<AuthListener>();
+
 /** Stands in for a Supabase client, on the server and in the browser. */
 export function createDatabaseClientMock() {
   return {
@@ -436,9 +439,19 @@ export function createDatabaseClientMock() {
         data: { user: database.viewerId ? { id: database.viewerId } : null },
         error: null,
       }),
-      onAuthStateChange: () => ({
-        data: { subscription: { unsubscribe: () => {} } },
-      }),
+      onAuthStateChange: (listener: AuthListener) => {
+        authListeners.add(listener);
+        const unsubscribe = () => authListeners.delete(listener);
+        return { data: { subscription: { unsubscribe } } };
+      },
+      signOut: async () => {
+        if (database.broken.has("auth")) {
+          return { error: { message: "The session cannot be ended" } };
+        }
+        database.viewerId = null;
+        for (const listener of authListeners) listener("SIGNED_OUT", null);
+        return { error: null };
+      },
     },
     from: (table: TableName) => new MemoryQuery(table),
     rpc: (name: "get_profile_overview") => ({

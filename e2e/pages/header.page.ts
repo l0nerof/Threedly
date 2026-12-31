@@ -6,6 +6,8 @@ export class HeaderNav extends BasePage {
   readonly bar: Locator;
   /** The latest models that the member has saved. */
   readonly favorites: Locator;
+  /** What the member has behind their picture. */
+  readonly account: Locator;
   readonly mobileMenu: Locator;
 
   constructor(page: Page) {
@@ -13,6 +15,10 @@ export class HeaderNav extends BasePage {
     this.bar = page.getByRole("banner");
     this.favorites = page.getByRole("dialog", {
       name: "Улюблені моделі",
+      exact: true,
+    });
+    this.account = page.getByRole("dialog", {
+      name: "Меню акаунта",
       exact: true,
     });
     this.mobileMenu = page.getByRole("dialog", { name: "Меню", exact: true });
@@ -25,8 +31,18 @@ export class HeaderNav extends BasePage {
   /** The header knows who is here. */
   async expectMember() {
     await expect(
-      this.bar.getByRole("link", { name: /^(Профіль|Profile)/ }),
+      this.bar.getByRole("button", { name: /^(Меню акаунта|Account menu)$/ }),
     ).toBeVisible();
+  }
+
+  async openAccount() {
+    await this.bar.getByRole("button", { name: "Меню акаунта" }).click();
+    await expect(this.account).toBeVisible();
+  }
+
+  async signOut() {
+    await this.openAccount();
+    await this.account.getByRole("button", { name: "Вийти з акаунту" }).click();
   }
 
   async openFavorites() {

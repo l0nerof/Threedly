@@ -87,13 +87,13 @@ function page(children: ReactNode) {
 /** Renders the header and waits until it knows who is looking at it. */
 async function renderHeader(children?: ReactNode) {
   const view = render(page(children));
-  await screen.findByRole("link", {
-    name: database.viewerId ? /^Profile/ : "Login",
-  });
+  await (database.viewerId
+    ? screen.findByRole("button", { name: "Account menu" })
+    : screen.findByRole("link", { name: "Login" }));
   return { rerender: () => view.rerender(page(children)) };
 }
 
-function hrefOf(name: string | RegExp) {
+function hrefOf(name: string) {
   return screen.getByRole("link", { name }).getAttribute("href");
 }
 
@@ -126,7 +126,7 @@ describe("Header", () => {
 
     expect(hrefOf("Login")).toBe("/login");
     expect(hrefOf("Sign up")).toBe("/signup");
-    expect(screen.queryByRole("link", { name: /^Profile/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Account menu" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: /^Favorite models/ }),
@@ -162,7 +162,6 @@ describe("Header", () => {
     await renderHeader();
 
     expect(hrefOf("Add a model")).toBe("/profile/uploads/new");
-    expect(hrefOf(/^Profile/)).toBe("/profile");
     expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
   });
 
@@ -170,7 +169,6 @@ describe("Header", () => {
     signIn({ can_upload: false });
     await renderHeader();
 
-    expect(hrefOf(/^Profile/)).toBe("/profile");
     expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
   });
 
@@ -183,16 +181,18 @@ describe("Header", () => {
         onRemoveAvatarAction={vi.fn()}
       />,
     );
-    const header = within(screen.getByRole("banner"));
-    expect(header.getByText("demo_studio")).not.toBeNull();
+    const picture = screen.getByRole("button", { name: "Account menu" });
+    expect(picture.textContent).toBe("DSdemo_studioFree");
 
     const input = await screen.findByDisplayValue("demo_studio");
     // The action saves usernames in lower case.
     fireEvent.change(input, { target: { value: "Clay_Works" } });
     fireEvent.submit(input.closest("form")!);
 
-    expect(await header.findByText("clay_works")).not.toBeNull();
-    expect(header.getByText("CW")).not.toBeNull();
+    await waitFor(() => expect(picture.textContent).toBe("CWclay_worksFree"));
+    fireEvent.click(picture);
+    const menu = await screen.findByRole("dialog", { name: "Account menu" });
+    expect(within(menu).getByText("clay_works")).not.toBeNull();
   });
 
   it.each([
