@@ -1,5 +1,6 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref, readReturnPath } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import AuthPage from "../components/AuthPage";
@@ -7,14 +8,15 @@ import LoginForm from "../components/LoginForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ reset?: string }>;
+  searchParams: Promise<{ next?: string | string[]; reset?: string }>;
 };
 
 export const generateMetadata = pageTitle("Auth.login");
 
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { reset } = await searchParams;
+  const query = await searchParams;
+  const next = readReturnPath(query.next);
 
   if (!isLocaleCode(locale)) {
     notFound();
@@ -28,11 +30,14 @@ export default async function LoginPage({ params, searchParams }: Props) {
     <AuthPage
       title={t("title")}
       description={t("description")}
-      link={{ href: "/signup", label: t("link") }}
+      link={{ href: authHref("/signup", { next }), label: t("link") }}
     >
       <LoginForm
+        next={next}
         successMessage={
-          reset === "success" ? t("passwordResetSuccessMessage") : undefined
+          query.reset === "success"
+            ? t("passwordResetSuccessMessage")
+            : undefined
         }
       />
     </AuthPage>

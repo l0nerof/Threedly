@@ -5,6 +5,7 @@ import { fetchOwnedModelsPageAction } from "@/src/app/[locale]/(main-pages)/prof
 import { publicationIdSchema } from "@/src/business/schemas/modelPublication";
 import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { authHref } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -37,7 +38,9 @@ export default async function PublicationPage({ params }: Props) {
     (!result.ok && result.error === "unauthorized") ||
     (!account.ok && account.error === "unauthorized")
   )
-    redirect(`/${locale}/login`);
+    redirect(
+      `/${locale}${authHref("/login", { next: `/profile/uploads/${id.data}` })}`,
+    );
   if (!result.ok && result.error === "draft_unavailable") notFound();
   if (!result.ok || !account.ok)
     return (

@@ -4,6 +4,7 @@ import { PLAN_LABELS } from "@/src/business/constants/plans";
 import { intlLocale } from "@/src/business/utils/intlLocale";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref } from "@/src/business/utils/returnPath";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
@@ -79,7 +80,8 @@ export default async function ProfilePage({ params }: Props) {
   ]);
 
   if (!result.ok) {
-    if (result.error === "unauthorized") redirect(`/${locale}/login`);
+    if (result.error === "unauthorized")
+      redirect(`/${locale}${authHref("/login", { next: "/profile" })}`);
     return (
       <ProfileError
         title={t("overview.title")}

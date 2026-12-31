@@ -4,6 +4,7 @@ import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { publicationPageNumber } from "@/src/business/utils/modelPublicationEditor";
 import { pageTitle } from "@/src/business/utils/pageTitle";
+import { authHref } from "@/src/business/utils/returnPath";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { Plus } from "lucide-react";
@@ -47,7 +48,7 @@ export default async function ProfileUploadsPage({
     (!result.ok && result.error === "unauthorized") ||
     (!draftResult.ok && draftResult.error === "unauthorized")
   )
-    redirect(`/${locale}/login`);
+    redirect(`/${locale}${authHref("/login", { next: "/profile/uploads" })}`);
   if (
     (result.ok && request.page !== result.page.currentPage) ||
     (draftResult.ok && draftPage !== draftResult.data.currentPage)

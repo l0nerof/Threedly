@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { BasePage } from "./base.page";
 
 /** The site header, on every main page. */
@@ -14,6 +14,13 @@ export class HeaderNav extends BasePage {
 
   async openLink(name: string) {
     await this.bar.getByRole("link", { name, exact: true }).click();
+  }
+
+  /** The header knows who is here. */
+  async expectMember() {
+    await expect(
+      this.bar.getByRole("link", { name: /^(Профіль|Profile)/ }),
+    ).toBeVisible();
   }
 
   async openCategoryGroup(name: string) {

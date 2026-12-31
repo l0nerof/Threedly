@@ -19,7 +19,10 @@ import {
   screen,
   waitFor,
 } from "../fixtures";
-import { resetUrlFiltersNavigation } from "../mocks/url-filters";
+import {
+  urlFiltersNavigation as navigation,
+  resetUrlFiltersNavigation,
+} from "../mocks/url-filters";
 
 type LogIn =
   typeof import("@/src/app/[locale]/(auth)/login/actions").loginWithEmailPassword;
@@ -217,6 +220,49 @@ describe("the forms for signing in and up", () => {
       ).toBe(false);
     },
   );
+});
+
+describe("the way back to the page that a guest came from", () => {
+  const next = "/catalog?q=sofa";
+
+  it("signing in takes it, past the form that is done with", async () => {
+    actions.logIn.mockResolvedValue({
+      ok: true,
+      nextPath: "/ua/catalog?q=sofa",
+    });
+    render(page(<LoginForm next={next} />));
+    expect(
+      screen.getByRole("link", { name: "Забули пароль?" }).getAttribute("href"),
+    ).toBe("/ua/forgot-password?next=%2Fcatalog%3Fq%3Dsofa");
+
+    typeInto("Email", "anna@example.com");
+    typeInto("Пароль", "Password123");
+    send(ua.Auth.login.submit);
+
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenCalledExactlyOnceWith(
+        "/ua/catalog?q=sofa",
+      ),
+    );
+    expect(actions.logIn.mock.lastCall?.[0].next).toBe(next);
+  });
+
+  it("signing up passes it on to the form for the code", async () => {
+    const codePage =
+      "/ua/verify-email?email=anna%40example.com&next=%2Fpricing";
+    actions.signUp.mockResolvedValue({ ok: true, nextPath: codePage });
+    render(page(<SignupForm next="/pricing" />));
+
+    typeInto(ua.Auth.signup.usernameLabel, "anna_studio");
+    typeInto("Email", "anna@example.com");
+    typeInto("Пароль", "Password123");
+    send(ua.Auth.signup.submit);
+
+    await waitFor(() =>
+      expect(navigation.push).toHaveBeenCalledExactlyOnceWith(codePage),
+    );
+    expect(actions.signUp.mock.lastCall?.[0].next).toBe("/pricing");
+  });
 });
 
 describe("the form for the code from the email", () => {

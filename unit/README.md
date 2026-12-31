@@ -38,7 +38,16 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 - [x] Each of them says so when the server cannot be reached, and can be sent again
 - [x] The form for the code from the email does not stay busy then either, whether the code is checked or asked for again
 
+- [x] Signing in goes on to the page that a guest came from, and signing up passes it to the form for the code
+
 For the first check the forms are rendered to HTML, typed into and only then brought to life, as on a slow connection. Only the server actions, toasts, Next's routing, the clock and `ResizeObserver` are controlled.
+
+## The Way Back (`return-path.spec.ts`, `session-proxy.spec.ts`, `auth-actions.spec.ts`)
+
+- [x] Only a page of this site is a way back: other sites, also written the way only a browser reads them, and the auth pages themselves lead home
+- [x] Guests are sent from the profile to sign in, with the page and its query kept, also when its address is written in codes
+- [x] Every other address lets a guest in, an unknown one too
+- [x] Login and the code from the email lead to that page in the language of the form, and signup keeps it for the code
 
 ## Dependency Verification — 27 October 2026
 
@@ -459,6 +468,8 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Area                        | Source                                                                          | Spec                              | Status        |
 | --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
 | Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`             | `[x] Covered` |
+| Way back after signing in   | `src/business/utils/returnPath.ts` and the auth actions                         | `return-path.spec.ts`             | `[x] Covered` |
+| Session proxy               | `src/proxy.ts` and `src/business/utils/supabase/proxy.ts`                       | `session-proxy.spec.ts`           | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
 | Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
 | Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |

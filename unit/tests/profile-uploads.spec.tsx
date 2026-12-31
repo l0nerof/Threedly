@@ -288,7 +288,7 @@ describe("profile uploads page", () => {
         error: null,
       });
       await expect(page(locale)).rejects.toMatchObject({
-        digest: `NEXT_REDIRECT;replace;/${locale}/login;307;`,
+        digest: `NEXT_REDIRECT;replace;/${locale}/login?next=%2Fprofile%2Fuploads;307;`,
       });
     },
   );

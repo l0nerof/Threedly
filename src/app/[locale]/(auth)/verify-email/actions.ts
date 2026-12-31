@@ -1,12 +1,14 @@
 "use server";
 
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { readReturnPath } from "@/src/business/utils/returnPath";
 import { createClient } from "@/src/business/utils/supabase/server";
 
 type VerifyEmailActionInput = {
   email: string;
   token: string;
   locale: string;
+  next?: string | null;
 };
 
 type ResendOtpActionInput = {
@@ -57,6 +59,7 @@ export async function verifyEmailOtp({
   email,
   token,
   locale,
+  next,
 }: VerifyEmailActionInput): Promise<ActionResult> {
   if (!isLocaleCode(locale)) {
     return { ok: false, error: "generic" };
@@ -80,7 +83,7 @@ export async function verifyEmailOtp({
     return { ok: false, error: resolveOtpErrorCode(error.message) };
   }
 
-  return { ok: true, nextPath: `/${locale}` };
+  return { ok: true, nextPath: `/${locale}${readReturnPath(next) ?? ""}` };
 }
 
 export async function resendEmailOtp({

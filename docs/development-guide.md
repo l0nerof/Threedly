@@ -126,6 +126,8 @@ The Supabase environment values are used by:
 - Default locale is `ua`.
 - Locale-aware navigation wrappers live in `src/i18n/routing.ts`.
 - The request/session proxy is implemented in `src/proxy.ts`.
+- Only the sections in `src/business/constants/protectedRoutes.ts` ask a guest to sign in. Any other address is open, so an unknown one shows the 404 page, and a new private section needs a line there next to its own server checks.
+- Signing in and up lead back to the page they were called from. The way travels as `next` through the proxy, the header, login, signup, the code from the email and password recovery (up to its email). `readReturnPath` accepts only pages of this site without their locale; `authHref` builds the links, and `useReturnPath` gives the open page to what only guests see.
 
 ## Architectural Conventions
 

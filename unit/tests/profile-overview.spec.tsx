@@ -395,7 +395,7 @@ describe("profile overview page", () => {
       });
       await expect(
         ProfilePage({ params: Promise.resolve({ locale }) }),
-      ).rejects.toThrow(`Redirect: /${locale}/login`);
+      ).rejects.toThrow(`Redirect: /${locale}/login?next=%2Fprofile`);
       expect(mocks.rpc).not.toHaveBeenCalled();
     },
   );

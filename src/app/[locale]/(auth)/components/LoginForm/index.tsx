@@ -4,6 +4,7 @@ import { loginWithEmailPassword } from "@/src/app/[locale]/(auth)/login/actions"
 import ClayNote from "@/src/business/components/ClayNote";
 import { loginSchema } from "@/src/business/schemas/login";
 import type { LoginFormValues } from "@/src/business/types/login";
+import { authHref } from "@/src/business/utils/returnPath";
 import { settleAction } from "@/src/business/utils/settleAction";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -16,10 +17,12 @@ import { useForm } from "react-hook-form";
 import AuthField from "../AuthField";
 
 type LoginFormProps = {
+  /** The page to come back to. */
+  next?: string | null;
   successMessage?: string;
 };
 
-function LoginForm({ successMessage }: LoginFormProps) {
+function LoginForm({ next, successMessage }: LoginFormProps) {
   const t = useTranslations("Auth.login");
   const locale = useLocale();
   const router = useRouter();
@@ -42,6 +45,7 @@ function LoginForm({ successMessage }: LoginFormProps) {
         email: values.email,
         password: values.password,
         locale,
+        next,
       }),
     );
 
@@ -50,7 +54,8 @@ function LoginForm({ successMessage }: LoginFormProps) {
       return;
     }
 
-    router.push(result.nextPath ?? `/${locale}`);
+    // Back then leads past the form that is done with.
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
   };
 
@@ -119,7 +124,9 @@ function LoginForm({ successMessage }: LoginFormProps) {
           {t("submit")}
         </Button>
         <Button asChild variant="link" className="font-semibold">
-          <Link href="/forgot-password">{t("forgotPassword")}</Link>
+          <Link href={authHref("/forgot-password", { next })}>
+            {t("forgotPassword")}
+          </Link>
         </Button>
       </div>
     </form>

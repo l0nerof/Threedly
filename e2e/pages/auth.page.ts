@@ -92,18 +92,22 @@ export class SignupPage extends BasePage {
     await this.submitButton.click();
   }
 
-  async register(account: {
+  async fillAndSubmit(account: {
     username: string;
     email: string;
     password: string;
   }) {
-    await this.open();
     await this.usernameInput.fill(account.username);
     await this.emailInput.fill(account.email);
     await this.passwordInput.fill(account.password);
     await this.termsCheckbox.check();
     await this.submitButton.click();
     await this.expectPathname("/ua/verify-email");
+  }
+
+  async register(account: Parameters<SignupPage["fillAndSubmit"]>[0]) {
+    await this.open();
+    await this.fillAndSubmit(account);
   }
 }
 

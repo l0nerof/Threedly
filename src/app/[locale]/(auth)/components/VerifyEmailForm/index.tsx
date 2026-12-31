@@ -27,9 +27,11 @@ const OTP_LENGTH = 6;
 
 type VerifyEmailFormProps = {
   initialEmail: string;
+  /** The page to come back to. */
+  next?: string | null;
 };
 
-function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
+function VerifyEmailForm({ initialEmail, next }: VerifyEmailFormProps) {
   const t = useTranslations("Auth.verifyEmail");
   const locale = useLocale();
   const router = useRouter();
@@ -116,7 +118,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
     setIsVerifying(true);
 
     const result = await settleAction(
-      verifyEmailOtp({ email, token: otp, locale }),
+      verifyEmailOtp({ email, token: otp, locale, next }),
     );
 
     setIsVerifying(false);
@@ -126,8 +128,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
       return;
     }
 
-    const nextPath = result.nextPath ?? `/${locale}`;
-    router.push(nextPath);
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
   };
 

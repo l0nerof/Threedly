@@ -3,6 +3,7 @@ import PublicationEditor from "@/src/app/[locale]/(main-pages)/profile/uploads/c
 import { fetchOwnedModelsPageAction } from "@/src/app/[locale]/(main-pages)/profile/uploads/management-actions";
 import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { authHref } from "@/src/business/utils/returnPath";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -30,7 +31,9 @@ export default async function NewPublicationPage({ params }: Props) {
     getTranslations({ locale, namespace: "Profile.uploads.editor" }),
   ]);
   if (!result.ok && result.error === "unauthorized")
-    redirect(`/${locale}/login`);
+    redirect(
+      `/${locale}${authHref("/login", { next: "/profile/uploads/new" })}`,
+    );
   if (!result.ok || !result.page.canUpload)
     return (
       <EditorUnavailable

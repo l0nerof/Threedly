@@ -28,6 +28,7 @@ type ProfileRow = {
 
 const mocks = vi.hoisted(() => ({
   pathname: "/",
+  search: "",
   profile: null as ProfileRow | null,
   routerReplaceMock: vi.fn(),
   categoryGroups: [
@@ -92,6 +93,7 @@ vi.mock("@/src/i18n/routing", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(mocks.search),
 }));
 
 vi.mock("next/image", () => ({
@@ -143,6 +145,7 @@ describe("Header", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/en");
     mocks.pathname = "/";
+    mocks.search = "";
     mocks.profile = null;
     mocks.routerReplaceMock.mockReset();
     // The menus measure themselves, which jsdom cannot do.
@@ -167,6 +170,21 @@ describe("Header", () => {
     expect(hrefOf("Sign up")).toBe("/signup");
     expect(screen.queryByRole("link", { name: /^Profile/ })).toBeNull();
     expect(screen.queryByRole("link", { name: "Add a model" })).toBeNull();
+  });
+
+  it("brings guests back to the page that they sign in from", async () => {
+    mocks.pathname = "/catalog";
+    mocks.search = "category=chairs&page=2";
+    const { rerender } = await renderHeader();
+    const way = "?next=%2Fcatalog%3Fcategory%3Dchairs%26page%3D2";
+
+    expect(hrefOf("Login")).toBe(`/login${way}`);
+    expect(hrefOf("Sign up")).toBe(`/signup${way}`);
+
+    mocks.pathname = "/pricing";
+    mocks.search = "";
+    rerender();
+    expect(hrefOf("Login")).toBe("/login?next=%2Fpricing");
   });
 
   it("offers creators to add a model", async () => {
