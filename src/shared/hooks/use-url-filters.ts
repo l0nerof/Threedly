@@ -2,7 +2,7 @@
 
 import { useDebounce } from "@/src/shared/hooks/use-debounce";
 import { parsePage } from "@/src/shared/utils/parsePage";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const SEARCH_MIN_CHARS = 2;
@@ -48,8 +48,11 @@ type UseUrlFiltersReturn = {
   resetAll: () => void;
 };
 
+/**
+ * The filters of a list are its address. It changes without a request for the
+ * page, since a list asks for what it shows by itself.
+ */
 export function useUrlFilters(): UseUrlFiltersReturn {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -62,23 +65,23 @@ export function useUrlFilters(): UseUrlFiltersReturn {
     setSearchValue(urlSearch);
   }
 
+  const open = (query: string) =>
+    window.history.pushState(null, "", query ? `?${query}` : pathname);
+
+  const applyFilter = (updates: Record<string, string | null>) => {
+    // `searchParams` lack what another press has changed a moment ago.
+    open(updateQuery(new URLSearchParams(window.location.search), updates));
+  };
+
   useEffect(() => {
     const effective =
       debouncedSearch.trim().length >= SEARCH_MIN_CHARS
         ? debouncedSearch.trim()
         : "";
     const current = searchParams.get("q") ?? "";
-    if (effective === current) return;
-
-    router.push(`?${updateQuery(searchParams, { q: effective })}`, {
-      scroll: false,
-    });
+    if (effective !== current) applyFilter({ q: effective });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
-
-  const applyFilter = (updates: Record<string, string | null>) => {
-    router.push(`?${updateQuery(searchParams, updates)}`, { scroll: false });
-  };
 
   const setPage = (nextPage: number) => {
     applyFilter({ page: nextPage > 1 ? String(nextPage) : null });
@@ -86,7 +89,7 @@ export function useUrlFilters(): UseUrlFiltersReturn {
 
   const resetAll = () => {
     setSearchValue("");
-    router.push(pathname, { scroll: false });
+    open("");
   };
 
   const activeSearch =

@@ -145,14 +145,9 @@ function signIn(plan_key: Enums<"plan_key">) {
   database.viewerId = id;
 }
 
-/** The search params that the page was last sent to. */
-function pushedParams() {
-  const url = String(navigation.push.mock.calls.at(-1)?.[0]);
-
-  return Object.fromEntries(
-    new URL(url, "https://threedly.test/en/catalog").searchParams,
-  );
-}
+/** What the address says after a press. */
+const openedParams = () =>
+  Object.fromEntries(new URLSearchParams(window.location.search));
 
 const results = () => screen.getByRole("region", { name: "Catalog models" });
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
@@ -270,7 +265,7 @@ describe("CatalogShell", () => {
 
       tick("GLB");
 
-      expect(pushedParams()).toEqual({
+      expect(openedParams()).toEqual({
         q: "oak",
         sort: "fresh",
         plans: "pro",
@@ -302,7 +297,7 @@ describe("CatalogShell", () => {
 
       tick("Furniture");
 
-      expect(pushedParams()).toEqual({ group: "furniture" });
+      expect(openedParams()).toEqual({ group: "furniture" });
     });
 
     it("says how many models each category has", () => {
@@ -336,7 +331,7 @@ describe("CatalogShell", () => {
 
       fireEvent.click(panel().getByRole("button", { name: "Reset" }));
 
-      expect(pushedParams()).toEqual({ q: "oak", sort: "fresh" });
+      expect(openedParams()).toEqual({ q: "oak", sort: "fresh" });
     });
 
     it("has nothing to take off at first", () => {
@@ -354,13 +349,13 @@ describe("CatalogShell", () => {
       toggle("Pro");
       toggle("Free");
       toggle("Chairs");
-      expect(navigation.push).not.toHaveBeenCalled();
+      expect(navigation.pushState).not.toHaveBeenCalled();
 
       fireEvent.click(
         await drawer.findByRole("button", { name: "Show 12 models" }),
       );
 
-      expect(pushedParams()).toEqual({
+      expect(openedParams()).toEqual({
         q: "oak",
         sort: "fresh",
         category: "chairs",
@@ -384,7 +379,7 @@ describe("CatalogShell", () => {
       const second = openFilters();
       expect(second.isPicked("Pro")).toBe(true);
       expect(second.isPicked("GLB")).toBe(false);
-      expect(navigation.push).not.toHaveBeenCalled();
+      expect(navigation.pushState).not.toHaveBeenCalled();
     });
 
     it("counts what the picks would leave", async () => {
@@ -415,7 +410,7 @@ describe("CatalogShell", () => {
         await drawer.findByRole("button", { name: "Show models" }),
       );
 
-      expect(pushedParams()).toEqual({ plans: "pro" });
+      expect(openedParams()).toEqual({ plans: "pro" });
     });
 
     it("replaces single categories with whole groups and back", async () => {
@@ -432,7 +427,7 @@ describe("CatalogShell", () => {
         await drawer.findByRole("button", { name: "Show 12 models" }),
       );
 
-      expect(pushedParams()).toEqual({ group: "decor,furniture" });
+      expect(openedParams()).toEqual({ group: "decor,furniture" });
     });
 
     it("clears the picks without leaving", () => {
@@ -445,7 +440,7 @@ describe("CatalogShell", () => {
       expect(isPicked("Pro")).toBe(false);
       expect(isPicked("GLB")).toBe(false);
       expect(reset).toHaveProperty("disabled", true);
-      expect(navigation.push).not.toHaveBeenCalled();
+      expect(navigation.pushState).not.toHaveBeenCalled();
     });
 
     it("searches long lists by the name of a category or of its group", () => {
@@ -488,7 +483,7 @@ describe("CatalogShell", () => {
       fireEvent.click(
         await screen.findByRole("checkbox", { name, checked: false }),
       );
-      expect(pushedParams()).toEqual({
+      expect(openedParams()).toEqual({
         q: "oak",
         plans: "free,pro",
         formats: "glb",
@@ -499,7 +494,7 @@ describe("CatalogShell", () => {
       fireEvent.click(
         await screen.findByRole("checkbox", { name, checked: true }),
       );
-      expect(pushedParams()).toEqual({ formats: "glb" });
+      expect(openedParams()).toEqual({ formats: "glb" });
     });
 
     it("is picked in the drawer together with its plans", async () => {
@@ -516,12 +511,12 @@ describe("CatalogShell", () => {
       expect(isPicked(name)).toBe(false);
       toggle("Free");
       expect(isPicked(name)).toBe(true);
-      expect(navigation.push).not.toHaveBeenCalled();
+      expect(navigation.pushState).not.toHaveBeenCalled();
       fireEvent.click(
         await drawer.findByRole("button", { name: "Show 12 models" }),
       );
 
-      expect(pushedParams()).toEqual({ plans: "pro,free", formats: "glb" });
+      expect(openedParams()).toEqual({ plans: "pro,free", formats: "glb" });
     });
 
     it("is the free models alone on the Free plan", async () => {
@@ -534,7 +529,7 @@ describe("CatalogShell", () => {
         }),
       );
 
-      expect(pushedParams()).toEqual({ plans: "free" });
+      expect(openedParams()).toEqual({ plans: "free" });
     });
 
     it("is not asked about on the plan that opens everything", async () => {
@@ -565,7 +560,7 @@ describe("CatalogShell", () => {
         applied().getByRole("button", { name: "Remove the Sofas filter" }),
       );
 
-      expect(pushedParams()).toEqual({
+      expect(openedParams()).toEqual({
         q: "oak",
         category: "chairs",
         plans: "pro",
@@ -578,7 +573,7 @@ describe("CatalogShell", () => {
 
       fireEvent.click(applied().getByRole("button", { name: "Reset filters" }));
 
-      expect(pushedParams()).toEqual({
+      expect(openedParams()).toEqual({
         q: "oak",
         sort: "fresh",
         group: "decor",
@@ -603,7 +598,7 @@ describe("CatalogShell", () => {
         screen.getByRole("button", { name: /^Filters\s*2$/ }),
       ).toBeTruthy();
       fireEvent.click(applied().getByRole("button", { name: "Reset filters" }));
-      expect(pushedParams()).toEqual({});
+      expect(openedParams()).toEqual({});
     });
   });
 
@@ -621,7 +616,7 @@ describe("CatalogShell", () => {
 
       expect(field().value).toBe("");
       expect(document.activeElement).toBe(field());
-      expect(pushedParams()).toEqual({ plans: "pro" });
+      expect(openedParams()).toEqual({ plans: "pro" });
     });
 
     it("leads to the models on Enter", () => {
@@ -647,7 +642,7 @@ describe("CatalogShell", () => {
         .getAttribute("aria-checked"),
     ).toBe("true");
     fireEvent.click(screen.getByRole("menuitemradio", { name: /^Popular/ }));
-    expect(pushedParams()).toEqual({ sort: "downloads" });
+    expect(openedParams()).toEqual({ sort: "downloads" });
 
     fireEvent.keyDown(screen.getByRole("button", { name: /^Sort/ }), {
       key: "Enter",
@@ -655,7 +650,7 @@ describe("CatalogShell", () => {
     fireEvent.click(
       screen.getByRole("menuitemradio", { name: /^Recommended/ }),
     );
-    expect(pushedParams()).toEqual({});
+    expect(openedParams()).toEqual({});
   });
 
   describe("models", () => {
@@ -686,7 +681,7 @@ describe("CatalogShell", () => {
 
       fireEvent.click(await screen.findByRole("link", { name: "Next page" }));
 
-      expect(pushedParams()).toEqual({ sort: "fresh", page: "2" });
+      expect(openedParams()).toEqual({ sort: "fresh", page: "2" });
       expect(scrollIntoView.mock.contexts).toEqual([results()]);
       expect(document.activeElement).toBe(results());
     });
@@ -749,10 +744,7 @@ describe("CatalogShell", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Reset everything" }));
 
-      expect(navigation.push).toHaveBeenLastCalledWith(
-        "/en/catalog",
-        expect.anything(),
-      );
+      expect(openedParams()).toEqual({});
       expect(document.activeElement).toBe(results());
     });
 

@@ -108,14 +108,9 @@ function renderDesigners(search = "", locale = LocaleCode.English) {
   );
 }
 
-/** The search params that the page was last sent to. */
-function pushedParams() {
-  const url = String(navigation.push.mock.calls.at(-1)?.[0]);
-
-  return Object.fromEntries(
-    new URL(url, "https://threedly.test/en/designers").searchParams,
-  );
-}
+/** What the address says after a press. */
+const openedParams = () =>
+  Object.fromEntries(new URLSearchParams(window.location.search));
 
 const results = () => screen.getByRole("region", { name: "Designers list" });
 const labels = (elements: HTMLElement[]) =>
@@ -189,7 +184,7 @@ describe("DesignersShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
 
     expect(screen.getByRole("searchbox")).toHaveProperty("value", "");
-    expect(pushedParams()).toEqual({ levels: "pro" });
+    expect(openedParams()).toEqual({ levels: "pro" });
   });
 
   describe("applied filters", () => {
@@ -212,7 +207,7 @@ describe("DesignersShell", () => {
         applied.getByRole("button", { name: "Remove the Furniture filter" }),
       );
 
-      expect(pushedParams()).toEqual({ groups: "decor", levels: "pro" });
+      expect(openedParams()).toEqual({ groups: "decor", levels: "pro" });
       expect(document.activeElement).toBe(results());
     });
 
@@ -234,7 +229,7 @@ describe("DesignersShell", () => {
 
       fireEvent.click(applied.getByRole("button", { name: "Reset filters" }));
 
-      expect(pushedParams()).toEqual({ groups: "decor" });
+      expect(openedParams()).toEqual({ groups: "decor" });
     });
   });
 
@@ -245,7 +240,7 @@ describe("DesignersShell", () => {
     for (const name of ["Decor", "Furniture", "Max", "Free"]) {
       fireEvent.click(drawer.getByRole("checkbox", { name }));
     }
-    expect(navigation.push).not.toHaveBeenCalled();
+    expect(navigation.pushState).not.toHaveBeenCalled();
 
     fireEvent.click(
       await drawer.findByRole("button", { name: "Show 4 designers" }),
@@ -256,7 +251,7 @@ describe("DesignersShell", () => {
       levels: ["max", "free"],
       search: "anna",
     });
-    expect(pushedParams()).toEqual({
+    expect(openedParams()).toEqual({
       groups: "decor,furniture",
       levels: "max,free",
       q: "anna",
@@ -275,9 +270,9 @@ describe("DesignersShell", () => {
     renderDesigners("levels=pro&page=2");
 
     pick(/^Most models/);
-    expect(pushedParams()).toEqual({ levels: "pro", sort: "models" });
+    expect(openedParams()).toEqual({ levels: "pro", sort: "models" });
     pick(/^Most popular/);
-    expect(pushedParams()).toEqual({ levels: "pro" });
+    expect(openedParams()).toEqual({ levels: "pro" });
   });
 
   it("starts each page from its top, for the eye and the keyboard", async () => {
@@ -287,7 +282,7 @@ describe("DesignersShell", () => {
 
     fireEvent.click(await screen.findByRole("link", { name: "Next page" }));
 
-    expect(pushedParams()).toEqual({ levels: "pro", page: "2" });
+    expect(openedParams()).toEqual({ levels: "pro", page: "2" });
     expect(scrollIntoView.mock.contexts).toEqual([results()]);
     expect(document.activeElement).toBe(results());
   });
@@ -311,10 +306,7 @@ describe("DesignersShell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reset everything" }));
 
-    expect(navigation.push).toHaveBeenLastCalledWith(
-      "/en/designers",
-      expect.anything(),
-    );
+    expect(openedParams()).toEqual({});
   });
 
   it("can be asked for again after a failure", async () => {
