@@ -35,6 +35,7 @@ test.describe("designers", () => {
 
     await designersPage.cards.getByRole("heading").getByRole("link").click();
     await designerProfilePage.expectLoaded("oksana_kovalchuk");
+    await designerProfilePage.expectModelsInOneRow(4);
 
     await page
       .getByRole("link", { name: "Усі дизайнери", exact: true })

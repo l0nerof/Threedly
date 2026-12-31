@@ -16,7 +16,10 @@ export const NO_CATALOG_FILTERS: CatalogFilterValues = {
   formats: [],
 };
 
-/** By the width of the list itself: in the catalog a panel stands beside it. */
+/**
+ * By the width of the closest `@container/list`, not of the page: in the
+ * catalog a panel stands beside the list.
+ */
 export const CATALOG_GRID_CLASS =
   "grid grid-cols-2 gap-3 @2xl/list:grid-cols-3 @2xl/list:gap-5 @5xl/list:grid-cols-4 @5xl/list:gap-6";
 

@@ -40,7 +40,7 @@ function DesignerModels({ models, page, totalCount }: CatalogModelsResult) {
       aria-labelledby="designer-models-title"
       aria-busy={isPending}
       tabIndex={-1}
-      className="flex flex-col gap-5 outline-none"
+      className="@container/list flex flex-col gap-5 outline-none"
     >
       <h2 id="designer-models-title" className="text-2xl sm:text-3xl">
         {t("models")}

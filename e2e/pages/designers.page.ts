@@ -41,6 +41,19 @@ export class DesignerProfilePage extends BasePage {
     ).toBeVisible();
   }
 
+  /** All of the designer's models stand side by side. */
+  async expectModelsInOneRow(count: number) {
+    await expect(this.models).toHaveCount(count);
+    await expect
+      .poll(() =>
+        this.models.evaluateAll(
+          (cards) =>
+            new Set(cards.map((card) => card.getBoundingClientRect().top)).size,
+        ),
+      )
+      .toBe(1);
+  }
+
   /** What stands in place of a page that nobody has. */
   async expectMissing() {
     await expect(
