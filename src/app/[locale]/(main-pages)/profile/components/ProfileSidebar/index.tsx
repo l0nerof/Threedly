@@ -92,7 +92,7 @@ function MemberCard({ member }: { member?: Member | null }) {
   return (
     <div
       className={cn(
-        "inset-shadow-puff relative isolate flex min-h-24 items-center gap-4 overflow-hidden rounded-4xl border py-4 pr-16 pl-4 shadow-sm lg:flex-col lg:px-5 lg:py-6 lg:text-center",
+        "inset-shadow-puff relative isolate flex min-h-29 items-center gap-4 overflow-hidden rounded-4xl border py-4 pr-16 pl-4 shadow-sm lg:min-h-64 lg:flex-col lg:justify-center lg:px-5 lg:py-6 lg:text-center",
         profile ? pickClay(CLAY_TONES, profile.username) : "bg-surface",
       )}
     >
