@@ -197,4 +197,27 @@ describe("the axes in the corner of a viewer", () => {
     expect(endOf(root, "z").layer).toBe(20);
     expect(endOf(root, "y")).toMatchObject({ y: 26, layer: 10 });
   });
+
+  it("never let one button of 24 px cover another", () => {
+    const root = gizmo();
+    const covered: string[] = [];
+
+    for (let turn = -180; turn < 180; turn += 15) {
+      for (const tilt of [0, 5, 15, 30, 45, 60, 85]) {
+        const [azimuth, elevation] = [turn, tilt].map(
+          (degrees) => (degrees * Math.PI) / 180,
+        );
+        placeAxes(root, { azimuth, elevation, zoom: 1 });
+        const [x, y, z] = ["x", "y", "z"].map((axis) => endOf(root, axis));
+        const gaps = [
+          [x, y],
+          [y, z],
+          [x, z],
+        ].map(([a, b]) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)));
+        if (Math.min(...gaps) < 24) covered.push(`${turn}°, ${tilt}° up`);
+      }
+    }
+
+    expect(covered).toEqual([]);
+  });
 });
