@@ -79,7 +79,7 @@ function ComboboxInput({
             variant="ghost"
             asChild
             data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            className="relative group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
             disabled={disabled}
           >
             <ComboboxTrigger aria-label={triggerLabel} />
