@@ -144,6 +144,25 @@ describe("the room of the first screen", () => {
       expect(screen.getByText(side)).toBeTruthy();
   });
 
+  it("keeps a place for its buttons, which work once it is there", async () => {
+    const bring = fetchMock.getMockImplementation()!;
+    let arrive = () => {};
+    const arrival = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    await forgetModels();
+    fetchMock.mockImplementation((url) => arrival.then(() => bring(url)));
+    await openRoom();
+
+    expect(screen.queryByRole("group")).toBeNull();
+    expect(screen.getByRole("group", { hidden: true })).toBeTruthy();
+
+    arrive();
+    await settle();
+
+    expect(screen.getByRole("group")).toBeTruthy();
+  });
+
   it("does not take the piece away that the visitor was faster to pick", async () => {
     await openRoom();
     await browser.play(0.2);

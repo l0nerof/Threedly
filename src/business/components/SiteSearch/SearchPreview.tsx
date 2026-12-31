@@ -72,8 +72,12 @@ function TurningModel({ model, title }: { model: FoundModel; title: string }) {
       stageRef.current.show(object);
       setShown({ source, size: stageRef.current.size });
     };
-    // Without WebGL or the file, the cover just stays a picture.
-    const timer = window.setTimeout(() => show().catch(() => {}), STAY);
+    const timer = window.setTimeout(() => {
+      // A narrow screen has no room for the preview: CSS hides it.
+      if (!hostRef.current?.clientWidth) return;
+      // Without WebGL or the file, the cover just stays a picture.
+      show().catch(() => {});
+    }, STAY);
     return () => {
       isGone = true;
       window.clearTimeout(timer);

@@ -130,6 +130,16 @@ describe("what the search shows beside its results", () => {
     expect(container.querySelectorAll("canvas")).toHaveLength(1);
   });
 
+  it("loads nothing on a narrow screen, where nobody sees it", async () => {
+    await browser.resize(0, 0);
+    const { container } = await open(answerOf({ models: [found("cloud")] }));
+
+    await stay(140);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+
   it("shows the next model on the same stage", async () => {
     fetchMock.mockImplementation(
       async (url) => new Response(gltfFile(url.slice(1).replace(".glb", ""))),

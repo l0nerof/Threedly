@@ -193,7 +193,7 @@ The catalog's own read answers from the in-memory database of `unit/mocks/databa
 - [x] The arrows walk through the results and the field, Enter opens the chosen one or all of them in the catalog, even before the answer
 - [x] An old answer neither replaces a newer one nor can be chosen from with the arrows
 - [x] Nothing found leads on to the categories, and a failure can be tried again
-- [x] The chosen model stands beside the results, first as its cover and then in 3D on one stage for all of them; nothing is loaded for those that are only passed by
+- [x] The chosen model stands beside the results, first as its cover and then in 3D on one stage for all of them; nothing is loaded for those that are only passed by, nor on a phone, where the preview is not shown
 - [x] A chosen category tells how many models it has, a designer their name, and without WebGL the cover stays
 
 ## Catalog Filters and Categories (`catalog-filters-utils.spec.ts`, `category-utils.spec.ts`)
@@ -269,6 +269,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 ## Living Scenes (`hero-scene.spec.tsx`, `living-backgrounds.spec.tsx`, `scene-layout.spec.ts`)
 
 - [x] The room of the home page comes in wires, is rendered in buckets and then shows a piece, unless the visitor was faster to pick one
+- [x] Its buttons have their place from the start, so that nothing below jumps, and work once the room is there
 - [x] A piece is picked in the room or in the row below it, moves over the floor and never leaves it; a hand that shakes a little moves nothing
 - [x] A drag of the floor turns the room, a finger only turns it, and one press puts everything back
 - [x] A new look is taken on bucket by bucket, or at once under reduced motion

@@ -137,8 +137,12 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
             })}
           </ul>
 
-          {scene && (
-            <div className="flex items-center gap-2">
+          {/* It has its place at once: a new row would push the page down. */}
+          {!hasFailed && (
+            <div
+              className="flex items-center gap-2"
+              style={{ visibility: scene ? undefined : "hidden" }}
+            >
               <LookSwitch look={look} onChange={setLook} />
               <Button
                 type="button"
@@ -146,7 +150,7 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
                 size="icon"
                 aria-label={t("reset")}
                 title={t("reset")}
-                onClick={() => scene.reset()}
+                onClick={() => scene?.reset()}
               >
                 <Undo2 aria-hidden />
               </Button>
