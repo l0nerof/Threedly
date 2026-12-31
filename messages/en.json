@@ -1117,5 +1117,8 @@
     "open": "Open the model",
     "turn": "Turn",
     "triangles": "Triangles"
+  },
+  "Toasts": {
+    "label": "Notifications"
   }
 }
