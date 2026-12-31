@@ -24,6 +24,16 @@ export type CatalogFilterValues = {
   formats: CatalogFormatValue[];
 };
 
+/** What the quick view shows of a model beside what its card has. */
+export type QuickViewFacts = Pick<
+  Tables<"models">,
+  "file_size_bytes" | "polygon_count" | "preview_model_path"
+> & {
+  /** Null once the designer's account is gone. */
+  creator: Pick<Tables<"profiles">, "avatar_path" | "id" | "username"> | null;
+};
+
+/** Without the facts where they could not be read. */
 export type CatalogModel = Pick<
   Tables<"models">,
   | "cover_image_path"
@@ -38,18 +48,12 @@ export type CatalogModel = Pick<
   | "slug"
   | "title_en"
   | "title_ua"
-> & {
-  /** The address of its 3D view, for a model that has one. */
-  preview_model_path?: string | null;
-};
+> &
+  Partial<QuickViewFacts>;
 
 /** What the model's own page shows. */
 export type ModelDetails = CatalogModel &
-  Pick<Tables<"models">, "file_size_bytes" | "polygon_count"> & {
-    category: Category;
-    /** Null once the designer's account is gone. */
-    creator: Pick<Tables<"profiles">, "avatar_path" | "id" | "username"> | null;
-  };
+  QuickViewFacts & { category: Category };
 
 export type CatalogModelsResult = {
   models: CatalogModel[];

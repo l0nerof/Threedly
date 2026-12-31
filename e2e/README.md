@@ -236,6 +236,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
 - [x] An empty list leads back to the whole catalog
 - [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
+- [x] The quick view of a model stands in 3D (real WebGL) over the list, gives the focus back to its card and leads on to the model's page
 - [x] A guest's heart leads to the login, which knows the way back to the filtered list
 
 ## Model Page (`model.spec.ts`)
@@ -257,9 +258,10 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Marketplace Access (`marketplace-access.spec.ts`)
 
-Eight registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
+Nine registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
 
 - A guest signs in from a model's page, comes back to it and downloads the model; nothing is counted before that.
+- A quick view in the catalog downloads its model, the toast above it leads to the library, and the quick view there knows the size of the file.
 - Signing out in the header's menu leaves a model's page open for the guest, and a private page to the login.
 - A Free account is led from a Pro model to the plans, with unchanged download history and available quota.
 - Five distinct Free downloads with byte checks and the number that is left after each, a sixth model that waits for the next month, a repeat download allowed at exhausted quota and exactly five history rows.
@@ -339,6 +341,7 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | EN Login         | `/en/login`                                          | `EnLoginPage`         | `locale.spec.ts`           | `[x] Covered`                   |
 | Catalog          | `/ua/catalog`                                        | `CatalogPage`         | `catalog.spec.ts`          | `[x] Covered`                   |
 | Model            | `/ua/catalog/:slug`                                  | `ModelPage`           | `model.spec.ts`            | `[x] Covered`                   |
+| Quick View       | every list of models                                 | `QuickView`           | `catalog.spec.ts`          | `[x] Covered`                   |
 | Publication      | `/ua/profile/uploads/new`, `/ua/profile/uploads/:id` | `PublicationPage`     | `publication.spec.ts`      | `[x] Added; local-write opt-in` |
 
 `CatalogPage` and `DesignersPage` extend `ListPage`: the two lists share their search, group chips, filters and pages.

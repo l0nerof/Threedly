@@ -242,8 +242,7 @@
           "max": "Max"
         },
         "favoriteButton": "Додати в улюблені",
-        "removeFavoriteButton": "Прибрати з улюблених",
-        "previewButton": "Прев’ю"
+        "removeFavoriteButton": "Прибрати з улюблених"
       }
     }
   },
@@ -1074,5 +1073,11 @@
       "description": "Спробуйте інше слово або подивіться за категоріями."
     },
     "error": "Пошук не спрацював"
+  },
+  "QuickView": {
+    "button": "Прев’ю",
+    "open": "Прев’ю: {title}",
+    "close": "Закрити прев’ю",
+    "page": "Відкрити сторінку"
   }
 }

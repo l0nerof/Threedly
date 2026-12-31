@@ -36,6 +36,32 @@ test.describe("marketplace access — isolated local accounts", () => {
     expect((await localMarketplace.readerState()).downloads).toHaveLength(1);
   });
 
+  test("a quick view downloads over the list, and the notice above it leads to the library", async ({
+    catalogPage,
+    localMarketplace,
+    marketplaceAccessPage,
+    modelPage,
+    page,
+    profileLibraryPage,
+    quickView,
+  }) => {
+    const { title_ua: title } = await localMarketplace.createModel(
+      "free",
+      "quick",
+    );
+    await marketplaceAccessPage.login(localMarketplace.reader);
+    await catalogPage.open("?q=E2E access quick");
+    await quickView.open(title);
+    await marketplaceAccessPage.download(4);
+
+    await page
+      .getByRole("button", { name: "Моя бібліотека", exact: true })
+      .click();
+    await profileLibraryPage.expectLoaded();
+    await quickView.open(title);
+    await modelPage.expectFact("Розмір файлу", "1 кБ");
+  });
+
   test("signing out in the header leaves a public page open and a private one to the login", async ({
     headerNav,
     localMarketplace,

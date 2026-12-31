@@ -99,6 +99,6 @@ Sources for hosted warnings: [search_path](https://supabase.com/docs/guides/data
 2. Pause writes for the agreed window; verify the fresh state and backup. Execute only the approved transition to the initial schema, check data/permissions, then correctly record the baseline and apply the remaining migrations.
 3. Verify history, the old profile/avatar/login, Free defaults, protected functions/Storage and advisors. If anything differs, stop before reopening writes.
 4. Deploy a compatible application version with verified env. Check hosted signup/OTP/reset, profile/avatar, catalog, private drafts, publication, downloads, repeat downloads and quotas, and cleanup of test data.
-5. Open beta to friends only after the smoke check. Payments, the 3D viewer, pricing and public Preview buttons remain governed by the current product decisions.
+5. Open beta to friends only after the smoke check. Payments, pricing and 3D previews of creators' own models remain governed by the current product decisions.
 
 A transaction rolls back only its own uncommitted changes. Later migrations already applied, new Auth records or Storage files require a separate recovery plan. Rolling back a Vercel deployment does not roll back the database; do not treat the local forced rollback as a complete production rollback.

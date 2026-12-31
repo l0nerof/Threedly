@@ -4,13 +4,13 @@ import DownloadModelButton from "@/src/business/components/DownloadModelButton";
 import FavoriteModelButton from "@/src/business/components/FavoriteModelButton";
 import ModelCardShell from "@/src/business/components/ModelCardShell";
 import ModelCover from "@/src/business/components/ModelCover";
+import QuickView from "@/src/business/components/QuickView";
 import { DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import type { CatalogModel } from "@/src/business/types/catalog";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
-import { Button } from "@/src/shared/components/Button";
-import { DownloadIcon, ScanEye } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 type ModelCardProps = {
@@ -31,7 +31,6 @@ function ModelCard({
   const locale = useLocale();
   const t = useTranslations("Catalog.resultsArea.modelCard");
   const { title } = localizedModelText(model, locale);
-  const previewLabel = t("previewButton");
 
   return (
     <div className="@container/model-card h-full">
@@ -78,17 +77,10 @@ function ModelCard({
         }
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled
-              aria-label={previewLabel}
-            >
-              <ScanEye className="size-4" aria-hidden />
-              <span className="hidden @2xs/model-card:inline">
-                {previewLabel}
-              </span>
-            </Button>
+            <QuickView
+              model={model}
+              labelClassName="hidden @2xs/model-card:inline"
+            />
             <DownloadModelButton
               modelId={model.id}
               minimumPlan={model.minimum_plan}

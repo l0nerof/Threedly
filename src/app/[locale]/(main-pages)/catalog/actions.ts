@@ -4,6 +4,10 @@ import {
   CATALOG_PAGE_SIZE,
   catalogSortValues,
 } from "@/src/business/constants/catalogConfig";
+import {
+  MODEL_CARD_SELECT,
+  resolveModelCard,
+} from "@/src/business/queries/modelCards";
 import { fetchSearchCategories } from "@/src/business/queries/searchCategories";
 import type {
   CatalogFormatValue,
@@ -13,12 +17,7 @@ import type {
   ModelDetails,
 } from "@/src/business/types/catalog";
 import { modelSearchFilters } from "@/src/business/utils/modelSearch";
-import {
-  resolveModelCoverImageUrl,
-  resolveModelPreviewUrl,
-} from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/server";
-import { resolveAvatarPublicUrl } from "@/src/business/utils/supabase/storage";
 
 const SORT_COLUMN: Record<
   CatalogSortValue,
@@ -35,11 +34,8 @@ const SORT_COLUMN: Record<
 /** PostgREST's answer to a page past the end. */
 const RANGE_NOT_SATISFIABLE = "PGRST103";
 
-const MODEL_LIST_SELECT =
-  "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, preview_model_path, minimum_plan, file_format, download_count, is_featured, published_at";
-
 const MODEL_DETAIL_SELECT =
-  `${MODEL_LIST_SELECT}, file_size_bytes, polygon_count, creator:profiles!models_creator_id_fkey(id, username, avatar_path), category:categories(slug, name_ua, name_en)` as const;
+  `${MODEL_CARD_SELECT}, category:categories(slug, name_ua, name_en)` as const;
 
 type FilterParams = {
   search?: string;
@@ -76,7 +72,7 @@ export async function fetchCatalogModels(
 
   let query = supabase
     .from("models")
-    .select(MODEL_LIST_SELECT, { count: "exact" })
+    .select(MODEL_CARD_SELECT, { count: "exact" })
     .eq("status", "published")
     .range(from, to);
 
@@ -127,12 +123,7 @@ export async function fetchCatalogModels(
   }
 
   return {
-    models:
-      data?.map((model) => ({
-        ...model,
-        cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
-        preview_model_path: resolveModelPreviewUrl(model.preview_model_path),
-      })) ?? [],
+    models: data?.map(resolveModelCard) ?? [],
     page,
     totalCount: count ?? 0,
   };
@@ -154,21 +145,7 @@ export async function fetchModelBySlug(
     throw new Error(error.message);
   }
 
-  if (!data) {
-    return null;
-  }
-
-  return {
-    ...data,
-    cover_image_path: resolveModelCoverImageUrl(data.cover_image_path),
-    preview_model_path: resolveModelPreviewUrl(data.preview_model_path),
-    creator: data.creator
-      ? {
-          ...data.creator,
-          avatar_path: resolveAvatarPublicUrl(data.creator.avatar_path),
-        }
-      : null,
-  };
+  return data && resolveModelCard(data);
 }
 
 export async function fetchCatalogModelsCount({

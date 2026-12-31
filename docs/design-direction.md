@@ -70,6 +70,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - Chips act at once. The drawer behind «Фільтри» waits for its red button, which says how many models the picks leave.
 - Groups and categories without published models are not offered, unless the address already picks them.
 - Under a mouse that stays on a card, its model comes alive in the place of the cover and turns after the pointer (`ModelCover`).
+- «Прев’ю» on a card opens the model over the list (`QuickView`): in 3D where it has a preview file, with its facts, its designer, the same download button and heart as on its page, and the way to that page. The address stays, and closing it leads back to the same card. A toast lies over it and can be pressed without closing it.
 - An empty or failed list shows a clay figure, says what happened and offers a way on. When the pressed control goes away with its filter or message, the focus moves to the list.
 
 ## Designers
@@ -148,4 +149,4 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 The redesign changes how pages look, not these decisions from `docs/mvp-status.md`:
 
 - Pricing and payment texts and CTAs stay unchanged.
-- One cover per model for the beta. The interactive 3D viewer is future work, and the disabled public Preview buttons stay.
+- One cover per model for the beta. Only the demo's models have a preview file for the 3D view: creators cannot add one until the database and Storage can keep it.

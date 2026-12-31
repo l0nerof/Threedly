@@ -242,8 +242,7 @@
           "max": "Max"
         },
         "favoriteButton": "Add to favorites",
-        "removeFavoriteButton": "Remove from favorites",
-        "previewButton": "Preview"
+        "removeFavoriteButton": "Remove from favorites"
       }
     }
   },
@@ -1074,5 +1073,11 @@
       "description": "Try another word or look through the categories."
     },
     "error": "The search did not work"
+  },
+  "QuickView": {
+    "button": "Preview",
+    "open": "Preview: {title}",
+    "close": "Close the preview",
+    "page": "Open the page"
   }
 }

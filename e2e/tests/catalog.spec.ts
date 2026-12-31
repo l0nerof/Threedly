@@ -113,6 +113,31 @@ test.describe("catalog", () => {
     await catalogPage.expectNoLiveCover();
   });
 
+  test("a quick view stands in 3D over the list and leads on to the model's page", async ({
+    catalogPage,
+    modelPage,
+    page,
+    quickView,
+  }) => {
+    const title = "Curved Studio Sofa";
+    await catalogPage.open("?category=sofas");
+    await catalogPage.expectLoaded("Дивани");
+
+    await quickView.open(title);
+    await expect(modelPage.stage.locator("canvas")).toBeVisible();
+    await modelPage.expectFact("Формат", "GLB");
+    await modelPage.expectFact("Полігони", "84 000");
+
+    await page.keyboard.press("Escape");
+    await quickView.expectClosed();
+    await expect(quickView.opener(title)).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await quickView.pageLink.click();
+    await modelPage.expectLoaded(title);
+    await quickView.expectClosed();
+  });
+
   test("a guest's heart leads to the login, which knows the way back", async ({
     catalogPage,
     loginPage,
