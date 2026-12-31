@@ -19,6 +19,7 @@ import {
   within,
 } from "../fixtures";
 import {
+  UrlFiltersRouter,
   urlFiltersNavigation as navigation,
   resetUrlFiltersNavigation,
 } from "../mocks/url-filters";
@@ -102,7 +103,9 @@ function renderDesigners(search = "", locale = LocaleCode.English) {
         locale={locale}
         messages={locale === LocaleCode.Ukrainian ? ua : en}
       >
-        <DesignersShell categoryGroups={categoryGroups} />
+        <UrlFiltersRouter>
+          <DesignersShell categoryGroups={categoryGroups} />
+        </UrlFiltersRouter>
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -176,6 +179,20 @@ describe("DesignersShell", () => {
       ["Furniture", "/en/designers?q=anna&levels=pro&groups=furniture"],
       ["Decor", "/en/designers?q=anna&levels=pro&groups=decor"],
     ]);
+  });
+
+  it("narrows the list to a group without a request for the page", () => {
+    renderDesigners("q=anna&groups=furniture&page=2");
+    const groups = within(
+      screen.getByRole("navigation", { name: "Category groups" }),
+    );
+
+    fireEvent.click(groups.getByRole("link", { name: "Decor" }));
+    expect(openedParams()).toEqual({ q: "anna", groups: "decor" });
+
+    fireEvent.click(groups.getByRole("link", { name: "All" }));
+    expect(openedParams()).toEqual({ q: "anna" });
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 
   it("clears the search at once", () => {

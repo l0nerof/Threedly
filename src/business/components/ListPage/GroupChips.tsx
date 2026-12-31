@@ -8,14 +8,20 @@ type GroupChipProps = {
   children: ReactNode;
   href: string;
   isCurrent: boolean;
+  onPick: () => void;
 };
 
-function GroupChip({ children, href, isCurrent }: GroupChipProps) {
+function GroupChip({ children, href, isCurrent, onPick }: GroupChipProps) {
   return (
     <li className="shrink-0">
       <Link
         href={href}
-        scroll={false}
+        prefetch={false}
+        // The list asks for what it shows by itself, so the page stays.
+        onNavigate={(event) => {
+          event.preventDefault();
+          onPick();
+        }}
         aria-current={isCurrent ? "true" : undefined}
         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-[current]:border-primary aria-[current]:text-foreground relative flex h-11 items-center border-b-2 border-transparent px-1 text-sm font-medium whitespace-nowrap transition-colors outline-none after:absolute after:-inset-x-2.5 after:inset-y-0 focus-visible:rounded-md focus-visible:ring-3"
       >
@@ -33,6 +39,7 @@ type GroupChipsProps = {
   isWhole: boolean;
   /** Null for every group. */
   hrefFor: (group: string | null) => string;
+  onPick: (group: string | null) => void;
 };
 
 /** The category groups as links that narrow the list to one of them. */
@@ -41,6 +48,7 @@ export function GroupChips({
   current,
   isWhole,
   hrefFor,
+  onPick,
 }: GroupChipsProps) {
   const t = useTranslations("List");
   const listRef = useRef<HTMLUListElement>(null);
@@ -52,7 +60,11 @@ export function GroupChips({
         ref={listRef}
         className="relative -mb-px flex gap-5 overflow-x-auto px-4 [scrollbar-width:none] motion-safe:scroll-smooth md:px-0"
       >
-        <GroupChip href={hrefFor(null)} isCurrent={isWhole}>
+        <GroupChip
+          href={hrefFor(null)}
+          isCurrent={isWhole}
+          onPick={() => onPick(null)}
+        >
           {t("allGroups")}
         </GroupChip>
         {groups.map(({ label, value }) => (
@@ -60,6 +72,7 @@ export function GroupChips({
             key={value}
             href={hrefFor(value)}
             isCurrent={current.includes(value)}
+            onPick={() => onPick(value)}
           >
             {label}
           </GroupChip>

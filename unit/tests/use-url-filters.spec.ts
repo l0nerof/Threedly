@@ -98,6 +98,15 @@ describe("URL search filters", () => {
     ]);
   });
 
+  it("opens nothing for filters that are on already", () => {
+    resetUrlFiltersNavigation("plans=pro,max");
+    const { result } = renderHook(() => useUrlFilters());
+
+    act(() => result.current.applyFilter({ plans: "pro,max" }));
+
+    expect(navigation.pushState).not.toHaveBeenCalled();
+  });
+
   it("turns pages with the filters kept, and leaves the first one unnumbered", () => {
     resetUrlFiltersNavigation("q=chair&plans=pro&page=2");
     const { result } = renderHook(() => useUrlFilters());

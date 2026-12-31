@@ -128,6 +128,7 @@ function DesignersShell({ categoryGroups }: DesignersShellProps) {
             current={filters.groups}
             isWhole={filters.groups.length === 0}
             hrefFor={hrefFor}
+            onPick={(group) => applyFilter({ groups: group })}
           />
         )}
 
