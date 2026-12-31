@@ -65,6 +65,10 @@ test.describe("email auth — real local mail", () => {
       await expect(login.formAlerts).toContainText(
         "Підтвердіть email перед входом.",
       );
+      await login.enterCodeLink.click();
+      const code = new VerifyEmailPage(guest);
+      await expect(code.codeInput).toBeFocused();
+      await expect(code.resendButton).toBeEnabled();
       await guest.goto("/ua/profile");
       await expect(guest).toHaveURL(/\/ua\/login\?next=%2Fprofile$/);
     } finally {

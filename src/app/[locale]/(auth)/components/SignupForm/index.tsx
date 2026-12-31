@@ -1,7 +1,7 @@
 "use client";
 
 import { signupWithEmailPassword } from "@/src/app/[locale]/(auth)/signup/actions";
-import ClayNote from "@/src/business/components/ClayNote";
+import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
 import { signupSchema } from "@/src/business/schemas/signup";
 import type { SignupFormValues } from "@/src/business/types/signup";
 import { authHref } from "@/src/business/utils/returnPath";
@@ -32,6 +32,7 @@ function SignupForm({ next }: SignupFormProps) {
   const locale = useLocale();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [knownEmail, setKnownEmail] = useState<string | null>(null);
   const [usernameServerError, setUsernameServerError] = useState<string | null>(
     null,
   );
@@ -49,6 +50,7 @@ function SignupForm({ next }: SignupFormProps) {
 
   const onSubmit = async (values: SignupFormValues) => {
     setServerError(null);
+    setKnownEmail(null);
     setUsernameServerError(null);
     const normalizedUsername = values.username.trim().toLowerCase();
 
@@ -71,6 +73,7 @@ function SignupForm({ next }: SignupFormProps) {
         return;
       }
 
+      if (result.error === "alreadyRegistered") setKnownEmail(values.email);
       setServerError(resolveServerError(result.error));
       return;
     }
@@ -195,7 +198,19 @@ function SignupForm({ next }: SignupFormProps) {
         </Field>
       </FieldGroup>
 
-      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
+      {serverError && (
+        <ClayNote tone="error">
+          {serverError}{" "}
+          {knownEmail && (
+            <Link
+              href={authHref("/login", { email: knownEmail, next })}
+              className={NOTE_LINK}
+            >
+              {t("logInWithEmail")}
+            </Link>
+          )}
+        </ClayNote>
+      )}
 
       <Button
         type="submit"

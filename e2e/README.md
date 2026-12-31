@@ -141,7 +141,7 @@ The live figure needs WebGL, which a test browser may lack. The page works witho
 
 Eight scenarios exercise real local Auth mail through Mailpit and the application. They require the local-write opt-in, `auth.email.enable_confirmations = true`, the checked-in confirmation template, and a restarted local stack. The shared status reader accepts only the local API on port 54321 and Mailpit on 54324. No mail, SDK, browser, network or timer behavior is mocked.
 
-- Signup from a model's page sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission, and leads back to the model.
+- Signup from a model's page sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. Login leads such an account to the code's page, where a new code can be asked for at once. The last digit sends the code. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission, and leads back to the model.
 - A used signup code cannot establish a session in another browser context.
 - Resend is disabled during the real 60-second cooldown. A subsequent received message contains a working code and the button enters cooldown again. The test waits for the button state, without overriding time.
 - Verification without an email cannot submit or resend; a direct reset route without a session shows the invalid-link state.

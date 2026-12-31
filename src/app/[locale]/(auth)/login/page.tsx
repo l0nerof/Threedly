@@ -8,7 +8,11 @@ import LoginForm from "../components/LoginForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string | string[]; reset?: string }>;
+  searchParams: Promise<{
+    email?: string;
+    next?: string | string[];
+    reset?: string;
+  }>;
 };
 
 export const generateMetadata = pageTitle("Auth.login");
@@ -33,6 +37,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
       link={{ href: authHref("/signup", { next }), label: t("link") }}
     >
       <LoginForm
+        email={query.email}
         next={next}
         successMessage={
           query.reset === "success"

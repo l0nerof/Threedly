@@ -34,7 +34,7 @@ export function readReturnPath(
 /** The address of an auth page that knows where to lead back to, and the email. */
 export function authHref(
   page: AuthPage,
-  query: { email?: string | null; next?: string | null },
+  query: { email?: string | null; from?: "login"; next?: string | null },
 ) {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(query)) {

@@ -8,6 +8,7 @@ export class LoginPage extends BasePage {
   readonly submitButton: Locator;
   readonly togglePasswordButton: Locator;
   readonly forgotPasswordLink: Locator;
+  readonly enterCodeLink: Locator;
   readonly signupLink: Locator;
   readonly formAlerts: Locator;
 
@@ -27,6 +28,7 @@ export class LoginPage extends BasePage {
     this.forgotPasswordLink = page.getByRole("link", {
       name: /забули пароль/i,
     });
+    this.enterCodeLink = page.getByRole("link", { name: "Ввести код з листа" });
     this.signupLink = page.getByRole("link", { name: /зареєструватися/i });
     this.formAlerts = page.locator("form").getByRole("alert");
   }
@@ -182,18 +184,16 @@ export class VerifyEmailPage extends BasePage {
     await expect(this.codeInput).toBeVisible();
   }
 
+  /** The last digit sends the code. */
   async submitCode(code: string) {
     await this.codeInput.fill("");
     await expect(this.submitButton).toBeDisabled();
     await this.codeInput.fill(code);
-    await expect(this.codeInput).toHaveValue(code);
-    await expect(this.submitButton).toBeEnabled();
-    await this.submitButton.click();
   }
 
   async expectRejected() {
     await expect(this.formAlerts).toContainText(
-      /Код підтвердження недійсний\.|Термін дії коду підтвердження минув\./,
+      "Код не підійшов або вже не діє. Перевірте його чи надішліть новий.",
     );
     await expect(this.submitButton).toBeEnabled();
   }

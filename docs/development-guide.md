@@ -99,7 +99,7 @@ The generated `review-bootstrap.sql` is for local review, not direct production 
 
 Email confirmation is enabled locally. A real signup sends a six-digit code using `supabase/templates/confirmation.html`; enter it on the application's verification page. Existing seeded demo and isolated admin-created test accounts are explicitly confirmed, so their normal login does not require a new code.
 
-Mailpit captures local Auth mail at `http://127.0.0.1:54324`. The container retains the historical `supabase_inbucket_threedly` name, but its API is Mailpit v1. Local settings allow both UA/EN verification and password-reset destinations on localhost/127.0.0.1. The local email allowance is 100 per hour for repeated tests; OTPs remain six digits with a one-hour expiry. Resend uses a 60-second deadline, recalculates on focus/visibility and starts a new deadline only after a successful resend; delayed browser callbacks do not extend it.
+Mailpit captures local Auth mail at `http://127.0.0.1:54324`. The container retains the historical `supabase_inbucket_threedly` name, but its API is Mailpit v1. Local settings allow both UA/EN verification and password-reset destinations on localhost/127.0.0.1. The local email allowance is 100 per hour for repeated tests; OTPs remain six digits with a one-hour expiry. The last digit sends the code by itself. Resend uses a 60-second deadline, except for those who come from login (`from=login`) and were not sent a code just now; it recalculates on focus/visibility and starts a new deadline only after a successful resend; delayed browser callbacks do not extend it.
 
 After changing Auth configuration or the email template, restart this local stack while retaining its data:
 

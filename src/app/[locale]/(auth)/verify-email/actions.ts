@@ -48,7 +48,10 @@ const resolveOtpErrorCode = (message?: string): ActionResult["error"] => {
     return "invalidCode";
   }
 
-  if (normalizedMessage.includes("rate limit")) {
+  if (
+    normalizedMessage.includes("rate limit") ||
+    normalizedMessage.includes("for security purposes")
+  ) {
     return "rateLimit";
   }
 

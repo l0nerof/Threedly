@@ -8,7 +8,11 @@ import VerifyEmailForm from "../components/VerifyEmailForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ email?: string; next?: string | string[] }>;
+  searchParams: Promise<{
+    email?: string;
+    from?: string;
+    next?: string | string[];
+  }>;
 };
 
 export const generateMetadata = pageTitle("Auth.verifyEmail");
@@ -32,7 +36,11 @@ export default async function VerifyEmailPage({ params, searchParams }: Props) {
       description={t("description")}
       link={{ href: authHref("/signup", { next }), label: t("backToSignup") }}
     >
-      <VerifyEmailForm initialEmail={query.email ?? ""} next={next} />
+      <VerifyEmailForm
+        initialEmail={query.email ?? ""}
+        isCodeSent={query.from !== "login"}
+        next={next}
+      />
     </AuthPage>
   );
 }

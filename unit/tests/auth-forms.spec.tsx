@@ -69,6 +69,8 @@ beforeEach(() => {
   actions.logIn.mockReset().mockResolvedValue({ ok: false, error: "generic" });
   actions.signUp.mockReset().mockResolvedValue({ ok: false, error: "generic" });
   actions.sendLink.mockReset().mockResolvedValue({ ok: true });
+  // The code's input asks what lies over it, and jsdom has no layout.
+  document.elementFromPoint = () => null;
   vi.stubGlobal(
     "ResizeObserver",
     class implements ResizeObserver {
@@ -265,6 +267,63 @@ describe("the way back to the page that a guest came from", () => {
   });
 });
 
+describe("a way on from an error", () => {
+  it("leads from login to the code for an email that is not confirmed yet", async () => {
+    actions.logIn.mockResolvedValue({ ok: false, error: "emailNotConfirmed" });
+    render(page(<LoginForm next="/pricing" />));
+    typeInto("Email", "anna@example.com");
+    typeInto("Пароль", "Password123");
+    send(ua.Auth.login.submit);
+
+    const link = await screen.findByRole("link", {
+      name: "Ввести код з листа",
+    });
+    expect(link.closest('[role="alert"]')?.textContent).toBe(
+      "Підтвердіть email перед входом. Ввести код з листа",
+    );
+    expect(link.getAttribute("href")).toBe(
+      "/ua/verify-email?email=anna%40example.com&from=login&next=%2Fpricing",
+    );
+
+    actions.logIn.mockResolvedValue({ ok: false, error: "invalidCredentials" });
+    send(ua.Auth.login.submit);
+    await screen.findByText("Невірний email або пароль.");
+    expect(
+      screen.queryByRole("link", { name: "Ввести код з листа" }),
+    ).toBeNull();
+  });
+
+  it("leads from signup to login with the email that has an account", async () => {
+    actions.signUp.mockResolvedValue({ ok: false, error: "alreadyRegistered" });
+    render(page(<SignupForm next="/pricing" />));
+    typeInto(ua.Auth.signup.usernameLabel, "anna_studio");
+    typeInto("Email", "anna@example.com");
+    typeInto("Пароль", "Password123");
+    send(ua.Auth.signup.submit);
+
+    const link = await screen.findByRole("link", { name: "Увійти з ним" });
+    expect(link.getAttribute("href")).toBe(
+      "/ua/login?email=anna%40example.com&next=%2Fpricing",
+    );
+  });
+
+  it("leaves only the password to type when the email is known", async () => {
+    render(page(<LoginForm email="anna@example.com" />));
+    const password = screen.getByLabelText("Пароль");
+    expect(document.activeElement).toBe(password);
+
+    typeInto("Пароль", "Password123");
+    send(ua.Auth.login.submit);
+    await waitFor(() =>
+      expect(actions.logIn).toHaveBeenCalledWith({
+        email: "anna@example.com",
+        password: "Password123",
+        locale: "ua",
+      }),
+    );
+  });
+});
+
 describe("the form for the code from the email", () => {
   it("does not stay busy when the server cannot be reached", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -275,7 +334,6 @@ describe("the form for the code from the email", () => {
     fireEvent.change(screen.getByLabelText("Одноразовий код"), {
       target: { value: "123456" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Підтвердити код" }));
 
     await screen.findByText("Не вдалося підтвердити код. Спробуйте ще раз.");
     expect(

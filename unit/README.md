@@ -23,7 +23,7 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 - Resend stays disabled before 60 seconds and becomes available at the deadline.
 - A single delayed timer callback uses elapsed time instead of requiring all missed callbacks.
 - Focus and visibility changes refresh the remaining time immediately; partial seconds round up without enabling early.
-- A successful resend starts its new 60 seconds after the response, prevents duplicate pending clicks and preserves the typed OTP.
+- A successful resend starts its new 60 seconds after the response, prevents duplicate pending clicks and empties the field for the new OTP.
 - A failed resend displays feedback, keeps the expired cooldown available and permits retry.
 - Missing email remains blocked after the deadline.
 - Unmount removes the interval and focus/visibility subscriptions.
@@ -39,6 +39,10 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 - [x] The form for the code from the email does not stay busy then either, whether the code is checked or asked for again
 
 - [x] Signing in goes on to the page that a guest came from, and signing up passes it to the form for the code
+- [x] An error shows the way on: from login to the code for an email that is not confirmed, from signup to login with the email that has an account
+- [x] With a known email only the password is left to type
+- [x] The last digit of the code sends it, once; a wrong code stays to be corrected, and a new one gets an empty field (`verify-email-form.spec.tsx`)
+- [x] Those who come from login can ask for a new code at once (`verify-email-form.spec.tsx`)
 
 For the first check the forms are rendered to HTML, typed into and only then brought to life, as on a slow connection. Only the server actions, toasts, Next's routing, the clock and `ResizeObserver` are controlled.
 
