@@ -1,24 +1,18 @@
 "use client";
 
+import ClayNote from "@/src/business/components/ClayNote";
 import { resetPasswordSchema } from "@/src/business/schemas/resetPassword";
 import type { ResetPasswordFormValues } from "@/src/business/types/resetPassword";
 import { createClient } from "@/src/business/utils/supabase/client";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/src/shared/components/Field";
-import { Input } from "@/src/shared/components/Input";
+import { FieldGroup } from "@/src/shared/components/Field";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthField from "../AuthField";
 
 type RecoveryState = "loading" | "ready" | "invalid";
 
@@ -33,9 +27,6 @@ function ResetPasswordForm() {
   const router = useRouter();
   const [recoveryState, setRecoveryState] = useState<RecoveryState>("loading");
   const [serverError, setServerError] = useState<string | null>(null);
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false);
 
   const {
     register,
@@ -45,7 +36,6 @@ function ResetPasswordForm() {
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues,
-    mode: "onBlur",
   });
 
   useEffect(() => {
@@ -140,121 +130,59 @@ function ResetPasswordForm() {
   };
 
   if (recoveryState === "loading") {
-    return <p className="text-muted-foreground text-sm">{t("checking")}</p>;
+    return (
+      <p role="status" className="text-muted-foreground">
+        {t("checking")}
+      </p>
+    );
   }
 
   if (recoveryState === "invalid") {
     return (
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-red-600 dark:text-red-500">
-          {t("errors.invalidRecoveryState")}
-        </p>
-        <Link
-          href="/forgot-password"
-          className="text-primary text-sm underline underline-offset-4"
-        >
-          {t("requestNewLink")}
-        </Link>
+      <div className="flex flex-col gap-6">
+        <ClayNote tone="error">{t("errors.invalidRecoveryState")}</ClayNote>
+        <Button asChild size="lg">
+          <Link href="/forgot-password">{t("requestNewLink")}</Link>
+        </Button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="password">{t("passwordLabel")}</FieldLabel>
-          <FieldContent>
-            <div className="relative">
-              <Input
-                id="password"
-                type={isPasswordVisible ? "text" : "password"}
-                autoComplete="new-password"
-                placeholder={t("passwordPlaceholder")}
-                className="bg-muted/40 border-border/60 pr-10"
-                aria-invalid={!!errors.password}
-                {...register("password")}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1 -translate-y-1/2"
-                onClick={() => setIsPasswordVisible((prev) => !prev)}
-                aria-label={
-                  isPasswordVisible
-                    ? t("hidePasswordButton")
-                    : t("showPasswordButton")
-                }
-              >
-                {isPasswordVisible ? <EyeOff /> : <Eye />}
-              </Button>
-            </div>
-            <FieldError
-              errors={
-                errors.password
-                  ? [
-                      {
-                        ...errors.password,
-                        message: resolveErrorMessage(errors.password.message),
-                      },
-                    ]
-                  : []
-              }
-            />
-          </FieldContent>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="confirmPassword">
-            {t("confirmPasswordLabel")}
-          </FieldLabel>
-          <FieldContent>
-            <div className="relative">
-              <Input
-                id="confirmPassword"
-                type={isConfirmPasswordVisible ? "text" : "password"}
-                autoComplete="new-password"
-                placeholder={t("confirmPasswordPlaceholder")}
-                className="bg-muted/40 border-border/60 pr-10"
-                aria-invalid={!!errors.confirmPassword}
-                {...register("confirmPassword")}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1 -translate-y-1/2"
-                onClick={() => setIsConfirmPasswordVisible((prev) => !prev)}
-                aria-label={
-                  isConfirmPasswordVisible
-                    ? t("hidePasswordButton")
-                    : t("showPasswordButton")
-                }
-              >
-                {isConfirmPasswordVisible ? <EyeOff /> : <Eye />}
-              </Button>
-            </div>
-            <FieldError
-              errors={
-                errors.confirmPassword
-                  ? [
-                      {
-                        ...errors.confirmPassword,
-                        message: resolveErrorMessage(
-                          errors.confirmPassword.message,
-                        ),
-                      },
-                    ]
-                  : []
-              }
-            />
-          </FieldContent>
-        </Field>
+    <form
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-6"
+    >
+      <FieldGroup className="gap-5">
+        <AuthField
+          id="password"
+          type="password"
+          label={t("passwordLabel")}
+          autoComplete="new-password"
+          placeholder={t("passwordPlaceholder")}
+          error={resolveErrorMessage(errors.password?.message)}
+          {...register("password")}
+        />
+        <AuthField
+          id="confirmPassword"
+          type="password"
+          label={t("confirmPasswordLabel")}
+          autoComplete="new-password"
+          placeholder={t("confirmPasswordPlaceholder")}
+          error={resolveErrorMessage(errors.confirmPassword?.message)}
+          {...register("confirmPassword")}
+        />
       </FieldGroup>
 
-      <FieldError errors={serverError ? [{ message: serverError }] : []} />
+      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? t("submitting") : t("submit")}
       </Button>
     </form>

@@ -10,7 +10,6 @@
 - `Supabase`
 - `next-intl`
 - `motion`
-- `gsap`
 - `three`
 - `zod`
 
@@ -185,6 +184,8 @@ Existing forms use:
 - server actions for auth/profile flows
 
 When extending forms, keep validation logic explicit and colocated with the relevant business flow.
+
+A server action rejects when its server cannot be reached, as without a network. Call it from a form through `settleAction` (`src/business/utils`), which turns that into the action's own `generic` error, so the form says what happened and its button works again.
 
 ## Supabase Notes
 

@@ -31,7 +31,7 @@ The exact commercial rules can evolve, but this is the current business framing 
 - `shadcn/ui`
 - `Supabase` for auth and application data
 - `next-intl` for localization
-- `motion` and `gsap` for animation
+- `motion` for animation
 - `three` for the clay figures on the home page and future 3D interactions
 - `zod`, `react-hook-form`, `lucide-react`
 

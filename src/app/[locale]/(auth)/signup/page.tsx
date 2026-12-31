@@ -1,14 +1,15 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Link } from "@/src/i18n/routing";
-import { Download, Search, Upload } from "lucide-react";
+import { pageTitle } from "@/src/business/utils/pageTitle";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import AuthCard from "../components/AuthCard";
+import AuthPage from "../components/AuthPage";
 import SignupForm from "../components/SignupForm";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+export const generateMetadata = pageTitle("Auth.signup");
 
 export default async function SignupPage({ params }: Props) {
   const { locale } = await params;
@@ -20,34 +21,14 @@ export default async function SignupPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations("Auth.signup");
-  const valueBulletsT = await getTranslations("Auth.valueBullets");
 
   return (
-    <AuthCard
+    <AuthPage
       title={t("title")}
-      description={
-        <>
-          {t("description")}{" "}
-          <Link
-            href="/login"
-            className="text-primary hover:text-primary/80 underline underline-offset-4 transition-colors duration-300"
-          >
-            {t("link")}
-          </Link>
-        </>
-      }
-      valueBullets={[
-        { icon: Search, label: valueBulletsT("catalog") },
-        { icon: Download, label: valueBulletsT("formats") },
-        {
-          icon: Upload,
-          label: valueBulletsT("publish"),
-          isBeta: true,
-          betaLabel: valueBulletsT("beta"),
-        },
-      ]}
+      description={t("description")}
+      link={{ href: "/login", label: t("link") }}
     >
       <SignupForm />
-    </AuthCard>
+    </AuthPage>
   );
 }

@@ -13,10 +13,12 @@ export class LoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.locator('[data-slot="card-title"]', {
-      hasText: /з поверненням/i,
+    this.heading = page.getByRole("heading", {
+      level: 1,
+      name: "З поверненням",
+      exact: true,
     });
-    this.emailInput = page.getByLabel(/^(email адреса|email address)$/i);
+    this.emailInput = page.getByLabel("Email", { exact: true });
     this.passwordInput = page.getByLabel(/^(пароль|password)$/i);
     this.submitButton = page.getByRole("button", { name: /увійти/i });
     this.togglePasswordButton = page.getByRole("button", {
@@ -62,11 +64,13 @@ export class SignupPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.locator('[data-slot="card-title"]', {
-      hasText: /створити акаунт/i,
+    this.heading = page.getByRole("heading", {
+      level: 1,
+      name: "Створити акаунт",
+      exact: true,
     });
     this.usernameInput = page.getByLabel(/username/i);
-    this.emailInput = page.getByLabel(/^(email адреса|email address)$/i);
+    this.emailInput = page.getByLabel("Email", { exact: true });
     this.passwordInput = page.getByLabel(/^(пароль|password)$/i);
     this.termsCheckbox = page.getByRole("checkbox");
     this.submitButton = page.getByRole("button", { name: /створити акаунт/i });
@@ -112,10 +116,12 @@ export class ForgotPasswordPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.locator('[data-slot="card-title"]', {
-      hasText: /відновлення пароля/i,
+    this.heading = page.getByRole("heading", {
+      level: 1,
+      name: "Відновлення пароля",
+      exact: true,
     });
-    this.emailInput = page.getByLabel(/^(email адреса|email address)$/i);
+    this.emailInput = page.getByLabel("Email", { exact: true });
     this.submitButton = page.getByRole("button", { name: /надіслати лист/i });
     this.backToLoginLink = page.getByRole("link", {
       name: /повернутися до входу/i,

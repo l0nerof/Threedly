@@ -827,39 +827,18 @@
     }
   },
   "Auth": {
-    "visual": {
-      "eyebrow": "Threedly account",
-      "title": "Step into a space where catalog, library, and profile work together",
-      "description": "Sign in to save models, return to your library, and manage your profile inside one workspace.",
-      "cards": {
-        "one": {
-          "label": "Catalog",
-          "value": "Fast access to models and curated selections from the first session."
-        },
-        "two": {
-          "label": "Library",
-          "value": "Saved selections and chosen models in one personal space."
-        },
-        "three": {
-          "label": "Profile",
-          "value": "The foundation for account settings, presence, and future creator workflows."
-        }
-      }
-    },
     "login": {
       "title": "Welcome back",
       "description": "Don’t have an account?",
       "link": "Sign up",
       "forgotPassword": "Forgot password?",
       "passwordResetSuccessMessage": "Password updated. Sign in using your new password.",
-      "emailLabel": "Email address",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Enter your password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "passwordMinLength": "Password must be at least 8 characters.",
         "invalidCredentials": "Invalid email or password.",
@@ -872,13 +851,13 @@
       "title": "Reset your password",
       "description": "Enter your email to receive a password reset link.",
       "backToLogin": "Back to login",
-      "emailLabel": "Email address",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "submit": "Send reset email",
-      "submitting": "Sending...",
+      "submitting": "Sending…",
       "success": "If an account exists for this email address, the password reset link has been sent.",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to send the password reset email. Please try again."
@@ -886,18 +865,16 @@
     },
     "resetPassword": {
       "title": "Set a new password",
-      "description": "Choose a new password after opening the email link.",
+      "description": "Choose a new password of at least 8 characters.",
       "backToLogin": "Back to login",
       "requestNewLink": "Request a new link",
-      "checking": "Checking your recovery link...",
+      "checking": "Checking your recovery link…",
       "passwordLabel": "New password",
       "passwordPlaceholder": "Enter a new password",
       "confirmPasswordLabel": "Confirm new password",
       "confirmPasswordPlaceholder": "Repeat the new password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
       "submit": "Save new password",
-      "submitting": "Saving...",
+      "submitting": "Saving…",
       "errors": {
         "passwordMinLength": "Password must be at least 8 characters.",
         "confirmPasswordRequired": "Please confirm your password.",
@@ -913,20 +890,19 @@
       "link": "Log in",
       "usernameLabel": "Username",
       "usernamePlaceholder": "your_username",
-      "usernameHint": "Use 3-20 lowercase letters, numbers, or underscores (example: john_3d).",
-      "emailLabel": "Email address",
+      "usernameHint": "Use 3–20 lowercase letters, numbers, or underscores (example: john_3d).",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Create a password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
+      "passwordHint": "At least 8 characters.",
       "termsPrefix": "I agree to the",
       "termsLink": "Terms & Conditions",
       "errors": {
-        "usernameRequired": "Username is required.",
-        "usernameInvalid": "Username must match: 3-20 chars, lowercase letters, numbers, or underscore.",
+        "usernameRequired": "Enter a username.",
+        "usernameInvalid": "Username must match: 3–20 chars, lowercase letters, numbers, or underscore.",
         "usernameTaken": "Username is already taken.",
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "passwordMinLength": "Password must be at least 8 characters.",
         "termsRequired": "You must accept the terms.",
@@ -943,13 +919,13 @@
       "otpLabel": "One-time code",
       "otpHint": "Enter the 6-digit code from your email message.",
       "submit": "Verify code",
-      "verifying": "Verifying...",
+      "verifying": "Verifying…",
       "resend": "Resend code",
-      "resending": "Sending...",
+      "resending": "Sending…",
       "resendCountdown": "Resend in {seconds}s",
       "resentSuccess": "A new code has been sent to your email.",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "requiredFields": "Email and code are required.",
         "missingEmailContext": "Email context is missing. Please sign up again.",
         "invalidCode": "The verification code is invalid.",
@@ -958,11 +934,14 @@
         "generic": "Unable to verify code. Please try again."
       }
     },
-    "valueBullets": {
-      "catalog": "Instant access to catalog",
-      "formats": "Download in common formats",
-      "publish": "Upload your models",
-      "beta": "beta"
+    "backHome": "Back to home",
+    "slab": {
+      "title": "The workshop is open",
+      "description": "With an account you can download models, save your favorites and follow designers."
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
     }
   },
   "Errors": {

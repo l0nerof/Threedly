@@ -54,8 +54,10 @@ export class EnLoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.locator('[data-slot="card-title"]', {
-      hasText: /welcome back/i,
+    this.heading = page.getByRole("heading", {
+      level: 1,
+      name: "Welcome back",
+      exact: true,
     });
     this.submitButton = page.getByRole("button", { name: /log in/i });
   }

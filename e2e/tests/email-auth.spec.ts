@@ -227,9 +227,7 @@ test.describe("email auth — real local mail", () => {
   }) => {
     await fixture.createConfirmedAccount();
     await page.goto("/en/forgot-password");
-    await page
-      .getByLabel("Email address", { exact: true })
-      .fill(fixture.account.email);
+    await page.getByLabel("Email", { exact: true }).fill(fixture.account.email);
     await page
       .getByRole("button", { name: "Send reset email", exact: true })
       .click();
@@ -259,9 +257,7 @@ test.describe("email auth — real local mail", () => {
         exact: true,
       }),
     ).toBeVisible();
-    await page
-      .getByLabel("Email address", { exact: true })
-      .fill(fixture.account.email);
+    await page.getByLabel("Email", { exact: true }).fill(fixture.account.email);
     await page
       .getByLabel("Password", { exact: true })
       .fill(fixture.account.nextPassword);

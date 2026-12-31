@@ -827,39 +827,18 @@
     }
   },
   "Auth": {
-    "visual": {
-      "eyebrow": "Акаунт Threedly",
-      "title": "Увійдіть у простір, де каталог, бібліотека і профіль працюють як єдине ціле",
-      "description": "Увійдіть, щоб зберігати моделі, повертатися до своєї бібліотеки й керувати профілем в одному робочому просторі.",
-      "cards": {
-        "one": {
-          "label": "Каталог",
-          "value": "Швидкий доступ до моделей і підбірок з першого входу."
-        },
-        "two": {
-          "label": "Бібліотека",
-          "value": "Збережені позиції й обрані моделі в одному особистому просторі."
-        },
-        "three": {
-          "label": "Профіль",
-          "value": "Основа для присутності, налаштувань і подальшого creator-напрямку."
-        }
-      }
-    },
     "login": {
       "title": "З поверненням",
       "description": "Ще немає акаунта?",
       "link": "Зареєструватися",
       "forgotPassword": "Забули пароль?",
       "passwordResetSuccessMessage": "Пароль змінено. Увійдіть, використовуючи новий пароль.",
-      "emailLabel": "Email адреса",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Пароль",
       "passwordPlaceholder": "Введіть пароль",
-      "showPasswordButton": "Показати пароль",
-      "hidePasswordButton": "Приховати пароль",
       "errors": {
-        "emailRequired": "Email є обовʼязковим.",
+        "emailRequired": "Введіть email.",
         "emailInvalid": "Введіть коректний email.",
         "passwordMinLength": "Пароль має містити щонайменше 8 символів.",
         "invalidCredentials": "Невірний email або пароль.",
@@ -872,13 +851,13 @@
       "title": "Відновлення пароля",
       "description": "Введіть email, щоб отримати лист для скидання пароля.",
       "backToLogin": "Повернутися до входу",
-      "emailLabel": "Email адреса",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "submit": "Надіслати лист",
-      "submitting": "Надсилаємо...",
+      "submitting": "Надсилаємо…",
       "success": "Якщо для цієї адреси існує акаунт, посилання для скидання пароля вже надіслано.",
       "errors": {
-        "emailRequired": "Email є обовʼязковим.",
+        "emailRequired": "Введіть email.",
         "emailInvalid": "Введіть коректний email.",
         "rateLimit": "Забагато спроб. Спробуйте ще раз трохи пізніше.",
         "generic": "Не вдалося надіслати лист для скидання пароля. Спробуйте ще раз."
@@ -886,18 +865,16 @@
     },
     "resetPassword": {
       "title": "Новий пароль",
-      "description": "Встановіть новий пароль після переходу з листа.",
+      "description": "Придумайте новий пароль, щонайменше 8 символів.",
       "backToLogin": "Повернутися до входу",
       "requestNewLink": "Запросити нове посилання",
-      "checking": "Перевіряємо посилання для відновлення...",
+      "checking": "Перевіряємо посилання для відновлення…",
       "passwordLabel": "Новий пароль",
       "passwordPlaceholder": "Введіть новий пароль",
       "confirmPasswordLabel": "Підтвердьте новий пароль",
       "confirmPasswordPlaceholder": "Повторіть новий пароль",
-      "showPasswordButton": "Показати пароль",
-      "hidePasswordButton": "Приховати пароль",
       "submit": "Зберегти новий пароль",
-      "submitting": "Зберігаємо...",
+      "submitting": "Зберігаємо…",
       "errors": {
         "passwordMinLength": "Пароль має містити щонайменше 8 символів.",
         "confirmPasswordRequired": "Потрібно підтвердити пароль.",
@@ -913,20 +890,19 @@
       "link": "Увійти",
       "usernameLabel": "Username",
       "usernamePlaceholder": "your_username",
-      "usernameHint": "Використовуйте 3-20 символів: малі латинські літери, цифри або підкреслення (наприклад: ivan_3d).",
-      "emailLabel": "Email адреса",
+      "usernameHint": "Використовуйте 3–20 символів: малі латинські літери, цифри або підкреслення (наприклад: ivan_3d).",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Пароль",
       "passwordPlaceholder": "Створіть пароль",
-      "showPasswordButton": "Показати пароль",
-      "hidePasswordButton": "Приховати пароль",
+      "passwordHint": "Щонайменше 8 символів.",
       "termsPrefix": "Я погоджуюсь з",
       "termsLink": "Умовами та положеннями",
       "errors": {
-        "usernameRequired": "Username є обовʼязковим.",
-        "usernameInvalid": "Username має містити 3-20 символів: малі латинські літери, цифри або підкреслення.",
+        "usernameRequired": "Введіть username.",
+        "usernameInvalid": "Username має містити 3–20 символів: малі латинські літери, цифри або підкреслення.",
         "usernameTaken": "Цей username вже зайнятий.",
-        "emailRequired": "Email є обовʼязковим.",
+        "emailRequired": "Введіть email.",
         "emailInvalid": "Введіть коректний email.",
         "passwordMinLength": "Пароль має містити щонайменше 8 символів.",
         "termsRequired": "Потрібно прийняти умови та положення.",
@@ -943,13 +919,13 @@
       "otpLabel": "Одноразовий код",
       "otpHint": "Введіть 6-значний код з листа.",
       "submit": "Підтвердити код",
-      "verifying": "Перевіряємо...",
+      "verifying": "Перевіряємо…",
       "resend": "Надіслати код ще раз",
-      "resending": "Надсилаємо...",
+      "resending": "Надсилаємо…",
       "resendCountdown": "Повторна відправка через {seconds}с",
       "resentSuccess": "Новий код надіслано на вашу пошту.",
       "errors": {
-        "emailRequired": "Email є обовʼязковим.",
+        "emailRequired": "Введіть email.",
         "requiredFields": "Потрібно вказати email і код.",
         "missingEmailContext": "Не знайдено email для підтвердження. Пройдіть реєстрацію ще раз.",
         "invalidCode": "Код підтвердження недійсний.",
@@ -958,11 +934,14 @@
         "generic": "Не вдалося підтвердити код. Спробуйте ще раз."
       }
     },
-    "valueBullets": {
-      "catalog": "Швидкий доступ до каталогу",
-      "formats": "Завантаження у популярних форматах",
-      "publish": "Публікація моделей",
-      "beta": "beta"
+    "backHome": "На головну",
+    "slab": {
+      "title": "Майстерня вже працює",
+      "description": "З акаунтом можна завантажувати моделі, зберігати улюблені й стежити за дизайнерами."
+    },
+    "password": {
+      "show": "Показати пароль",
+      "hide": "Приховати пароль"
     }
   },
   "Errors": {

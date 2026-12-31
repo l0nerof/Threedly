@@ -1,5 +1,6 @@
 "use client";
 
+import { settleAction } from "@/src/business/utils/settleAction";
 import { Button } from "@/src/shared/components/Button";
 import {
   Field,
@@ -13,6 +14,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/src/shared/components/InputOTP";
+import { cn } from "@/src/shared/utils/cn";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -113,11 +115,9 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setIsVerifying(true);
 
-    const result = await verifyEmailOtp({
-      email,
-      token: otp,
-      locale,
-    });
+    const result = await settleAction(
+      verifyEmailOtp({ email, token: otp, locale }),
+    );
 
     setIsVerifying(false);
 
@@ -145,10 +145,7 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
 
     setIsResending(true);
 
-    const result = await resendEmailOtp({
-      email,
-      locale,
-    });
+    const result = await settleAction(resendEmailOtp({ email, locale }));
 
     setIsResending(false);
 
@@ -166,8 +163,10 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
     <form onSubmit={onVerifySubmit} className="flex flex-col gap-6">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="verify-otp">{t("otpLabel")}</FieldLabel>
-          <FieldContent className="items-start">
+          <FieldLabel htmlFor="verify-otp" className="text-base">
+            {t("otpLabel")}
+          </FieldLabel>
+          <FieldContent>
             <InputOTP
               id="verify-otp"
               value={otp}
@@ -175,36 +174,47 @@ function VerifyEmailForm({ initialEmail }: VerifyEmailFormProps) {
               maxLength={OTP_LENGTH}
               pattern={REGEXP_ONLY_DIGITS}
               autoComplete="one-time-code"
-              className="w-full justify-start"
-              containerClassName="w-full justify-start"
               aria-invalid={Boolean(errorMessage)}
+              aria-describedby={
+                errorMessage
+                  ? "verify-otp-hint verify-otp-error"
+                  : "verify-otp-hint"
+              }
             >
               <InputOTPGroup className="w-full">
-                <InputOTPSlot index={0} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={1} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={2} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={3} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={4} className="h-11 w-full flex-1" />
-                <InputOTPSlot index={5} className="h-11 w-full flex-1" />
+                {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    className={cn(errorMessage && "border-destructive")}
+                  />
+                ))}
               </InputOTPGroup>
             </InputOTP>
-            <p className="text-muted-foreground text-xs">{t("otpHint")}</p>
+            <p id="verify-otp-hint" className="text-muted-foreground text-sm">
+              {t("otpHint")}
+            </p>
+            <FieldError id="verify-otp-error">{errorMessage}</FieldError>
           </FieldContent>
         </Field>
       </FieldGroup>
 
-      <FieldError errors={errorMessage ? [{ message: errorMessage }] : []} />
-
-      <div className="flex flex-col gap-2">
-        <Button type="submit" className="w-full" disabled={isVerifyDisabled}>
+      <div className="flex flex-col gap-3">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isVerifyDisabled}
+        >
           {isVerifying ? t("verifying") : t("submit")}
         </Button>
 
         <Button
           type="button"
           variant="outline"
-          className="w-full"
-          disabled={!canResend || isResending || !email.trim()}
+          size="lg"
+          className="w-full tabular-nums"
+          disabled={!canResend || isResending || !hasEmail}
           onClick={onResendClick}
         >
           {isResending ? t("resending") : resendLabel}

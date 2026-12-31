@@ -18,8 +18,7 @@ test.describe("login page", () => {
 
   test("shows error for invalid email format", async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.emailInput.fill("not-an-email");
-    await loginPage.emailInput.blur();
+    await loginPage.fillAndSubmit("not-an-email", "secret123");
     await expect(loginPage.emailInput).toHaveAttribute("aria-invalid", "true");
     await expect(loginPage.formAlerts).toHaveCount(1);
   });
@@ -44,9 +43,13 @@ test.describe("login page", () => {
     await expect(loginPage.passwordInput).toHaveAttribute("type", "password");
   });
 
-  test("navigates to signup page", async ({ loginPage }) => {
+  test("navigates to signup page at the first press, right from a field", async ({
+    loginPage,
+  }) => {
     await loginPage.open();
-    await loginPage.signupLink.click();
+    await loginPage.emailInput.click();
+    // As long as a person holds it: an error that comes meanwhile would move the link.
+    await loginPage.signupLink.click({ delay: 100 });
     await loginPage.page.waitForURL("**/ua/signup", { timeout: 15_000 });
   });
 
@@ -79,20 +82,24 @@ test.describe("signup page", () => {
   test("shows error for invalid username format", async ({ signupPage }) => {
     await signupPage.open();
     await signupPage.usernameInput.fill("AB");
-    await signupPage.usernameInput.blur();
+    await signupPage.submitButton.click();
     await expect(signupPage.usernameInput).toHaveAttribute(
       "aria-invalid",
       "true",
     );
-    await expect(signupPage.formAlerts).toHaveCount(1);
+    await expect(signupPage.formAlerts.first()).toHaveText(
+      "Username має містити 3–20 символів: малі латинські літери, цифри або підкреслення.",
+    );
   });
 
   test("shows error for invalid email format", async ({ signupPage }) => {
     await signupPage.open();
     await signupPage.emailInput.fill("bad-email");
-    await signupPage.emailInput.blur();
+    await signupPage.submitButton.click();
     await expect(signupPage.emailInput).toHaveAttribute("aria-invalid", "true");
-    await expect(signupPage.formAlerts).toHaveCount(1);
+    await expect(signupPage.formAlerts.nth(1)).toHaveText(
+      "Введіть коректний email.",
+    );
   });
 
   test("navigates to login page", async ({ signupPage }) => {
@@ -121,7 +128,7 @@ test.describe("forgot-password page", () => {
   }) => {
     await forgotPasswordPage.open();
     await forgotPasswordPage.emailInput.fill("not-valid");
-    await forgotPasswordPage.emailInput.blur();
+    await forgotPasswordPage.submitButton.click();
     await expect(forgotPasswordPage.emailInput).toHaveAttribute(
       "aria-invalid",
       "true",

@@ -12,7 +12,10 @@ type ClayWorkshopProps = {
   className?: string;
 };
 
-/** Pebbles that build a piece of furniture, let it fall and start on another. */
+/**
+ * Pebbles that build a piece of furniture, let it fall and start on another.
+ * Made for a dark slab: the pause button takes the slab's text colour.
+ */
 function ClayWorkshop({ className }: ClayWorkshopProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<WorkshopScene | null>(null);
@@ -58,7 +61,7 @@ function ClayWorkshop({ className }: ClayWorkshopProps) {
       <ClayPauseButton
         isPlaying={isPlaying}
         onToggle={() => setIsPlaying(!isPlaying)}
-        className="bg-background/12 text-background hover:bg-background/22 focus-visible:ring-background/60 absolute top-3.5 right-3.5 border-transparent shadow-none inset-shadow-none hover:border-transparent hover:shadow-none"
+        className="absolute top-3.5 right-3.5 border-transparent bg-current/12 text-inherit shadow-none inset-shadow-none hover:border-transparent hover:bg-current/22 hover:shadow-none focus-visible:ring-current/60"
       />
     </div>
   );

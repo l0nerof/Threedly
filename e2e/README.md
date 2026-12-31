@@ -113,7 +113,7 @@ The live figure needs WebGL, which a test browser may lack. The page works witho
 - [x] Error shown for invalid email format
 - [x] Server error shown for wrong credentials
 - [x] Password visibility toggle works
-- [x] Navigates to signup via link
+- [x] Navigates to signup via link at the first press, right from a field
 - [x] Navigates to forgot-password via link
 
 ### Signup

@@ -30,6 +30,16 @@ The full suite passed **693/693 in 49 files** after adding eight checks in `veri
 
 `vi.setSystemTime` advances the clock without firing timers for the delayed/focus/visibility regressions. This models the drift found by real Chromium, which still displayed 20 seconds after a 65-second wait. Unit time control is not used in E2E; the browser suite waits through the actual cooldown. Typecheck, production build and lint with zero errors/seven existing warnings passed. The full Chromium run passed **93/93 without skips** on 27 October; its saved report was confirmed on 28 October. Details are recorded in `e2e/README.md`.
 
+## Sign-in Forms (`auth-forms.spec.tsx`)
+
+- [x] Login, signup and password recovery keep and send what was typed before their scripts came
+- [x] Each of them says what is wrong when it is sent and then while it is typed in, but not when a field is left
+- [x] The rule for a field gives its place to what is wrong with it
+- [x] Each of them says so when the server cannot be reached, and can be sent again
+- [x] The form for the code from the email does not stay busy then either, whether the code is checked or asked for again
+
+For the first check the forms are rendered to HTML, typed into and only then brought to life, as on a slow connection. Only the server actions, toasts, Next's routing, the clock and `ResizeObserver` are controlled.
+
 ## Dependency Verification — 27 October 2026
 
 The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16.4.3, Zod 4.6.6 and shadcn CLI 4.22.2. Typecheck and production build passed; both npm audits reported zero known vulnerabilities. The real Chromium suite also passed 76/76 without skips on these dependencies. The user separately approved React compatibility fixes for the new lint preset: lint now has zero errors and seven warnings (six previous warnings plus the React Hook Form/Compiler warning; an obsolete Waves disable was removed).
@@ -40,7 +50,7 @@ Seventeen added checks cover:
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 - Existing mobile hook spec: initial mobile viewports, 767/768 px boundary and the desktop SSR snapshot before the client viewport.
 
-`unit/mocks/url-filters.ts` controls the Next routing boundary. Waves is used by the auth UI, while SidebarMenuSkeleton has no current caller. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The rest of the seventeen covered the carousel, which left together with the old home page in December 2026.
+`unit/mocks/url-filters.ts` controls the Next routing boundary. SidebarMenuSkeleton has no current caller. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The rest of the seventeen covered the carousel, which left together with the old home page in December 2026.
 
 ## Publication Navigation Guard — 26 October 2026
 
@@ -427,6 +437,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Area                        | Source                                                                          | Spec                              | Status        |
 | --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
 | Shared hook                 | `src/shared/hooks/use-mobile.ts`                                                | `use-mobile.spec.ts`              | `[x] Covered` |
+| Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`             | `[x] Covered` |
 | Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
 | Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
 | Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |

@@ -91,7 +91,7 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - The figures are sculpted in code (`src/business/utils/clay/figures.ts`), so there are no model files to load. After a change there or in the light of `turntable.ts`, run `npm run clay:render` and commit the new pictures. `CATEGORY_CLAYS` gives a category its clay and its figures; the tile of a category without them shows a heap of pebbles.
 - Every number, category, model and designer on the page is real. A section with nothing to show, or whose data cannot be read, is not there; the search, the plans and the call to creators always are.
 - The plans tell how many models each of them opens and how many a member can download in a month. Prices stay on the pricing page.
-- Clay that never stops by itself has a pause button on it. Off the screen it stands still, and under reduced motion every pebble is in its place and the workshop shows a finished figure.
+- Clay that never stops by itself has a pause button by it. Off the screen it stands still, and under reduced motion every pebble is in its place and the workshop shows a finished figure.
 - Sections land softly as they scroll into view. Until then they stand a little lower but in full sight, so nothing waits for its animation.
 - The breathing repaints large soft shadows. Keep it in steps (`--animate-clay-breathe`): a smooth one repaints them on every frame.
 
@@ -100,6 +100,12 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 - The page speaks of a working pace, so every plan has a clay metronome: the bigger the plan, the faster it ticks and the more pebbles hop to it (`PLAN_METRONOMES`). One button stops them all, and under reduced motion they stand still.
 - From `lg` the plans line up row by row, whatever the lengths of their texts. The popular one has a red ring and the only red button.
 - What moves without a stop moves as a box of its own (`Sheet` in `ClayArt`). Browsers hand the movement of a box to the compositor, while that of an SVG element keeps the main thread busy at every frame.
+
+## Signing In and Up
+
+- All five pages share one navy slab with the workshop from the home page at work, and its button that stops it. From `lg` the slab stands beside the form, below that it lies on top and the form covers its foot.
+- A page has one title, one form and one link to the page that people look for when this one is not theirs. What is wrong with the whole form is said in a `ClayNote` above its button.
+- The rule for a field stands under it, and an error takes its place. The fields are checked when the form is sent, and from then on while they are typed in. Not when a field is left: the error would come with the press that left it, and take the link or the button from under the mouse.
 
 ## Rollout
 

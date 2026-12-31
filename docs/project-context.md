@@ -87,7 +87,7 @@ The site should feel:
 - premium, not overly corporate;
 - interactive, but still fast and readable.
 
-Animation libraries like `motion`, `gsap`, and future `three` usage should support the experience, not distract from content.
+Animation with `motion`, `three` or CSS should support the experience, not distract from content.
 
 ## Important Product Constraint
 
