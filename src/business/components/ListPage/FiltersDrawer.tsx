@@ -27,15 +27,15 @@ export function FiltersDrawer({ count, children }: FiltersDrawerProps) {
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="lg" className="max-md:has-[>svg]:px-4">
+        <Button variant="outline" className="h-11">
           {/* On a phone the count takes its place: the sort needs the room. */}
           <SlidersHorizontalIcon
             aria-hidden
-            className={cn("size-5", count > 0 && "max-md:hidden")}
+            className={cn("size-4", count > 0 && "max-md:hidden")}
           />
           {t("title")}
           {count > 0 && (
-            <Badge className="h-6 min-w-6 px-1.5 font-extrabold">{count}</Badge>
+            <Badge className="min-w-5 px-1.5 font-mono">{count}</Badge>
           )}
         </Button>
       </SheetTrigger>
@@ -52,7 +52,7 @@ export function FiltersDrawer({ count, children }: FiltersDrawerProps) {
 }
 
 type FiltersPanelProps = {
-  /** The sections. What is picked in them waits for the red button. */
+  /** The sections. What is picked in them waits for the main button. */
   children: ReactNode;
   isEmpty: boolean;
   /** Says what the picked filters would leave. */
@@ -73,8 +73,8 @@ export function FiltersPanel({
 
   return (
     <>
-      <div className="flex items-center justify-between py-2 pr-2 pl-5.5">
-        <SheetTitle className="text-xl">{t("title")}</SheetTitle>
+      <div className="flex items-center justify-between border-b py-2 pr-2 pl-5">
+        <SheetTitle className="text-base">{t("title")}</SheetTitle>
         <SheetClose asChild>
           <Button variant="ghost" size="icon" aria-label={t("close")}>
             <XIcon aria-hidden className="size-5" />
@@ -82,7 +82,7 @@ export function FiltersPanel({
         </SheetClose>
       </div>
 
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3">
+      <div className="flex min-h-0 flex-1 flex-col divide-y overflow-y-auto overscroll-contain px-5">
         {children}
       </div>
 
@@ -116,11 +116,11 @@ export function FilterSection({
     <div
       role="group"
       aria-labelledby={titleId}
-      className="bg-surface-muted/50 flex flex-col gap-3 rounded-2xl border p-4"
+      className="flex flex-col gap-3 py-5"
     >
       <h3
         id={titleId}
-        className="text-lg leading-tight font-extrabold tracking-tight"
+        className="text-muted-foreground text-sm leading-tight font-medium tracking-normal"
       >
         {title}
       </h3>

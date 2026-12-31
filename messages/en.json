@@ -32,20 +32,16 @@
   },
   "Hero": {
     "designers": "{form, select, one {{count} designer} other {{count} designers}}",
-    "title": "Shape your scene from <nobr>ready-made</nobr> <nobr>3D models</nobr>",
+    "title": "Build your scene from <nobr>ready-made</nobr> <nobr>3D models</nobr>",
     "description": "Furniture and lighting for interior renders, in GLB, FBX and 3ds\u00a0Max.",
     "search": "Search",
     "quickFilters": "Quick filters",
     "freeModels": "Free models",
-    "stage": {
-      "label": "Category on the turntable",
-      "open": "{category} in the catalog"
+    "scene": {
+      "models": "Models in this scene",
+      "piece": "3D model",
+      "reset": "Put the scene back"
     }
-  },
-  "ClayMotion": {
-    "label": "Clay animation",
-    "pause": "Stop the animation",
-    "play": "Play the animation"
   },
   "CategoryTiles": {
     "title": "Categories",
@@ -982,7 +978,7 @@
     },
     "backHome": "Back to home",
     "slab": {
-      "title": "The workshop is open",
+      "title": "Your scene is ready",
       "description": "With an account you can download models, save your favorites and follow designers."
     },
     "password": {
@@ -1023,5 +1019,14 @@
     "centimetres": "{value} cm",
     "loading": "Loading 3D…",
     "error": "The 3D view did not load"
+  },
+  "Motion": {
+    "pause": "Stop the background motion",
+    "play": "Play the background motion"
+  },
+  "SceneTag": {
+    "open": "Open the model",
+    "turn": "Turn",
+    "triangles": "Triangles"
   }
 }

@@ -1,4 +1,3 @@
-import { UnexpectedArt } from "@/src/business/components/ClayArt";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -20,11 +19,11 @@ function ProfileError({ title, message, retry }: ProfileErrorProps) {
       <ProfileHeader title={title} />
       <ListMessage
         role="alert"
-        art={<UnexpectedArt />}
+        isBroken
         title={t("unexpected.title")}
         description={message}
       >
-        <Button asChild size="lg">
+        <Button asChild>
           <Link href={retry.href} prefetch={false}>
             {retry.label}
           </Link>

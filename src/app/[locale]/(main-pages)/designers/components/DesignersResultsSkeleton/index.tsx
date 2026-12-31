@@ -11,17 +11,21 @@ function DesignersResultsSkeleton() {
       {Array.from({ length: DESIGNERS_PAGE_SIZE }, (_, index) => (
         <div
           key={index}
-          className="bg-card flex flex-col gap-3.5 rounded-3xl border p-4.5 sm:rounded-4xl xl:p-5.5"
+          className="bg-card flex flex-col gap-4 rounded-2xl border p-4"
         >
-          <div className="flex items-center gap-3.5">
-            <Skeleton className="rounded-blob size-14" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-11 rounded-lg" />
             <div className="flex flex-1 flex-col gap-1.5">
-              <Skeleton className="h-6 w-3/5" />
+              <Skeleton className="h-5 w-3/5" />
               <Skeleton className="h-4 w-2/5" />
             </div>
           </div>
-          <Skeleton className="h-12" />
-          <Skeleton className="h-11.5 w-30 rounded-2xl" />
+          <Skeleton className="h-10" />
+          <div className="grid grid-cols-3 gap-2">
+            <Skeleton className="aspect-square rounded-lg" />
+            <Skeleton className="aspect-square rounded-lg" />
+            <Skeleton className="aspect-square rounded-lg" />
+          </div>
         </div>
       ))}
     </div>

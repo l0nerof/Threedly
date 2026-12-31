@@ -28,7 +28,7 @@ export default async function Home({ params }: Props) {
       <Hero locale={locale} />
       {/* The first screen does not wait for the rest of the page. */}
       <Suspense fallback={<div className="min-h-screen" />}>
-        <Landings className="container flex flex-col gap-16 pb-16 sm:gap-24 sm:pb-24">
+        <Landings className="*:py-14 sm:*:py-20">
           <CategoryTiles locale={locale} />
           <FeaturedModels />
           <PopularDesigners />

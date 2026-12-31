@@ -1,10 +1,8 @@
 "use client";
 
 import type { LiveStage } from "@/src/business/utils/stage/liveStage";
-import type {
-  StageLook,
-  StageSide,
-} from "@/src/business/utils/stage/modelStage";
+import type { StageLook } from "@/src/business/utils/stage/looks";
+import type { StageSide } from "@/src/business/utils/stage/modelStage";
 import { placeRulers } from "@/src/business/utils/stage/placeRulers";
 import { stageColors } from "@/src/business/utils/stage/stageColors";
 import { Button } from "@/src/shared/components/Button";

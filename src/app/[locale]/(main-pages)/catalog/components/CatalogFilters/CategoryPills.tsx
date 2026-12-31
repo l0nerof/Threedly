@@ -1,4 +1,3 @@
-import { ClayBall } from "@/src/business/components/Header/ClayBall";
 import { FilterPill } from "@/src/business/components/ListPage/FilterPill";
 import { CATALOG_CATEGORY_SEARCH_MIN_COUNT } from "@/src/business/constants/catalogConfig";
 import type { CatalogFilterValues } from "@/src/business/types/catalog";
@@ -45,8 +44,8 @@ export function CategoryPills({ groups, draft, onChange }: CategoryPillsProps) {
     <>
       {flattenCategoryGroups(groups).length >=
         CATALOG_CATEGORY_SEARCH_MIN_COUNT && (
-        <InputGroup className="rounded-full">
-          <InputGroupAddon className="pl-4">
+        <InputGroup>
+          <InputGroupAddon className="pl-3.5">
             <SearchIcon aria-hidden />
           </InputGroupAddon>
           <InputGroupInput
@@ -75,9 +74,8 @@ export function CategoryPills({ groups, draft, onChange }: CategoryPillsProps) {
                 onCheckedChange={() =>
                   onChange(toggleCatalogFilter(draft, "groups", group.value))
                 }
-                className="font-extrabold"
+                className="font-semibold"
               >
-                <ClayBall index={group.index} />
                 {group.label}
               </FilterPill>
               {group.categories.map((category) => (
@@ -89,7 +87,6 @@ export function CategoryPills({ groups, draft, onChange }: CategoryPillsProps) {
                       toggleCatalogFilter(draft, "categories", category.value),
                     )
                   }
-                  className="font-medium"
                 >
                   {category.label}
                 </FilterPill>

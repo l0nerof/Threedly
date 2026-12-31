@@ -1,7 +1,3 @@
-import {
-  NothingFoundArt,
-  UnexpectedArt,
-} from "@/src/business/components/ClayArt";
 import { Button } from "@/src/shared/components/Button";
 import { useTranslations } from "next-intl";
 import type { ReactNode, Ref } from "react";
@@ -66,15 +62,9 @@ export function ListResults<TItem extends { id: string }>({
         : "list";
 
     return (
-      <ListMessage
-        art={<NothingFoundArt />}
-        title={t("empty.title")}
-        description={texts.empty(reason)}
-      >
+      <ListMessage title={t("empty.title")} description={texts.empty(reason)}>
         {reason !== "list" && (
-          <Button size="lg" onClick={onResetAll}>
-            {t("empty.reset")}
-          </Button>
+          <Button onClick={onResetAll}>{t("empty.reset")}</Button>
         )}
       </ListMessage>
     );
@@ -105,13 +95,11 @@ export function ListResults<TItem extends { id: string }>({
       ) : isError ? (
         <ListMessage
           role="alert"
-          art={<UnexpectedArt />}
+          isBroken
           title={texts.errorTitle}
           description={t("error.description")}
         >
-          <Button size="lg" onClick={onRetry}>
-            {t("error.retry")}
-          </Button>
+          <Button onClick={onRetry}>{t("error.retry")}</Button>
         </ListMessage>
       ) : (
         skeleton

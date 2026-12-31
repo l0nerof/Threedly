@@ -50,7 +50,7 @@ function ModelDetailHero({
 
       <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
         <div className="flex flex-col items-start gap-3">
-          <PlanBadge plan={plan} label={PLAN_LABELS[plan]} isSticker />
+          <PlanBadge plan={plan} label={PLAN_LABELS[plan]} />
           <h1
             className={cn(
               "leading-none text-balance wrap-anywhere",

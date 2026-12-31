@@ -1,4 +1,3 @@
-import { ClayBall } from "@/src/business/components/Header/ClayBall";
 import { FilterPill } from "@/src/business/components/ListPage/FilterPill";
 import {
   FilterSection,
@@ -55,7 +54,7 @@ export function FiltersForm({
       {groups.length > 0 && (
         <FilterSection title={t("groups")}>
           <div className="flex flex-wrap gap-2">
-            {groups.map(({ index, label, value }) => (
+            {groups.map(({ label, value }) => (
               <FilterPill
                 key={value}
                 checked={draft.groups.includes(value)}
@@ -66,7 +65,6 @@ export function FiltersForm({
                   })
                 }
               >
-                <ClayBall index={index} />
                 {label}
               </FilterPill>
             ))}

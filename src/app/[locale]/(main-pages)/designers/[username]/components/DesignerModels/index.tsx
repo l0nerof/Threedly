@@ -42,7 +42,7 @@ function DesignerModels({ models, page, totalCount }: CatalogModelsResult) {
       tabIndex={-1}
       className="flex flex-col gap-5 outline-none"
     >
-      <h2 id="designer-models-title" className="text-2xl sm:text-4xl">
+      <h2 id="designer-models-title" className="text-2xl sm:text-3xl">
         {t("models")}
       </h2>
       <ListItems

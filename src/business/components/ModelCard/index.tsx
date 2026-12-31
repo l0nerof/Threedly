@@ -4,10 +4,8 @@ import DownloadModelButton from "@/src/business/components/DownloadModelButton";
 import FavoriteModelButton from "@/src/business/components/FavoriteModelButton";
 import ModelCardShell from "@/src/business/components/ModelCardShell";
 import ModelCover from "@/src/business/components/ModelCover";
-import { DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import type { CatalogModel } from "@/src/business/types/catalog";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
-import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Button } from "@/src/shared/components/Button";
 import { DownloadIcon, ScanEye } from "lucide-react";
@@ -60,7 +58,6 @@ function ModelCard({
           </>
         }
         className="h-full"
-        mediaClassName={pickClay(DARK_CLAY_WELLS, model.slug)}
         media={
           <>
             <ModelCover

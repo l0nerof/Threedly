@@ -6,14 +6,11 @@ function PricingHighlights() {
   const t = useTranslations("Pricing.highlights");
 
   return (
-    <dl
-      data-land
-      className="bg-muted grid gap-x-5 gap-y-5 rounded-3xl py-5 lg:grid-cols-3"
-    >
+    <dl className="grid gap-y-5 lg:grid-cols-3">
       {highlightKeys.map((key) => (
-        <div key={key} className="flex flex-col gap-1 px-6">
-          <dt className="font-bold">{t(`${key}.label`)}</dt>
-          <dd className="text-muted-foreground text-pretty">
+        <div key={key} className="flex flex-col gap-1 px-5 sm:px-6">
+          <dt className="text-sm font-medium">{t(`${key}.label`)}</dt>
+          <dd className="text-muted-foreground text-sm text-pretty">
             {t(`${key}.value`)}
           </dd>
         </div>

@@ -1,4 +1,5 @@
-import ClayWorkshop from "@/src/business/components/ClayWorkshop";
+import MotionButton from "@/src/business/components/MotionButton";
+import RenderRegion from "@/src/business/components/RenderRegion";
 import { fetchViewer } from "@/src/business/queries/viewer";
 import { loadOrNull } from "@/src/business/utils/loadOrNull";
 import { Link } from "@/src/i18n/routing";
@@ -16,28 +17,38 @@ async function CreatorsCall() {
     <section
       aria-labelledby="creators-title"
       data-land
-      className="bg-foreground text-background grid overflow-hidden rounded-4xl [--clay-pebble-shadow:rgb(0_0_0/0.5)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+      data-region-track
+      className="bg-surface relative grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
     >
-      <ClayWorkshop className="h-54 lg:order-last lg:h-auto" />
-      <div className="flex flex-col items-start gap-4 px-5.5 pt-2 pb-7.5 sm:px-8 lg:px-14 lg:py-14">
-        <p className="text-background/80 font-semibold">{t("eyebrow")}</p>
-        <h2 id="creators-title" className="text-3xl text-balance sm:text-5xl">
+      <div className="bg-stage relative h-64 max-lg:border-b sm:h-96 lg:order-last lg:h-auto lg:border-l">
+        <RenderRegion
+          scene="lounge"
+          sizes="(min-width: 1024px) 760px, 100vw"
+          regionClassName="h-3/5 w-2/5"
+          restX={0.55}
+          restY={0.55}
+          isRoaming
+          className="absolute inset-0"
+        />
+        <MotionButton className="absolute top-3 right-3" />
+      </div>
+      <div className="flex flex-col items-start gap-4 p-6 sm:p-8 lg:p-12">
+        <p className="text-muted-foreground font-mono text-sm">
+          {t("eyebrow")}
+        </p>
+        <h2 id="creators-title" className="text-3xl text-balance sm:text-4xl">
           {t("title")}
         </h2>
-        <p className="text-background/80 max-w-prose text-pretty sm:text-lg">
+        <p className="text-muted-foreground max-w-prose text-pretty">
           {t("description")}
         </p>
         {!viewer?.can_upload && (
-          <p className="text-background/80 max-w-prose text-pretty sm:text-lg">
+          <p className="text-muted-foreground max-w-prose text-pretty">
             {t("access")}
           </p>
         )}
         {viewer?.can_upload ? (
-          <Button
-            asChild
-            size="lg"
-            className="focus-visible:ring-background/60 mt-2"
-          >
+          <Button asChild size="lg" className="mt-2">
             <Link href="/profile/uploads/new">
               <Plus aria-hidden className="size-5" />
               {t("addModel")}
@@ -45,11 +56,7 @@ async function CreatorsCall() {
           </Button>
         ) : (
           !viewer && (
-            <Button
-              asChild
-              size="lg"
-              className="focus-visible:ring-background/60 mt-2"
-            >
+            <Button asChild size="lg" className="mt-2">
               <Link href="/signup">{t("signUp")}</Link>
             </Button>
           )

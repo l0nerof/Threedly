@@ -38,9 +38,9 @@ export function ListSearch({
         onSubmit();
       }}
     >
-      <InputGroup className="bg-surface inset-shadow-puff h-14 rounded-full shadow-xs">
-        <InputGroupAddon className="pl-5">
-          <SearchIcon aria-hidden className="size-5" />
+      <InputGroup className="bg-surface h-11">
+        <InputGroupAddon className="pl-3.5">
+          <SearchIcon aria-hidden />
         </InputGroupAddon>
         <InputGroupInput
           ref={inputRef}
@@ -51,7 +51,7 @@ export function ListSearch({
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           aria-label={label}
-          className="h-full pl-2.5 md:text-base [&::-webkit-search-cancel-button]:hidden"
+          className="h-full pl-2.5 [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <Button
@@ -63,9 +63,9 @@ export function ListSearch({
               onClear();
               inputRef.current?.focus();
             }}
-            className="text-muted-foreground mr-1.5"
+            className="text-muted-foreground"
           >
-            <XIcon aria-hidden className="size-5" />
+            <XIcon aria-hidden />
           </Button>
         )}
       </InputGroup>

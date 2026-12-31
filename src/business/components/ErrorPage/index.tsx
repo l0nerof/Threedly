@@ -1,13 +1,15 @@
 "use client";
 
-import { NotFoundArt, UnexpectedArt } from "@/src/business/components/ClayArt";
+import BoundingBox from "@/src/business/components/BoundingBox";
+import MotionButton from "@/src/business/components/MotionButton";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 type ErrorLayoutProps = {
-  art: ReactNode;
+  /** Something broke, not just an address that leads nowhere. */
+  isBroken?: boolean;
   title: string;
   description: string;
   role?: "alert";
@@ -15,7 +17,7 @@ type ErrorLayoutProps = {
 };
 
 function ErrorLayout({
-  art,
+  isBroken,
   title,
   description,
   role,
@@ -24,14 +26,19 @@ function ErrorLayout({
   return (
     <div
       role={role}
-      className="container flex min-h-[80vh] flex-col items-center justify-center gap-4 pt-28 pb-16 text-center"
+      data-box-track
+      className="bg-stage relative isolate flex min-h-[calc(100svh-4rem)] flex-col items-center justify-end gap-3 overflow-clip px-4 pt-84 pb-14 text-center sm:pb-20"
     >
-      {art}
-      <h1 className="mt-4 text-3xl text-balance sm:text-5xl">{title}</h1>
-      <p className="text-muted-foreground max-w-md text-base text-pretty sm:text-lg">
+      <BoundingBox
+        isBroken={isBroken}
+        className="absolute! inset-x-0 top-14 bottom-64 -z-10"
+      />
+      <MotionButton className="absolute top-17 right-3" />
+      <h1 className="text-3xl text-balance sm:text-4xl">{title}</h1>
+      <p className="text-muted-foreground max-w-md text-pretty">
         {description}
       </p>
-      <div className="mt-4 flex flex-wrap justify-center gap-3">{children}</div>
+      <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div>
     </div>
   );
 }
@@ -42,14 +49,13 @@ export function NotFoundPage() {
 
   return (
     <ErrorLayout
-      art={<NotFoundArt />}
       title={t("notFound.title")}
       description={t("notFound.description")}
     >
-      <Button asChild size="lg">
+      <Button asChild>
         <Link href="/">{t("backHome")}</Link>
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild variant="outline">
         <Link href="/catalog">{t("toCatalog")}</Link>
       </Button>
     </ErrorLayout>
@@ -62,15 +68,11 @@ export function ModelNotFoundPage() {
   const model = useTranslations("ModelPage.notFound");
 
   return (
-    <ErrorLayout
-      art={<NotFoundArt />}
-      title={model("title")}
-      description={model("description")}
-    >
-      <Button asChild size="lg">
+    <ErrorLayout title={model("title")} description={model("description")}>
+      <Button asChild>
         <Link href="/catalog">{t("toCatalog")}</Link>
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild variant="outline">
         <Link href="/">{t("backHome")}</Link>
       </Button>
     </ErrorLayout>
@@ -84,14 +86,13 @@ export function DesignerNotFoundPage() {
 
   return (
     <ErrorLayout
-      art={<NotFoundArt />}
       title={designer("notFound.title")}
       description={designer("notFound.description")}
     >
-      <Button asChild size="lg">
+      <Button asChild>
         <Link href="/designers">{designer("backToDesigners")}</Link>
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild variant="outline">
         <Link href="/">{t("backHome")}</Link>
       </Button>
     </ErrorLayout>
@@ -104,15 +105,13 @@ export function UnexpectedErrorPage({ onRetry }: { onRetry: () => void }) {
 
   return (
     <ErrorLayout
-      art={<UnexpectedArt />}
+      isBroken
       title={t("unexpected.title")}
       description={t("unexpected.description")}
       role="alert"
     >
-      <Button size="lg" onClick={() => onRetry()}>
-        {t("unexpected.retry")}
-      </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button onClick={() => onRetry()}>{t("unexpected.retry")}</Button>
+      <Button asChild variant="outline">
         <Link href="/">{t("backHome")}</Link>
       </Button>
     </ErrorLayout>

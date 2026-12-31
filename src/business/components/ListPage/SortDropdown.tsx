@@ -30,14 +30,13 @@ export function SortDropdown<TSort extends string>({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="lg"
           aria-label={`${t("sortLabel")}: ${selectedLabel}`}
-          className="group/sort min-w-0 flex-1 justify-between max-md:has-[>svg]:px-4 md:flex-none"
+          className="group/sort h-11 min-w-0 flex-1 justify-between md:flex-none"
         >
           <span className="truncate">{selectedLabel}</span>
           <ChevronDownIcon
             aria-hidden
-            className="text-muted-foreground size-5 transition-transform duration-200 group-data-[state=open]/sort:rotate-180 motion-reduce:transition-none"
+            className="text-muted-foreground size-4 transition-transform duration-200 group-data-[state=open]/sort:rotate-180 motion-reduce:transition-none"
           />
         </Button>
       </DropdownMenuTrigger>
@@ -49,7 +48,7 @@ export function SortDropdown<TSort extends string>({
           {options.map(({ value, label, description }) => (
             <DropdownMenuRadioItem key={value} value={value} className="py-2.5">
               <div className="flex flex-col gap-0.5">
-                <span className="text-base font-semibold">{label}</span>
+                <span className="font-medium">{label}</span>
                 <span className="text-muted-foreground">{description}</span>
               </div>
             </DropdownMenuRadioItem>

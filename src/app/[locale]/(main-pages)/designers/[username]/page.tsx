@@ -1,10 +1,7 @@
 import { fetchCatalogModels } from "@/src/app/[locale]/(main-pages)/catalog/actions";
 import { fetchDesignerByUsername } from "@/src/app/[locale]/(main-pages)/designers/actions";
-import { ClayHeapArt } from "@/src/business/components/ClayArt";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
-import { PEBBLE_CLAYS } from "@/src/business/constants/clay";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { pickClay } from "@/src/business/utils/pickClay";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import { parsePage } from "@/src/shared/utils/parsePage";
@@ -87,36 +84,36 @@ export default async function DesignerPage({ params, searchParams }: Props) {
   const backHref = resolveBackHref(from?.toString());
 
   return (
-    <div className="container flex flex-col gap-10 pt-20 pb-24 sm:gap-12 sm:pt-24">
-      <div className="flex flex-col items-start gap-2">
-        <Button asChild variant="ghost" className="font-semibold">
-          <Link href={backHref}>
-            <ArrowLeft aria-hidden />
-            {backHref === ALL_DESIGNERS
-              ? t("backToDesigners")
-              : t("backToPrevious")}
-          </Link>
-        </Button>
-        <DesignerHero designer={designer} modelsCount={result.totalCount} />
-      </div>
-
-      {result.totalCount > 0 ? (
-        <DesignerModels {...result} />
-      ) : (
-        <ListMessage
-          art={
-            <div className="h-32">
-              <ClayHeapArt className={pickClay(PEBBLE_CLAYS, username)} />
-            </div>
-          }
-          title={t("empty.title")}
-          description={t("empty.description")}
-        >
-          <Button asChild size="lg" variant="outline">
-            <Link href={ALL_DESIGNERS}>{t("empty.cta")}</Link>
+    <>
+      <DesignerHero
+        designer={designer}
+        models={result.models}
+        modelsCount={result.totalCount}
+        back={
+          <Button asChild variant="ghost" size="sm" className="-ml-3">
+            <Link href={backHref}>
+              <ArrowLeft aria-hidden />
+              {backHref === ALL_DESIGNERS
+                ? t("backToDesigners")
+                : t("backToPrevious")}
+            </Link>
           </Button>
-        </ListMessage>
-      )}
-    </div>
+        }
+      />
+      <div className="container pt-10 pb-24">
+        {result.totalCount > 0 ? (
+          <DesignerModels {...result} />
+        ) : (
+          <ListMessage
+            title={t("empty.title")}
+            description={t("empty.description")}
+          >
+            <Button asChild variant="outline">
+              <Link href={ALL_DESIGNERS}>{t("empty.cta")}</Link>
+            </Button>
+          </ListMessage>
+        )}
+      </div>
+    </>
   );
 }

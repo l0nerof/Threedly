@@ -4,6 +4,7 @@ import { GroupChips } from "@/src/business/components/ListPage/GroupChips";
 import { ListHeader } from "@/src/business/components/ListPage/ListHeader";
 import { ListSearch } from "@/src/business/components/ListPage/ListSearch";
 import { SortDropdown } from "@/src/business/components/ListPage/SortDropdown";
+import MotionButton from "@/src/business/components/MotionButton";
 import { useDesigners } from "@/src/business/hooks/useDesigners";
 import type { CategoryGroupOption } from "@/src/business/types/category";
 import { designerSortValues } from "@/src/business/types/designer";
@@ -23,6 +24,7 @@ import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import DesignersAppliedFilters from "../DesignersAppliedFilters";
 import DesignersFilters from "../DesignersFilters";
+import DesignersGraph from "../DesignersGraph";
 import DesignersResults from "../DesignersResults";
 
 type DesignersShellProps = {
@@ -66,7 +68,7 @@ function DesignersShell({ categoryGroups }: DesignersShellProps) {
   };
 
   return (
-    <div className="container flex flex-col gap-4 pt-28 pb-24 sm:pt-32">
+    <>
       <ListHeader
         title={t("title")}
         count={
@@ -78,82 +80,87 @@ function DesignersShell({ categoryGroups }: DesignersShellProps) {
             : undefined
         }
         isLoading={totalCount === undefined && !result.isError}
-      />
+      >
+        <DesignersGraph designers={result.data?.designers ?? []} />
+        <MotionButton className="absolute top-17 right-3" />
+      </ListHeader>
 
-      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-        <ListSearch
-          label={t("searchLabel")}
-          placeholder={t("searchPlaceholder")}
-          value={searchValue}
-          onChange={setSearchValue}
-          onClear={() => {
-            setSearchValue("");
-            applyFilter({ q: null });
-          }}
-          onSubmit={focusResults}
-        />
-        <div className="flex gap-2.5">
-          <DesignersFilters
-            groups={groups}
-            filters={filters}
-            search={activeSearch}
-            designersCount={totalCount}
-            onApply={(next) => applyFilter(designersFilterParams(next))}
+      <div className="container flex flex-col gap-4 pt-6 pb-24">
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+          <ListSearch
+            label={t("searchLabel")}
+            placeholder={t("searchPlaceholder")}
+            value={searchValue}
+            onChange={setSearchValue}
+            onClear={() => {
+              setSearchValue("");
+              applyFilter({ q: null });
+            }}
+            onSubmit={focusResults}
           />
-          <SortDropdown
-            options={designerSortValues.map((value) => ({
-              value,
-              label: t(`sortOptions.${value}.label`),
-              description: t(`sortOptions.${value}.description`),
-            }))}
-            selected={sort}
-            onChange={(next) =>
-              applyFilter({
-                sort: next !== designerSortValues[0] ? next : null,
-              })
-            }
-          />
+          <div className="flex gap-2.5">
+            <DesignersFilters
+              groups={groups}
+              filters={filters}
+              search={activeSearch}
+              designersCount={totalCount}
+              onApply={(next) => applyFilter(designersFilterParams(next))}
+            />
+            <SortDropdown
+              options={designerSortValues.map((value) => ({
+                value,
+                label: t(`sortOptions.${value}.label`),
+                description: t(`sortOptions.${value}.description`),
+              }))}
+              selected={sort}
+              onChange={(next) =>
+                applyFilter({
+                  sort: next !== designerSortValues[0] ? next : null,
+                })
+              }
+            />
+          </div>
         </div>
-      </div>
 
-      {groups.length > 0 && (
-        <GroupChips
-          groups={groups}
-          current={filters.groups}
-          isWhole={filters.groups.length === 0}
-          hrefFor={hrefFor}
+        {groups.length > 0 && (
+          <GroupChips
+            groups={groups}
+            current={filters.groups}
+            isWhole={filters.groups.length === 0}
+            hrefFor={hrefFor}
+          />
+        )}
+
+        <DesignersAppliedFilters
+          categoryGroups={categoryGroups}
+          filters={filters}
+          onChange={(next) => {
+            applyFilter(designersFilterParams(next));
+            focusResults();
+          }}
         />
-      )}
 
-      <DesignersAppliedFilters
-        categoryGroups={categoryGroups}
-        filters={filters}
-        onChange={(next) => {
-          applyFilter(designersFilterParams(next));
-          focusResults();
-        }}
-      />
-
-      <DesignersResults
-        ref={resultsRef}
-        result={result}
-        search={activeSearch}
-        hasFilters={filters.groups.length + filters.levels.length > 0}
-        onPageChange={(page) => {
-          setPage(page);
-          resultsRef.current?.scrollIntoView();
-          focusResults();
-        }}
-        onRetry={() => {
-          void result.refetch();
-          focusResults();
-        }}
-        onResetAll={() => {
-          resetAll();
-          focusResults();
-        }}
-      />
-    </div>
+        <DesignersResults
+          ref={resultsRef}
+          result={result}
+          search={activeSearch}
+          hasFilters={filters.groups.length + filters.levels.length > 0}
+          onPageChange={(page) => {
+            setPage(page);
+            resultsRef.current?.scrollIntoView();
+            focusResults();
+          }}
+          onRetry={() => {
+            void result.refetch();
+            focusResults();
+          }}
+          onResetAll={() => {
+            resetAll();
+            focusResults();
+          }}
+        />
+      </div>
+    </>
   );
 }
 

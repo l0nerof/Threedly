@@ -37,20 +37,17 @@ export function AppliedFilters<TFilters>({
       {applied.map(({ key, label, without }) => (
         <Button
           key={key}
-          variant="ghost"
+          variant="outline"
+          size="sm"
           aria-label={t("removeFilter", { name: label })}
           onClick={() => onChange(without)}
-          className="bg-foreground text-background hover:bg-foreground/85 hover:text-background gap-1.5 pr-3 font-semibold has-[>svg]:pl-4"
+          className="gap-1.5"
         >
           {label}
-          <XIcon aria-hidden strokeWidth={2.5} />
+          <XIcon aria-hidden className="text-muted-foreground" />
         </Button>
       ))}
-      <Button
-        variant="ghost"
-        onClick={() => onChange(withoutAll)}
-        className="px-3 font-semibold"
-      >
+      <Button variant="ghost" size="sm" onClick={() => onChange(withoutAll)}>
         {t("resetFilters")}
       </Button>
     </div>

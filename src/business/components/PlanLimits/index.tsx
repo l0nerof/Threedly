@@ -1,4 +1,6 @@
 import { fetchCatalogModelsCount } from "@/src/app/[locale]/(main-pages)/catalog/actions";
+import LimitCubes, { CubeSlot } from "@/src/business/components/LimitCubes";
+import MotionButton from "@/src/business/components/MotionButton";
 import PlanBadge from "@/src/business/components/PlanBadge";
 import SectionHeading from "@/src/business/components/SectionHeading";
 import type { LocaleCode } from "@/src/business/constants/localization";
@@ -10,12 +12,8 @@ import {
 import { fetchViewer } from "@/src/business/queries/viewer";
 import { loadOrNull } from "@/src/business/utils/loadOrNull";
 import { pluralForm } from "@/src/business/utils/pluralForm";
-import { cn } from "@/src/shared/utils/cn";
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-
-/** Lumps of clay by the plan's name: one more for every step up. */
-const PLAN_LUMPS = ["bg-chart-1 h-5", "bg-chart-2 h-6.5", "bg-chart-3 h-8"];
 
 type PlanLimitsProps = {
   locale: LocaleCode;
@@ -43,78 +41,68 @@ async function PlanLimits({ locale }: PlanLimitsProps) {
   const total = openModelsCounts?.at(-1);
 
   return (
-    <section aria-labelledby="plans-title" className="flex flex-col gap-5">
+    <section
+      aria-labelledby="plans-title"
+      className="container flex flex-col gap-5"
+    >
       <SectionHeading
         id="plans-title"
         title={t("title")}
         link={{ href: "/pricing", label: t("comparePlans") }}
       />
-      <ul className="grid gap-3 md:grid-cols-3 md:gap-5">
-        {marketplacePlanKeys.map((plan, index) => {
-          const isCurrent = viewer?.plan_key === plan;
-          const limit = PLAN_MONTHLY_DOWNLOADS[plan];
-          const facts = [
-            t(`access.${plan}`),
-            openModelsCounts &&
-              total &&
-              t("available", {
-                available: openModelsCounts[index],
-                total,
-                form: pluralForm(total, locale),
-              }),
-          ].filter(Boolean);
+      <LimitCubes className="bg-surface overflow-hidden rounded-2xl border">
+        <MotionButton className="absolute top-3 right-3 z-10" />
+        <ul className="grid divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+          {marketplacePlanKeys.map((plan, index) => {
+            const isCurrent = viewer?.plan_key === plan;
+            const limit = PLAN_MONTHLY_DOWNLOADS[plan];
+            const facts = [
+              t(`access.${plan}`),
+              openModelsCounts &&
+                total &&
+                t("available", {
+                  available: openModelsCounts[index],
+                  total,
+                  form: pluralForm(total, locale),
+                }),
+            ].filter(Boolean);
 
-          return (
-            <li
-              key={plan}
-              data-land
-              className={cn(
-                "bg-card inset-shadow-puff flex flex-col gap-4 rounded-4xl border p-5.5 shadow-xs",
-                isCurrent && "ring-primary shadow-md ring-3",
-              )}
-            >
-              <div className="flex min-h-8 items-center justify-between gap-3">
-                <h3 className="text-2xl leading-none font-extrabold tracking-tight">
-                  {PLAN_LABELS[plan]}
-                </h3>
-                {isCurrent ? (
-                  <PlanBadge plan={plan} label={t("current")} isSticker />
-                ) : (
-                  <div aria-hidden className="flex items-end gap-1">
-                    {PLAN_LUMPS.slice(0, index + 1).map((lump) => (
-                      <span
-                        key={lump}
-                        className={cn(
-                          "inset-shadow-puff w-5.5 rounded-[55%_45%_50%_50%/60%_60%_40%_40%]",
-                          lump,
-                        )}
-                      />
-                    ))}
+            return (
+              <li key={plan} data-land className="flex flex-col">
+                <CubeSlot count={limit} className="bg-stage h-52 border-b" />
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex min-h-6 items-center justify-between gap-3">
+                    <h3 className="text-lg leading-none font-semibold tracking-tight">
+                      {PLAN_LABELS[plan]}
+                    </h3>
+                    {isCurrent && (
+                      <PlanBadge plan={plan} label={t("current")} />
+                    )}
                   </div>
-                )}
-              </div>
-              <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-foreground text-7xl leading-none font-extrabold tracking-tighter">
-                  {limit}
-                </span>{" "}
-                {t("downloads", { form: pluralForm(limit, locale) })}
-              </p>
-              <ul className="flex flex-col gap-2">
-                {facts.map((fact) => (
-                  <li key={fact} className="flex gap-2.5">
-                    <Check
-                      aria-hidden
-                      className="text-chart-4 mt-0.5 size-5 shrink-0"
-                    />
-                    {fact}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="bg-muted text-muted-foreground grid gap-x-8 gap-y-3 rounded-3xl px-5.5 py-4.5 text-pretty md:auto-cols-fr md:grid-flow-col">
+                  <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-foreground text-5xl leading-none font-semibold tracking-tighter tabular-nums">
+                      {limit}
+                    </span>{" "}
+                    {t("downloads", { form: pluralForm(limit, locale) })}
+                  </p>
+                  <ul className="text-muted-foreground flex flex-col gap-1.5 text-sm">
+                    {facts.map((fact) => (
+                      <li key={fact} className="flex gap-2">
+                        <Check
+                          aria-hidden
+                          className="text-foreground mt-0.5 size-4 shrink-0"
+                        />
+                        {fact}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </LimitCubes>
+      <div className="text-muted-foreground grid gap-x-8 gap-y-2 text-sm text-pretty md:auto-cols-fr md:grid-flow-col">
         {!viewer && <p>{t("notes.account")}</p>}
         <p>{t("notes.limit")}</p>
       </div>

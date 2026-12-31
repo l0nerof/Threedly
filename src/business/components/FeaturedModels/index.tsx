@@ -21,7 +21,10 @@ async function FeaturedModels() {
   }
 
   return (
-    <section aria-labelledby="featured-title" className="flex flex-col gap-5">
+    <section
+      aria-labelledby="featured-title"
+      className="container flex flex-col gap-5 pt-0! sm:pt-0!"
+    >
       <SectionHeading
         id="featured-title"
         title={t("title")}

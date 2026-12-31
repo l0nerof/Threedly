@@ -1,12 +1,11 @@
-import { MetronomeArt } from "@/src/business/components/ClayArt";
-import PlanBadge from "@/src/business/components/PlanBadge";
+import HopTrack from "@/src/business/components/HopTrack";
 import {
-  PLAN_METRONOMES,
+  PLAN_HOPS,
   featureKeysByPlan,
   planKeys,
 } from "@/src/business/constants/pricing";
+import { Badge } from "@/src/shared/components/Badge";
 import { Button } from "@/src/shared/components/Button";
-import { cn } from "@/src/shared/utils/cn";
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -15,7 +14,7 @@ function PricingCards() {
   const t = useTranslations("Pricing");
 
   return (
-    <ul className="grid gap-5 lg:grid-cols-3 lg:gap-y-0">
+    <ul className="bg-card grid overflow-hidden rounded-2xl border max-lg:divide-y lg:grid-cols-3 lg:divide-x">
       {planKeys.map((planKey) => {
         const isPopular = planKey === "pro";
         const titleId = `plan-${planKey}`;
@@ -23,35 +22,28 @@ function PricingCards() {
         return (
           <li
             key={planKey}
-            data-land
-            className={cn(
-              "bg-card inset-shadow-puff grid rounded-4xl border p-2 shadow-sm sm:max-lg:grid-cols-[2fr_3fr] lg:row-span-6 lg:grid-rows-subgrid",
-              isPopular && "ring-primary shadow-md ring-3",
-            )}
+            data-hop-card
+            className="grid lg:row-span-6 lg:grid-rows-subgrid"
           >
-            <div className="bg-muted grid h-44 place-items-center rounded-3xl sm:max-lg:h-auto">
-              <MetronomeArt {...PLAN_METRONOMES[planKey]} />
-            </div>
-            <div className="grid p-4 lg:row-span-5 lg:grid-rows-subgrid">
+            <HopTrack
+              hops={PLAN_HOPS[planKey]}
+              isAccent={isPopular}
+              className="bg-stage h-52 border-b"
+            />
+            <div className="grid p-5 sm:p-6 lg:row-span-5 lg:grid-rows-subgrid">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 id={titleId} className="text-2xl sm:text-3xl">
+                  <h2 id={titleId} className="text-xl">
                     {t(`plans.${planKey}.name`)}
                   </h2>
-                  {isPopular && (
-                    <PlanBadge
-                      plan="pro"
-                      label={t("plans.pro.badge")}
-                      isSticker
-                    />
-                  )}
+                  {isPopular && <Badge>{t("plans.pro.badge")}</Badge>}
                 </div>
                 <p className="text-muted-foreground">
                   {t(`plans.${planKey}.description`)}
                 </p>
               </div>
               <p className="text-muted-foreground mt-5">
-                <span className="text-foreground text-6xl leading-none font-extrabold tracking-tighter">
+                <span className="text-foreground text-5xl leading-none font-semibold tracking-tighter tabular-nums">
                   {t(`plans.${planKey}.price`)}
                 </span>{" "}
                 {t("billingPeriod")}
@@ -60,13 +52,13 @@ function PricingCards() {
                 {t(`plans.${planKey}.summary`)}
               </p>
               <div className="mt-6 flex flex-col gap-3">
-                <p className="font-bold">{t("includesLabel")}</p>
-                <ul className="flex flex-col gap-2">
+                <p className="text-sm font-medium">{t("includesLabel")}</p>
+                <ul className="text-muted-foreground flex flex-col gap-2 text-sm">
                   {featureKeysByPlan[planKey].map((featureKey) => (
                     <li key={featureKey} className="flex gap-2.5">
                       <Check
                         aria-hidden
-                        className="text-chart-4 mt-0.5 size-5 shrink-0"
+                        className="text-foreground mt-0.5 size-4 shrink-0"
                       />
                       {t(`plans.${planKey}.features.${featureKey}`)}
                     </li>

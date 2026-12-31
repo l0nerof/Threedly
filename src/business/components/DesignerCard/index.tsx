@@ -2,7 +2,7 @@ import FollowDesignerButton from "@/src/business/components/FollowDesignerButton
 import PlanBadge from "@/src/business/components/PlanBadge";
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
 import Username from "@/src/business/components/Username";
-import { CARD_LIFT, CARD_LINK } from "@/src/business/constants/clay";
+import { CARD, CARD_LINK } from "@/src/business/constants/cards";
 import { PLAN_LABELS } from "@/src/business/constants/plans";
 import type { Designer } from "@/src/business/types/designer";
 import { pluralForm } from "@/src/business/utils/pluralForm";
@@ -35,59 +35,32 @@ function DesignerCard({
   return (
     <article
       className={cn(
-        "bg-card inset-shadow-puff relative flex h-full flex-col gap-3.5 rounded-3xl border p-4.5 shadow-xs sm:rounded-4xl xl:p-5.5",
-        CARD_LIFT,
+        "bg-card relative flex h-full flex-col gap-4 rounded-2xl border p-4",
+        CARD,
       )}
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-3">
         <ProfileAvatar
           avatarPath={avatar_path}
           username={username}
-          className="size-14"
-          sizes="56px"
+          className="size-11"
+          sizes="44px"
         />
-        <div className="flex min-w-0 flex-col">
-          <TitleTag className="text-lg leading-tight font-extrabold tracking-tight wrap-anywhere">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <TitleTag className="text-base leading-tight font-medium tracking-normal wrap-anywhere">
             <Link href={`/designers/${username}${query}`} className={CARD_LINK}>
               <Username username={username} />
             </Link>
           </TitleTag>
-          <div className="text-muted-foreground flex items-center gap-2 text-sm">
+          <div className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
             {t("count", {
               count: model_count,
               form: pluralForm(model_count, locale),
             })}
             {showPlan && (
-              <PlanBadge
-                plan={plan_key}
-                label={PLAN_LABELS[plan_key]}
-                isSticker
-              />
+              <PlanBadge plan={plan_key} label={PLAN_LABELS[plan_key]} />
             )}
           </div>
-        </div>
-      </div>
-      {bio && (
-        <p className="text-muted-foreground line-clamp-3 wrap-anywhere">
-          {bio}
-        </p>
-      )}
-      <div className="mt-auto flex min-h-11 items-center justify-between gap-3">
-        <div className="flex min-w-0 -space-x-2">
-          {covers?.map((cover, index) => (
-            <span
-              key={index}
-              className="bg-muted ring-card relative size-11.5 overflow-hidden rounded-2xl ring-3"
-            >
-              <Image
-                src={cover}
-                alt=""
-                fill
-                sizes="46px"
-                className="object-cover"
-              />
-            </span>
-          ))}
         </div>
         <FollowDesignerButton
           designerId={id}
@@ -95,6 +68,29 @@ function DesignerCard({
           className="relative z-20"
         />
       </div>
+      {bio && (
+        <p className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
+          {bio}
+        </p>
+      )}
+      {covers && covers.length > 0 && (
+        <div className="mt-auto grid grid-cols-3 gap-2">
+          {covers.map((cover, index) => (
+            <span
+              key={index}
+              className="bg-stage relative aspect-square overflow-hidden rounded-lg"
+            >
+              <Image
+                src={cover}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 140px, 30vw"
+                className="object-cover"
+              />
+            </span>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

@@ -1,10 +1,10 @@
 import Landings from "@/src/business/components/Landings";
+import MotionButton from "@/src/business/components/MotionButton";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import FAQ from "./components/FAQ";
-import PausableClay from "./components/PausableClay";
 import PricingCards from "./components/PricingCards";
 import PricingHighlights from "./components/PricingHighlights";
 
@@ -36,26 +36,28 @@ export default async function PricingPage({ params }: Props) {
   const t = await getTranslations("Pricing");
 
   return (
-    <Landings className="container flex flex-col gap-16 pt-28 pb-24 sm:gap-24 sm:pt-32">
-      <PausableClay
-        header={
-          <header className="flex flex-col gap-4">
-            <p className="text-muted-foreground font-semibold">
-              {t("eyebrow")}
-            </p>
-            <h1 className="text-4xl text-balance sm:text-6xl lg:text-7xl">
-              {t("titleStart")} {t("titleAccent")} {t("titleEnd")}
-            </h1>
-            <p className="text-muted-foreground max-w-2xl text-pretty sm:text-lg">
-              {t("subtitle")}
-            </p>
-          </header>
-        }
-      >
+    <>
+      <header className="bg-stage border-b pt-14">
+        <div className="relative container flex flex-col gap-3 pt-12 pb-32 sm:pt-16 sm:pb-36">
+          <p className="text-muted-foreground font-mono text-sm">
+            {t("eyebrow")}
+          </p>
+          <h1 className="max-w-3xl text-4xl leading-none text-balance sm:text-5xl">
+            {t("titleStart")} {t("titleAccent")} {t("titleEnd")}
+          </h1>
+          <p className="text-muted-foreground max-w-2xl text-pretty">
+            {t("subtitle")}
+          </p>
+          <MotionButton className="absolute top-3 right-4" />
+        </div>
+      </header>
+      <div className="container -mt-20 flex flex-col gap-6 pb-14 sm:pb-20">
         <PricingCards />
         <PricingHighlights />
-      </PausableClay>
-      <FAQ />
-    </Landings>
+      </div>
+      <Landings className="container pb-24">
+        <FAQ />
+      </Landings>
+    </>
   );
 }

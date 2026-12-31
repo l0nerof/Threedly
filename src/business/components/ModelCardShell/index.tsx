@@ -1,6 +1,6 @@
 import FormatBadge from "@/src/business/components/FormatBadge";
 import PlanBadge from "@/src/business/components/PlanBadge";
-import { CARD_LIFT, CARD_LINK } from "@/src/business/constants/clay";
+import { CARD, CARD_LINK } from "@/src/business/constants/cards";
 import type { CatalogPlanKey } from "@/src/business/types/catalog";
 import { Link } from "@/src/i18n/routing";
 import { cn } from "@/src/shared/utils/cn";
@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 type ModelCardShellProps = {
   title: string;
-  /** Makes the whole card a link that lifts under the pointer. */
+  /** Makes the whole card a link that is marked under the pointer. */
   href?: string;
   plan: CatalogPlanKey;
   planLabel: string;
@@ -44,34 +44,39 @@ function ModelCardShell({
     <article
       data-slot="model-card-shell"
       className={cn(
-        "group/card bg-surface inset-shadow-puff relative flex flex-col rounded-3xl border p-1.5 shadow-xs sm:rounded-4xl sm:p-2",
-        href && CARD_LIFT,
+        "group/card bg-surface relative flex flex-col rounded-2xl border",
+        href && CARD,
         className,
       )}
     >
       <div
         className={cn(
-          "bg-muted relative aspect-square overflow-hidden rounded-2xl sm:rounded-3xl",
+          "bg-stage relative aspect-square overflow-hidden rounded-t-[calc(var(--radius-2xl)-1px)] border-b",
           mediaClassName,
         )}
       >
         {media}
+        {href && (
+          <span
+            aria-hidden
+            className="selection-corners text-primary pointer-events-none absolute inset-3 opacity-0 transition-[opacity,scale] duration-200 ease-out group-hover/card:scale-100 group-hover/card:opacity-100 motion-safe:scale-108"
+          />
+        )}
         <PlanBadge
           plan={plan}
           label={planLabel}
-          isSticker
-          className="absolute top-2 left-2"
+          className="absolute top-3 left-3"
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 px-2 pt-3 pb-3">
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
         {eyebrow ? (
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {eyebrow}
           </p>
         ) : null}
 
-        <TitleTag className="line-clamp-2 text-base leading-snug font-semibold tracking-normal wrap-anywhere">
+        <TitleTag className="line-clamp-2 text-base leading-snug font-medium tracking-normal wrap-anywhere">
           {href ? (
             <Link href={href} className={CARD_LINK}>
               {title}
@@ -87,14 +92,21 @@ function ModelCardShell({
 
         {meta || formatLabel ? (
           <div className="mt-auto flex items-center justify-between gap-2">
-            <div className="text-muted-foreground min-w-0 text-sm">{meta}</div>
+            <div className="text-muted-foreground min-w-0 font-mono text-xs">
+              {meta}
+            </div>
             {formatLabel ? <FormatBadge format={formatLabel} /> : null}
           </div>
         ) : null}
       </div>
 
       {actions ? (
-        <div className={cn("grid grid-cols-2 gap-2", href && "relative z-20")}>
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-2 px-3 pb-3",
+            href && "relative z-20",
+          )}
+        >
           {actions}
         </div>
       ) : null}

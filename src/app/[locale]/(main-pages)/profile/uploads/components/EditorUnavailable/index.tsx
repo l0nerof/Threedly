@@ -1,4 +1,3 @@
-import { UnexpectedArt } from "@/src/business/components/ClayArt";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -27,11 +26,11 @@ function EditorUnavailable({
       <EditorHeader title={title} />
       <ListMessage
         role="alert"
-        art={<UnexpectedArt />}
+        isBroken={!hasNoAccess}
         title={hasNoAccess ? t("noAccessTitle") : errors("unexpected.title")}
         description={t(hasNoAccess ? "noAccessDescription" : reason)}
       >
-        <Button asChild size="lg">
+        <Button asChild>
           {hasNoAccess ? (
             <Link href="/catalog">{errors("toCatalog")}</Link>
           ) : (

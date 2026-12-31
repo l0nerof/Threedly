@@ -1,6 +1,5 @@
 "use client";
 
-import { ClayHeapArt } from "@/src/business/components/ClayArt";
 import DesignerCard from "@/src/business/components/DesignerCard";
 import { ListItems } from "@/src/business/components/ListPage/ListItems";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
@@ -32,12 +31,6 @@ import { useRef, useTransition } from "react";
 type ProfileLibraryTabsProps = {
   library: ProfileLibraryPage;
   locale: LocaleCode;
-};
-
-const EMPTY_CLAYS: Record<ProfileLibraryTab, string> = {
-  downloaded: "text-chart-2",
-  favoriteModels: "text-chart-1",
-  subscriptions: "text-chart-3",
 };
 
 /** The rows of cards before the first scroll. */
@@ -72,15 +65,10 @@ function LibraryList({
   if (totalCount === 0) {
     return (
       <ListMessage
-        art={
-          <div className="h-32">
-            <ClayHeapArt className={EMPTY_CLAYS[library.active_tab]} />
-          </div>
-        }
         title={t(`empty.${library.active_tab}.title`)}
         description={t(`empty.${library.active_tab}.description`)}
       >
-        <Button asChild size="lg">
+        <Button asChild>
           {library.active_tab === "subscriptions" ? (
             <Link href="/designers">{t("designersCta")}</Link>
           ) : (

@@ -1,6 +1,5 @@
 "use client";
 
-import { ClayHeapArt } from "@/src/business/components/ClayArt";
 import ClayNote from "@/src/business/components/ClayNote";
 import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
 import ModelsPagination from "@/src/business/components/ModelsPagination";
@@ -129,11 +128,6 @@ export default function UploadedModelsList({
         className="outline-none"
       >
         <ListMessage
-          art={
-            <div className="h-32">
-              <ClayHeapArt className="text-chart-4" />
-            </div>
-          }
           title={t("empty.title")}
           description={page.canUpload ? t("empty.description") : undefined}
         />

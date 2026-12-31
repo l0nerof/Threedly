@@ -2,7 +2,7 @@ import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import AuthSlab from "./components/AuthSlab";
+import AuthScene from "./components/AuthScene";
 
 type Props = {
   children: ReactNode;
@@ -19,9 +19,9 @@ export default async function AuthLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <div className="lg:grid lg:grid-cols-2 lg:gap-3 lg:p-3">
-      <AuthSlab />
-      <main className="bg-background relative -mt-7 flex justify-center rounded-t-4xl px-4 pt-9 pb-14 lg:mt-0 lg:min-h-[calc(100svh-1.5rem)] lg:items-center lg:px-10">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <AuthScene />
+      <main className="flex justify-center px-4 pt-9 pb-14 lg:min-h-svh lg:items-center lg:px-10">
         {children}
       </main>
     </div>

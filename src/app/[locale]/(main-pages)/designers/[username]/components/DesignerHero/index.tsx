@@ -1,65 +1,80 @@
+import DotField from "@/src/business/components/DotField";
 import FollowDesignerButton from "@/src/business/components/FollowDesignerButton";
 import PlanBadge from "@/src/business/components/PlanBadge";
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
 import Username from "@/src/business/components/Username";
-import { CLAY_TONES } from "@/src/business/constants/clay";
 import { PLAN_LABELS } from "@/src/business/constants/plans";
+import type { CatalogModel } from "@/src/business/types/catalog";
 import type { DesignerProfile } from "@/src/business/types/designer";
-import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
-import { cn } from "@/src/shared/utils/cn";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import DesignerStage, { type StagedModel } from "../DesignerStage";
 
 type DesignerHeroProps = {
   designer: DesignerProfile;
+  models: CatalogModel[];
   modelsCount: number;
+  /** The way back. */
+  back: ReactNode;
 };
 
-/** Who the designer is, on a slab of the clay that their avatar is made of. */
+/** Who the designer is, beside what they have made. */
 function DesignerHero({
   designer: { avatar_path, bio, id, plan_key, username },
+  models,
   modelsCount,
+  back,
 }: DesignerHeroProps) {
   const t = useTranslations("Designers.profile");
   const catalog = useTranslations("Catalog.resultsArea");
   const locale = useLocale();
 
-  return (
-    <header
-      className={cn(
-        "inset-shadow-puff relative isolate flex w-full flex-col items-start gap-x-8 gap-y-5 overflow-hidden rounded-4xl border p-5 shadow-md sm:p-7 md:flex-row md:items-center lg:gap-x-10 lg:p-9",
-        pickClay(CLAY_TONES, username),
-      )}
-    >
-      <div
-        aria-hidden
-        className="from-surface-elevated/80 motion-safe:animate-clay-light dark:from-foreground/20 absolute -inset-y-1/3 -left-24 -z-10 aspect-square bg-radial-[closest-side] to-transparent"
-      />
-      <ProfileAvatar
-        avatarPath={avatar_path}
-        username={username}
-        alt={t("avatarAlt", { username })}
-        className="bg-surface/75 motion-safe:animate-clay-breathe size-24 shadow-md sm:size-32 lg:size-40"
-        sizes="(min-width: 1024px) 160px, (min-width: 640px) 128px, 96px"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <h1 className="text-3xl leading-none wrap-anywhere sm:text-5xl lg:text-6xl">
-          <Username username={username} />
-        </h1>
-        <div className="flex items-center gap-3 font-semibold">
-          <PlanBadge plan={plan_key} label={PLAN_LABELS[plan_key]} isSticker />
-          {catalog("count", {
-            count: modelsCount,
-            form: pluralForm(modelsCount, locale),
-          })}
+  const staged = models.filter(
+    (model): model is StagedModel => model.preview_model_path !== null,
+  );
+  const about = (
+    <div className="flex min-w-0 flex-col items-start gap-5 pt-3 pb-6 *:pointer-events-auto lg:pb-10">
+      {back}
+      <div className="flex items-center gap-4 lg:mt-auto">
+        <ProfileAvatar
+          avatarPath={avatar_path}
+          username={username}
+          alt={t("avatarAlt", { username })}
+          className="size-16 sm:size-20"
+          sizes="80px"
+        />
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="text-2xl leading-tight wrap-anywhere sm:text-3xl">
+            <Username username={username} />
+          </h1>
+          <div className="text-muted-foreground flex items-center gap-2.5 font-mono text-sm">
+            <PlanBadge plan={plan_key} label={PLAN_LABELS[plan_key]} />
+            {catalog("count", {
+              count: modelsCount,
+              form: pluralForm(modelsCount, locale),
+            })}
+          </div>
         </div>
-        {bio && (
-          <p className="max-w-prose text-pretty wrap-anywhere whitespace-pre-line sm:text-lg">
-            {bio}
-          </p>
-        )}
       </div>
+      {bio && (
+        <p className="text-muted-foreground max-w-prose text-pretty wrap-anywhere whitespace-pre-line">
+          {bio}
+        </p>
+      )}
       <FollowDesignerButton designerId={id} size="lg" labelClassName="inline" />
+    </div>
+  );
+
+  return (
+    <header className="bg-stage relative isolate overflow-clip border-b pt-14">
+      {staged.length > 0 ? (
+        <DesignerStage models={staged}>{about}</DesignerStage>
+      ) : (
+        <DotField>
+          <div className="container">{about}</div>
+        </DotField>
+      )}
     </header>
   );
 }

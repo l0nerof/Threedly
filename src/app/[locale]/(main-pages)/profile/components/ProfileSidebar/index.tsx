@@ -140,7 +140,6 @@ function MemberCard({ member }: { member?: Member | null }) {
         <PlanBadge
           plan={profile.plan_key}
           label={PLAN_LABELS[profile.plan_key]}
-          isSticker
           className="absolute top-4 right-4 max-lg:hidden"
         />
       )}
