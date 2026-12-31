@@ -1,6 +1,7 @@
 import * as THREE from "three";
 // A plain copy of a model with a skeleton would still follow the old bones.
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { addWires } from "./addWires";
 import { FloorShadow } from "./floorShadow";
 import { createGrid } from "./grid";
 import { createStudio } from "./studio";
@@ -306,16 +307,11 @@ export class ModelStage {
     if (dressed || !model) return dressed;
 
     const copy = clone(model);
-    const parts: THREE.Mesh[] = [];
     copy.traverse((part) => {
-      if (part instanceof THREE.Mesh) parts.push(part);
+      if (part instanceof THREE.Mesh)
+        part.material = look === "clay" ? this.clay : this.solid;
     });
-    for (const part of parts) {
-      part.material = look === "clay" ? this.clay : this.solid;
-      if (look === "wire") {
-        part.add(new THREE.Mesh(part.geometry, this.wire));
-      }
-    }
+    if (look === "wire") addWires(copy, this.wire);
     this.looks.set(look, copy);
     this.scene.add(copy);
     return copy;
