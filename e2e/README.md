@@ -76,7 +76,7 @@ The repository's existing ESLint config does not exclude these generated directo
 
 Only set `THREEDLY_E2E_LOCAL_MUTATIONS=1` with the local Supabase stack, never with `dev:remote` or production. Without this opt-in, the scenarios that save/publish/delete are explicitly skipped. They use real browser login, server actions, Storage uploads, downloaded bytes and the seeded Pro account; no routes, SDKs, browser APIs, network or timers are mocked. Each authenticated publication scenario signs in again so it does not depend on another test's sign-out.
 
-Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository's PNG logo. Cleanup targets only the draft path/model created by that scenario. Publishing/downloading uses one real monthly quota unit; repeat downloads must not use another. Model deletion intentionally does not refund quota. Existing product bookkeeping/tombstones can remain after cleanup; tests do not reset the database or rewrite quota history. A failed cleanup is a test failure and requires inspection before retrying.
+Fixtures use fixed bilingual text, a small valid OBJ triangle, a demo model in GLB and the repository's PNG logo. Cleanup targets only the draft path/model created by that scenario. Publishing/downloading uses one real monthly quota unit; repeat downloads must not use another. Model deletion intentionally does not refund quota. Existing product bookkeeping/tombstones can remain after cleanup; tests do not reset the database or rewrite quota history. A failed cleanup is a test failure and requires inspection before retrying.
 
 ## Smoke (`smoke.spec.ts`)
 
@@ -86,7 +86,23 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] Navigating from home reaches `/ua/pricing`
 - [x] The pricing page renders its primary heading
 - [x] The pricing page renders the three plan cards
-- [x] The pricing page renders the FAQ accordion section
+
+## Pricing (`pricing.spec.ts`)
+
+- [x] The page has its own title and three plans, and a question opens its answer
+- [x] The metronomes beat until the reader stops them, and nothing on the page moves under reduced motion
+- [x] At 375 and 320 px nothing is wider than the screen in either language
+
+## Home (`home.spec.ts`)
+
+- [x] The search on the first screen opens its results in the catalog
+- [x] A category picked for the turntable leads to its models
+- [x] A category tile, a featured model and a popular designer lead to their own pages
+- [x] The clay breathes until the reader stops it, and nothing on the page moves under reduced motion
+- [x] At 375 and 320 px nothing is wider than the screen in either language
+- [x] A member sees their own plan marked and a link to add a model (demo user session)
+
+The live figure needs WebGL, which a test browser may lack. The page works without it, so these tests do not ask for it; the unit tests cover both cases.
 
 ## Auth (`auth.spec.ts`)
 
@@ -97,8 +113,13 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] Error shown for invalid email format
 - [x] Server error shown for wrong credentials
 - [x] Password visibility toggle works
-- [x] Navigates to signup via link
+- [x] Navigates to signup via link at the first press, right from a field
 - [x] Navigates to forgot-password via link
+
+### The Way Back
+
+- [x] A private page opens, with its query, for the guest who was asked to sign in
+- [x] The header leads back to the same filtered list in the same language, and Back goes past the form
 
 ### Signup
 
@@ -120,7 +141,7 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 
 Eight scenarios exercise real local Auth mail through Mailpit and the application. They require the local-write opt-in, `auth.email.enable_confirmations = true`, the checked-in confirmation template, and a restarted local stack. The shared status reader accepts only the local API on port 54321 and Mailpit on 54324. No mail, SDK, browser, network or timer behavior is mocked.
 
-- Signup sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission.
+- Signup from a model's page sends a real six-digit code, leaves the account unconfirmed and blocks password login/private routes until confirmation. Login leads such an account to the code's page, where a new code can be asked for at once. The last digit sends the code. A wrong code is rejected; the correct code establishes a session and a Free profile with five downloads and no creator permission, and leads back to the model.
 - A used signup code cannot establish a session in another browser context.
 - Resend is disabled during the real 60-second cooldown. A subsequent received message contains a working code and the button enters cooldown again. The test waits for the button state, without overriding time.
 - Verification without an email cannot submit or resend; a direct reset route without a session shows the invalid-link state.
@@ -132,11 +153,11 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 
 ## Designers (`designers.spec.ts`)
 
-- [x] Designers list page renders heading
-- [x] Designers list page URL is correct
-- [x] `/en/designers?groups=furniture` preselects the matching portfolio focus chip
-- [x] Designer profile page opens by username
-- [x] Unknown username renders 404
+- [x] At 390 px nothing is wider than the screen, and the list narrows to a group and then to a plan
+- [x] A designer found by name has a page that leads back to the list
+- [x] Paging shows every designer once, each page from its top
+- [x] At 390 px a designer's page fits the screen and leads to their models
+- [x] An unknown username answers 404 and leads to the list
 
 ## Profile (`profile.spec.ts`)
 
@@ -151,14 +172,17 @@ Eight scenarios exercise real local Auth mail through Mailpit and the applicatio
 - [x] Overview page shows the seeded Pro badge and four accessible statistic groups
 - [x] Settings page renders heading
 - [x] Library renders three tabs, URL transitions and selection persistence after reload
-- [x] Uploads separates private drafts and existing models and opens the manual-save editor
+- [x] Uploads separates private drafts and existing models and opens the editor at its first step, with nothing to save or publish yet
 - [x] Uploads page renders the uploaded models panel
 - [x] Sidebar navigation: overview → settings
 - [x] Sidebar navigation: overview → library
 - [x] Sidebar navigation: overview → uploads
+- [x] The menu behind the member's picture tells what is left of the month's downloads, sets the theme and leads to their models
+- [x] At 390 px the header's menu leads to the library and closes
 - [x] Sidebar shows sign-out button
 - [x] Sign out redirects to home
-- [x] Favorite and designer-follow changes persist in library tabs and restore their initial values
+- [x] A saved model comes first in the header's list and stands in the library, until its heart is pressed again in that list
+- [x] A followed designer stands in the library, and the initial value is restored
 - [x] Profile bio changes survive reload, appear on the public designer page and are restored after the test
 
 ## Profile Settings (`profile-settings.spec.ts`)
@@ -168,36 +192,65 @@ Nine scenarios use the existing `localMarketplace` fixture and local-write opt-i
 - [x] Username and bio save, whitespace/case normalization and persistence after reload; email remains read-only and Save is disabled for the saved form.
 - [x] An anonymous browser sees the renamed public profile and updated bio; the former username no longer resolves to that profile.
 - [x] Taken, empty, too-short, too-long and unsupported-character usernames fail without partially saving the bio; rejected input remains editable and reload restores the saved values.
-- [x] On a 390 px viewport, the avatar menu opens a real file chooser; uploading an avatar preserves an unsaved bio until explicit Save.
+- [x] On a 390 px viewport, the photo's button opens a real file chooser; uploading an avatar preserves an unsaved bio until explicit Save.
 - [x] Upload, replacement with a different valid PNG, image decoding, persisted paths and exact Storage bytes are checked. Replacement removes the old object rather than accumulating files.
-- [x] An anonymous browser renders the avatar; removal clears the public image, profile reference and Storage bytes, including after reload.
+- [x] An anonymous browser renders the avatar; removal clears the public image, profile reference and Storage bytes, including after reload, and hands the focus to the button that uploads another photo.
 - [x] SVG and a file larger than 5 MiB produce a visible failure while preserving the previous avatar bytes and unsaved bio.
 
 Fixture teardown now discovers all avatar objects under the IDs created by the current test, including unreferenced files, removes them through the Storage API before deleting Auth users, and verifies that none remain. Fixed account collisions still fail rather than reusing existing users. This covers normal avatar operations and validation failures, not interrupted transfers, a failed profile update after upload, or a failed old-file deletion. Desktop/mobile screenshots and traces accompany the run; this is not a full accessibility or cross-browser review.
 
 ## Not Found (`not-found.spec.ts`)
 
-- [x] Unknown UA route renders 404 page
+- [x] Unknown addresses answer 404 to guests in both languages, and do not ask them to sign in
+- [x] Unknown UA route renders 404 page between the header and the footer
 - [x] Deeply nested unknown route renders 404 page
 - [x] Home link is visible and has a valid href
 
+## Header Navigation (`navigation.spec.ts`)
+
+- [x] The categories menu opens the catalog filtered by the chosen group
+- [x] At 390 px the mobile menu does the same and closes
+- [x] A page opens at its top and Back returns to the old place, both without a glide
+
+## Search (`search.spec.ts`)
+
+- [x] Ctrl+K opens the search, a Ukrainian word finds its category, and Enter shows all of its models in the catalog
+- [x] "/" opens it too, the arrows choose a model and Enter opens its page
+- [x] At 390 px an empty answer leads on to a category
+
 ## Locale (`locale.spec.ts`)
 
+- [x] Pages name their language for screen readers: `uk` under `/ua`, `en` under `/en`
 - [x] `/en` renders home page in English
 - [x] `/en/pricing` renders pricing page in English with 3 plan cards
 - [x] `/en/login` renders login form in English
 
 ## Catalog (`catalog.spec.ts`)
 
-- [x] `/ua/catalog` renders the catalog heading and search input
-- [x] Desktop viewport shows the filter sidebar shell
-- [x] Mobile viewport opens the filter sheet from the toolbar
-- [x] `/ua/catalog?category=chairs` preselects the matching category chip
-- [x] `/ua/catalog?group=furniture` preselects the matching group chip
+- [x] At 390 px the filters drawer narrows the list, and the filters come off one by one or together
+- [x] A category group keeps the search, and Back returns to all the groups
+- [x] The Ukrainian word for a table finds the tables and not the chairs
+- [x] `/ua/catalog?category=chairs` names the page after the category until it is taken off
+- [x] Paging shows every model once
+- [x] Every page opens from the top of the list, a short last one too
+- [x] Nothing is wider than the screen between a phone and a laptop, at 640 and 768 px
+- [x] An empty list leads back to the whole catalog
+- [x] The model of a card comes alive under the mouse (real WebGL), one card at a time, and gives the picture its place back
+- [x] A Pro member leaves in the list what their plan opens at one press, a reload keeps it, and at 390 px the drawer offers the same
+- [x] The quick view of a model stands in 3D (real WebGL) over the list, gives the focus back to its card and leads on to the model's page
+- [x] A guest's heart leads to the login, which knows the way back to the filtered list
+
+## Model Page (`model.spec.ts`)
+
+- [x] The page shows a model with its facts and its file, and the breadcrumbs open its category
+- [x] The model stands in 3D (real WebGL): it turns, goes back to its first side, changes its look and tells its size
+- [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
+- [x] A related model opens its own page
+- [x] The download leads a guest to the login, which knows the way back
+- [x] A missing model answers 404 and leads to the catalog
 
 ## Known Gaps
 
-- [ ] No catalog result-card filtering assertions yet
 - [ ] No external SMTP delivery, full-hour email-token expiry or cross-device recovery coverage
 - [ ] No avatar transport-failure or partial-operation recovery coverage
 - [ ] No browser coverage for interruption after measured upload bytes, lost Storage copy responses, cancellation races or expired cover URLs
@@ -206,11 +259,13 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 ## Marketplace Access (`marketplace-access.spec.ts`)
 
-Seven registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
+Nine registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
 
-- Guest download denial, with no downloaded file.
-- Free → Pro denial, unchanged download history and available quota.
-- Five distinct Free downloads with byte checks, sixth-model denial, repeat download allowed at exhausted quota and exactly five history rows.
+- A guest signs in from a model's page, comes back to it and downloads the model; nothing is counted before that.
+- A quick view in the catalog downloads its model, the toast above it leads to the library, and the quick view there knows the size of the file.
+- Signing out in the header's menu leaves a model's page open for the guest, and a private page to the login.
+- A Free account is led from a Pro model to the plans, with unchanged download history and available quota.
+- Five distinct Free downloads with byte checks and the number that is left after each, a sixth model that waits for the next month, a repeat download allowed at exhausted quota and exactly five history rows.
 - New upload page denies an account without creator permission.
 - A private source/cover exists and is readable by its owner, but another creator cannot read either file or open the draft route.
 - Revocation while an editor is open rejects replacement-file upload, preserves active assets, permits saving existing text and permits deletion.
@@ -220,17 +275,22 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 
 ## Publication (`publication.spec.ts`)
 
+`PublicationPage` goes through the editor as a creator does: by its steps (`openStep`), with files picked in the real file chooser.
+
 - [x] Guest editor access redirects to login
-- [x] Unsupported source file produces a visible error and cannot enable save/publication
+- [x] An unsupported source file is refused with what fits, and cannot enable save/publication
+- [x] A chosen model stands in 3D (real WebGL) before it is sent, offers its name as the title and gives its own cover
+- [x] A saved file comes back from the storage into 3D when it is asked for
 - [x] Searchable category/group selection supports empty results, keyboard selection, Escape/focus and clearing
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left
 - [x] Mobile bilingual preview uses unsaved text, disables downloads and restores focus/content on Escape
+- [x] At 390 px neither the editor nor the preview is wider than the screen once the files are chosen
 - [x] Preview does not create a visible draft in another real browser page
 - [x] Leaving with changes prompts for confirmation; staying preserves input
 - [x] Explicit partial save survives reload, reopens from My Models and supports confirmed deletion
 - [x] Draft-list deletion can be cancelled; confirmation removes the saved row through reload
-- [x] Real OBJ/PNG selection, preview file listing, private asset save and reload
+- [x] Real OBJ/PNG selection, preview file listing, private asset save and reload, after which the finished draft opens at the publication step
 - [x] Complete unchanged draft publishes and becomes searchable in the public catalog
 - [x] Published success and its next-action links survive reload without draft hints or readiness progress
 - [x] File-specific browser downloads match the uploaded bytes and filename
@@ -242,7 +302,7 @@ These checkboxes describe registered assertions. A passing run must enable local
 
 ## Publication Recovery (`publication-recovery.spec.ts`)
 
-Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), using isolated local accounts and the local-write opt-in. The sidebar regression now passes with the real navigation provider. Five additional desktop/history/clean-save/delete scenarios also passed together (53.5 seconds). The suite now registers 14 recovery/navigation scenarios. The mobile-menu regression passed after the approved Header fix, including cancellation, confirmed navigation and a subsequent browser Back with the menu closed.
+Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), using isolated local accounts and the local-write opt-in. The scenario that left through the sidebar now leaves through «Додати модель» in the header: since December 2026 the editor stands without the sidebar. Five additional desktop/history/clean-save/delete scenarios also passed together (53.5 seconds). The suite now registers 14 recovery/navigation scenarios. The mobile-menu regression passed after the approved Header fix, including cancellation, confirmed navigation and a subsequent browser Back with the menu closed.
 
 - Initial source-transfer failure preserves acknowledged text, pending source/cover selections and the original draft ID on retry.
 - Failed source replacement leaves previous active bytes intact, saves acknowledged metadata and supports a real retry with byte verification.
@@ -251,7 +311,7 @@ Seven baseline recovery scenarios passed separately in Chromium (1.1 minutes), u
 - The editor's own Back dialog supports keeping edits and explicitly discarding only the unsaved version.
 - A native `beforeunload` close dialog can keep the dirty tab open or confirm closing without saving its text.
 - A confirmed native reload restores the saved version and does not persist unsaved edits.
-- Sidebar and desktop header navigation preserve text/file-only changes on cancellation and leave only after confirmation; Escape and initial dialog focus are checked.
+- The header's links, starting another model included, preserve text/file-only changes on cancellation and leave only after confirmation; Escape and initial dialog focus are checked.
 - Actual browser Back/Forward can be cancelled or confirmed without saving local text.
 - Clean/new and successfully saved editors navigate without a dialog; confirmed deletion does not trigger a second leave prompt.
 - Mobile header cancellation preserves text and leaves the menu open; confirmed navigation and subsequent browser Back close the menu.
@@ -266,8 +326,8 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 
 | Page / Area      | Route                                                | POM                   | Spec                       | Status                          |
 | ---------------- | ---------------------------------------------------- | --------------------- | -------------------------- | ------------------------------- |
-| Home             | `/`, `/ua`                                           | `HomePage`            | `smoke.spec.ts`            | `[x] Covered`                   |
-| Pricing          | `/ua/pricing`                                        | `PricingPage`         | `smoke.spec.ts`            | `[x] Covered`                   |
+| Home             | `/`, `/ua`                                           | `HomePage`            | `home.spec.ts`             | `[x] Covered`                   |
+| Pricing          | `/ua/pricing`                                        | `PricingPage`         | `pricing.spec.ts`          | `[x] Covered`                   |
 | Login            | `/ua/login`                                          | `LoginPage`           | `auth.spec.ts`             | `[x] Covered`                   |
 | Signup           | `/ua/signup`                                         | `SignupPage`          | `auth.spec.ts`             | `[x] Covered`                   |
 | Forgot Password  | `/ua/forgot-password`                                | `ForgotPasswordPage`  | `auth.spec.ts`             | `[x] Covered`                   |
@@ -278,11 +338,16 @@ The user approved `nextjs-nav-guard@1.1.3`, its root provider and the reused sha
 | Profile Library  | `/ua/profile/library`                                | `ProfileLibraryPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Profile Uploads  | `/ua/profile/uploads`                                | `ProfileUploadsPage`  | `profile.spec.ts`          | `[x] Covered`                   |
 | Not Found        | `/ua/*`                                              | `NotFoundPage`        | `not-found.spec.ts`        | `[x] Covered`                   |
+| Header           | every main page                                      | `HeaderNav`           | `navigation.spec.ts`       | `[x] Covered`                   |
 | EN Home          | `/en`                                                | `EnHomePage`          | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Pricing       | `/en/pricing`                                        | `EnPricingPage`       | `locale.spec.ts`           | `[x] Covered`                   |
 | EN Login         | `/en/login`                                          | `EnLoginPage`         | `locale.spec.ts`           | `[x] Covered`                   |
 | Catalog          | `/ua/catalog`                                        | `CatalogPage`         | `catalog.spec.ts`          | `[x] Covered`                   |
+| Model            | `/ua/catalog/:slug`                                  | `ModelPage`           | `model.spec.ts`            | `[x] Covered`                   |
+| Quick View       | every list of models                                 | `QuickView`           | `catalog.spec.ts`          | `[x] Covered`                   |
 | Publication      | `/ua/profile/uploads/new`, `/ua/profile/uploads/:id` | `PublicationPage`     | `publication.spec.ts`      | `[x] Added; local-write opt-in` |
+
+`CatalogPage` and `DesignersPage` extend `ListPage`: the two lists share their search, group chips, filters and pages.
 
 ## Authoring Notes
 

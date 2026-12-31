@@ -10,7 +10,6 @@
 - `Supabase`
 - `next-intl`
 - `motion`
-- `gsap`
 - `three`
 - `zod`
 
@@ -24,6 +23,7 @@ npm run db:start
 npm run db:reset
 npm run db:seed
 npm run db:types
+npm run clay:render
 npm run build
 npm run start
 npm run e2e:install
@@ -65,6 +65,7 @@ How local mode works:
 - `.env.local` is not rewritten during local startup
 - Supabase Studio is available at `http://127.0.0.1:54323`; local API/Postgres use 54321/54322. Windows reserved the former 5532x range, so local ports were moved with user approval. Analytics uses 54328 because 54327 is also unavailable. Remote credentials are unchanged.
 - local demo user credentials are written to `.env.demo-user.local` and kept in sync with the local auth seed
+- `scripts/post-seed-demo-files.mjs` puts the GLB files of `public/demo` into the local Storage, so that a download of those models works. The demo has no FBX and 3ds Max files: a download of such a model says that its file is unavailable
 - `.env.remote.local` and `.env.supabase.local` are no longer part of the workflow
 - local browser/E2E checks are now authorized for final MVP QA. The wrapper supplies the administrative key in local mode; do not combine a local URL with a remote key
 - `npm run dev:remote` keeps using the server environment / `.env.local`; configure its administrative key manually only when preparing that environment, never by copying local credentials into production
@@ -72,10 +73,14 @@ How local mode works:
 Local DB command behavior:
 
 - `npm run db:start` starts the local Supabase stack and syncs the demo auth user
-- `npm run db:reset` removes local Supabase containers and data volumes, starts a fresh stack, reapplies migrations and SQL seeds, then runs the demo-user post-seed
-- `npm run db:seed` reapplies SQL seeds and demo-user post-seed against an already running local stack
+- `npm run db:reset` removes local Supabase containers and data volumes, starts a fresh stack, reapplies migrations and SQL seeds, then runs the post-seed of the demo user, the designers and the demo files
+- `npm run db:seed` reapplies SQL seeds and the same post-seed against an already running local stack
 - `npm run db:seed` should fail fast if local Supabase is not running instead of starting Docker automatically
 - `npm run db:types` regenerates `src/business/types/database.generated.ts` from the running local Supabase schema
+
+Pictures of the clay figures:
+
+- `npm run clay:render` takes the pictures in `public/clay` again, in a headless Chromium (`npm run e2e:install`) with the code that draws the figures live. Run it after a change in `src/business/utils/clay/figures.ts`, in the light of `turntable.ts` or in the figures' colours, and commit the result. No server or database is needed.
 
 ### Isolated legacy-schema upgrade rehearsal
 
@@ -95,7 +100,7 @@ The generated `review-bootstrap.sql` is for local review, not direct production 
 
 Email confirmation is enabled locally. A real signup sends a six-digit code using `supabase/templates/confirmation.html`; enter it on the application's verification page. Existing seeded demo and isolated admin-created test accounts are explicitly confirmed, so their normal login does not require a new code.
 
-Mailpit captures local Auth mail at `http://127.0.0.1:54324`. The container retains the historical `supabase_inbucket_threedly` name, but its API is Mailpit v1. Local settings allow both UA/EN verification and password-reset destinations on localhost/127.0.0.1. The local email allowance is 100 per hour for repeated tests; OTPs remain six digits with a one-hour expiry. Resend uses a 60-second deadline, recalculates on focus/visibility and starts a new deadline only after a successful resend; delayed browser callbacks do not extend it.
+Mailpit captures local Auth mail at `http://127.0.0.1:54324`. The container retains the historical `supabase_inbucket_threedly` name, but its API is Mailpit v1. Local settings allow both UA/EN verification and password-reset destinations on localhost/127.0.0.1. The local email allowance is 100 per hour for repeated tests; OTPs remain six digits with a one-hour expiry. The last digit sends the code by itself. Resend uses a 60-second deadline, except for those who come from login (`from=login`) and were not sent a code just now; it recalculates on focus/visibility and starts a new deadline only after a successful resend; delayed browser callbacks do not extend it.
 
 After changing Auth configuration or the email template, restart this local stack while retaining its data:
 
@@ -122,6 +127,26 @@ The Supabase environment values are used by:
 - Default locale is `ua`.
 - Locale-aware navigation wrappers live in `src/i18n/routing.ts`.
 - The request/session proxy is implemented in `src/proxy.ts`.
+- Only the sections in `src/business/constants/protectedRoutes.ts` ask a guest to sign in. Any other address is open, so an unknown one shows the 404 page, and a new private section needs a line there next to its own server checks.
+- Signing in and up lead back to the page they were called from. The way travels as `next` through the proxy, the header, login, signup, the code from the email and password recovery (up to its email). `readReturnPath` accepts only pages of this site without their locale; `authHref` builds the links, and `useReturnPath` gives the open page to what only guests see.
+
+## Search
+
+- The catalog and the search in the header share one matching, `src/business/utils/modelSearch.ts`, so both find the same models. Every word has to be in a model's title, in its description or name its category.
+- Titles are mostly English, so a word that names a category or its group, in Ukrainian or English and in any form, finds all of its models. Everyday words that the names do not begin with, such as «стіл» for «Столи», live in `src/business/constants/searchWords.ts` by the category's slug.
+- The filters are PostgREST regular expressions (`imatch`), one `or` for every word. Only letters and digits get into them.
+- The header asks from the browser (`src/business/queries/search.ts`): server actions wait for each other, and a search should not.
+
+## Lists And Their Address
+
+- The catalog and the list of designers keep their search, filters, order and page in the address (`useUrlFilters`). It is changed with `window.history.pushState`, which Next's `useSearchParams` follows: only the list is read anew, not the page. Each change starts from the address of that moment, so none of a few quick presses is lost.
+
+## Models In 3D
+
+- `src/business/utils/stage` shows one model: `ModelStage` draws it on its floor in one or two looks, `LiveStage` puts that into a page (turning, dragging, resting when nothing moves) and `readModelFile` reads a GLB, glTF, FBX or OBJ that the visitor has chosen. Components take it through `useModelStage`.
+- Without a graphics card the page stands still while the processor draws in 3D. The live classes ask `hasGraphicsCard` and hand `isFrugal` to their stage or turntable, which then spares what costs the most, and after a slow frame `frameLoop` leaves the page as much time as the frame took. A stage spares nothing by itself: the scripts that take the pictures run without a card too.
+- `three` and its loaders come through `import()` when a model is about to be shown, never with the page.
+- A browser gives a page only a few WebGL contexts. The cards share one canvas, and the model editor keeps a stage only for the step that is open.
 
 ## Architectural Conventions
 
@@ -181,6 +206,8 @@ Existing forms use:
 
 When extending forms, keep validation logic explicit and colocated with the relevant business flow.
 
+A server action rejects when its server cannot be reached, as without a network. Call it from a form through `settleAction` (`src/business/utils`), which turns that into the action's own `generic` error, so the form says what happened and its button works again.
+
 ## Supabase Notes
 
 Current observed usage:
@@ -227,7 +254,7 @@ Upload access tests in `supabase/tests/database/model_upload_access.test.sql` co
 
 ### Publication Editor Backend
 
-- The target remains the first approved concept from 22 October: one large cover, editable UA/EN content, explicit Save Draft / Publish and a future-public-page preview. No autosave, gallery, 3D viewer, pricing-copy change or public Preview-button change. The plan and verification history are in `docs/superpowers/plans/2026-10-22-model-publication-editor.md`.
+- The target remains the first approved concept from 22 October: one large cover, editable UA/EN content, explicit Save Draft / Publish and a future-public-page preview. No autosave, gallery, 3D viewer, pricing-copy change or public Preview-button change. The redesign of December 2026 changed two of these: the editor shows the chosen file in 3D and can take the cover from it, and the public Preview buttons work (`docs/design-direction.md`). The plan and verification history are in `docs/superpowers/plans/2026-10-22-model-publication-editor.md`.
 - Stage 1 metadata and Stage 2 assets/publication are applied locally only. The separately approved UI stage was connected on 25 October: My Models now offers creation and private drafts rather than mounting `ModelUploadForm`. Legacy form/action code and its isolated tests remain; no public model-management behavior was replaced.
 - Use `profile/uploads/draft-actions.ts` for create/save/reserve/attach/release, minimal own draft reads and stable five-item pages; `publication-actions.ts` supplies publish/cancel/delete/cleanup. Inputs and all data boundaries use the new Zod schemas. These actions use the existing caller-bound SSR client, not an admin key.
 - Generate a stable draft UUID once per create intent and reuse it after an uncertain create response. Save/attach with the last confirmed `revision`. A conflict requires rereading and reconciling, not overwriting another device's save. Partial titles/category are valid draft content; publication validation is separate.
@@ -248,21 +275,24 @@ Upload access tests in `supabase/tests/database/model_upload_access.test.sql` co
 
 - Routes are `/profile/uploads/new` and `/profile/uploads/[draftId]`, under the existing localized/authenticated profile shell, with `noindex` metadata. Both reuse the bounded owned-model reader for current profile access and categories; the existing route also validates its draft ID and owner and reads only the private editor DTO. Guests redirect to localized login, missing/foreign drafts produce 404, and service failures do not fabricate an empty editor.
 - My Models keeps existing public-model controls and `page` pagination. A separate `draftPage` parameter drives unfinished publications; both the exact count and range query exclude `lifecycle = published`, with owner validation and one bounded recount. Draft read failures have retry UI, not a fake empty list.
-- The selected composition is a large single cover, language-switchable content, category/plan controls, a source row and sticky manual actions, using existing tokens, Lucide and shared controls. No generated sofa is inserted as real user content. There is no gallery, 3D-preview input, autosave or new dependency. Future-public-page preview is now connected as described below.
+- The editor is four steps in any order (`publicationEditorSteps`): file, details, cover and publication. `usePublicationEditor` owns the draft, the picked files and every request, `usePublicationSteps` the open step and the ways to a missing field, `usePublicationCover` the address of the cover's picture. Every step stays mounted and the closed ones are `hidden`, so no field loses its text. The box that saves, the live catalog card and the readiness list stand beside all of them. A draft that is not a draft any more (publishing, cancelling, deleting) shows `StuckPanel` instead of the steps, a published one `PublishedPanel`. There is no gallery, input for a 3D preview file or autosave.
+- The first save moves a new draft to its own address, where the editor mounts anew. The open step is kept in the query cache under the draft's ID, so the creator goes on from the same place.
+- `FileDrop` takes a dropped or picked file and refuses one that `getPublicationManifest` does not accept. `useRefuseDroppedFiles` keeps a file dropped beside its place from replacing the page.
+- `usePublicationModel` reads the chosen file in the browser for the file and the cover steps, and says apart a file that has nothing to show, one of a format that a browser does not read, and a saved one that did not come. A saved file is asked for with the owner's own session (`downloadPublicationSource`), and only when the creator wants to see it. `CoverCamera` takes the cover from the stage as a square WebP and hands it on as a chosen file. `titleFromFileName` offers a title for the fields that are empty.
 - Typing and choosing files are local only. The first explicit Save/Publish generates one stable create-intent ID; uncertain retries reuse it. Save persists metadata, then source/cover sequentially with the latest confirmed revision, then rereads and explicitly cleans retired objects. Only a fully confirmed save changes a new editor's route; partial work is retained on the server and in the open editor. No selected bytes are sent through server actions.
 - The hook keeps the confirmed server snapshot separate from current form values and selected Files. Confirmed text and successful attachments survive a later failure; only an acknowledged selected file is cleared. Conflict or unconfirmed reconciliation blocks further edits/writes until an explicit saved-version load, with confirmation before discarding local values. A frozen publishing/cancelling/deleting draft exposes its appropriate retry/cleanup actions instead of editable fields.
 - Publishing a complete unchanged saved draft stays enabled. A failed frozen copy retries the same publication; cancellation/deletion require the existing AlertDialog. Successful publication updates catalog/designer caches even if subsequent cleanup fails. Cleanup has its own retry control and never claims background removal. Published models remain managed through the previous model-management UI, not draft deletion.
 - Ordinary client action waits are bounded to 15 seconds; each browser transfer retains the backend helper's five-minute bound plus transport allowance. An already-started action/upload may finish after timeout. The UI rereads instead of assuming rollback, never starts another step from a late response, and aborts its operation on unmount. The existing current-user query/session revision hides old editors and rejects another session's results; no new global Auth listener was added.
-- Private covers use `next/image` with `unoptimized` so short-lived signed URLs are not fetched through the public image-optimization cache. A failed image offers an explicit signed-link refresh without saving/discarding text. Selected cover blob URLs are released on replacement/unmount; source bytes are never rendered as previews.
-- The editor's own Back link asks before losing dirty values; `beforeunload` asks on page reload/close while dirty or pending. This is **not** a global App Router navigation blocker: sidebar/header links and browser Back/Forward still need an explicit final-QA decision. There is no history monkey-patching or undocumented router API.
+- Private covers use `next/image` with `unoptimized` so short-lived signed URLs are not fetched through the public image-optimization cache. A failed image offers an explicit signed-link refresh without saving/discarding text. Selected cover blob URLs are released on replacement/unmount. The storage client goes by the type of the file itself, so `uploadPublicationAsset` wraps the source into plain bytes: a system calls a ZIP or an OBJ in its own way, and the private bucket takes only `application/octet-stream`.
+- Leaving with unsaved changes asks first. `nextjs-nav-guard` covers the links, the editor's own Back link and the browser's Back and Forward, and `beforeunload` a reload or a closed tab. A published model never asks, even while its private copies are being removed.
 - Verification: three new editor specs contain 46 checks, plus one new completed-list boundary test; the full unit suite passes 622/622 in 43 files. Typecheck, production build and formatting pass; lint has the same seven pre-existing warnings. The unchanged DB suite passes 439/439. Real components, RHF/Zod, React Query, messages and actions/helpers run with only SDK/Next boundaries and missing jsdom APIs controlled. No real unit-test network, new migration, production change, Git write, dev server or E2E run occurred.
 - Final browser QA must verify actual HTTP/cookies, file-picker/transfer behavior, RSC navigation, keyboard/focus, sticky/mobile layout, and navigation-away coverage. Existing E2E expectations/POMs for the old upload form/optional 3D input will need updating then. No new E2E coverage is claimed here.
 
 ### Publication Page Preview — Connected Locally
 
 - Preview opens in the existing fullscreen Sheet/Dialog, not a public draft route. Opening snapshots current RHF metadata and selected File references; closing/Escape preserves the mounted form and selected files. Reopening snapshots newer edits. No mutation, upload or publication is triggered.
-- `ModelDetailHero`, `ModelDetailOverview` and `ModelFileList` share presentation between the preview and existing public server wrappers. Public queries, optimized cover, statistics, designer links and real Download behavior remain in those wrappers. Preview has disabled Download/profile navigation, no related-model query, fabricated catalog ID/slug, publication date or download count. Existing public disabled Preview controls remain unchanged.
-- UA/EN controls switch current model text and file-size formatting without routing. Interface labels use the current editor locale. Incomplete titles/descriptions/cover/source have explicit placeholders, not fake published content. One cover is supported; source bytes are never parsed/rendered as a 3D viewer.
+- `ModelDetailHero`, `ModelAuthor`, `ModelDownloadPanel`, `ModelSpecs` and `ModelFileList` share presentation between the preview and the public model page. Public queries, optimized cover, statistics, designer links and real Download behavior remain in the page's own components. Preview has disabled Download/profile navigation, no related-model query, fabricated catalog ID/slug, publication date or download count.
+- UA/EN controls switch current model text and file-size formatting without routing. Interface labels use the current editor locale. Incomplete titles/descriptions/cover/source have explicit placeholders, not fake published content. One cover is supported. The page is shown with its cover and not in 3D, as it will be: the public page has no preview file of a creator's model.
 - `fetchPublicationPreviewAuthorAction` authenticates with `getUser`, compares the expected owner and reads only `profiles.id,username,avatar_path` through the session-bound client and existing RLS. It validates the response, resolves the public avatar and returns no private fields or admin credentials. It does not require current upload permission just to read an existing author's preview.
 - Selected covers use an independently owned blob URL, released on close/unmount without revoking the editor's URL. Saved covers use the existing private draft read/signing action, `next/image` with `unoptimized`, and explicit refresh after image failure. Only the snapshot's same draft/cover asset and canonical signed URL are accepted; another device's replacement is not silently substituted. Refreshed metadata never overwrites local text or selected files.
 - Author/cover reads have separate loading/error/retry states and run only while preview is mounted. Existing server waits are bounded to ten seconds; transport waits to fifteen. Per-session/per-instance query keys, cancellation and immediate unused-cache collection prevent applying late results after close or account/revision changes. Cancellation stops waiting, not an already dispatched server action; these actions are read-only.
@@ -307,9 +337,12 @@ The server-action unit spec uses controlled client/network boundaries and real s
 ### Download UI And File Summaries
 
 - `DownloadModelButton` uses the real server action, React's pending transition and an immediate in-flight guard. Errors are translated in UA/EN through the existing toast UI. Only a successful action result creates an attachment link; no preview URL is used as a download source.
+- `useModelAccess` tells every download button what stands between the viewer and the model: nothing, an account, a plan or the month's limit. It reads the member's own month in the browser (`src/business/queries/downloads.ts`: `get_profile_overview()` for the numbers, the `downloads` rows since the first of the month in UTC for the models), once for all buttons. This only chooses the button: `downloadModelAction` decides anew at each press, and while the month is unknown the button simply asks it.
+- `SignInLink` takes the place of what only members can do and knows the way back.
+- A list reads its models with `MODEL_CARD_SELECT` and `resolveModelCard` (`src/business/queries/modelCards.ts`): what a card and its `QuickView` show, with addresses in the place of paths. The library's database function returns only the card, so its action reads the rest for the models of the page and opens without it when that fails.
 - Start the attachment request before refreshing data, so the short-lived URL is not delayed by cache refetches. Invalidate the existing catalog/designer query roots and refresh the current server route; do not optimistically increment counters or infer transfer completion.
 - `ModelCardShell` keeps its optional full-card link separate from action buttons. The link and buttons have independent focus targets; icon-only file controls include the filename in their accessible name.
-- `FilesTab` uses `fetchPublicModelFiles`, not fictional format entries. The reader verifies a published model with the user's client before scoped administrative access, selects only safe summary columns, validates the response with Zod, and excludes private storage metadata. Its administrative dependency is guarded by `server-only`; never import this reader into a client component.
+- `ModelFiles` uses `fetchPublicModelFiles`, not fictional format entries. The reader verifies a published model with the user's client before scoped administrative access, selects only safe summary columns, validates the response with Zod, and excludes private storage metadata. Its administrative dependency is guarded by `server-only`; never import this reader into a client component.
 - The reader uses a ten-second request abort signal and a 100-file display bound with stable primary/creation/ID ordering. Empty results and read/validation/overflow failures have separate localized states. Source formats currently support the existing Supabase `models` bucket only; this does not assert that the corresponding bytes still exist in Storage.
 - `model-download-button.spec.tsx` and `model-files.spec.tsx` cover pending/duplicate clicks, safe summaries, explicit file IDs, failures, locale output and cache invalidation without real network. A read-only local Node diagnostic also invoked the real metadata reader/admin helper with a real anonymous SDK client in place of the unavailable Next.js cookie context: it returned the expected five summary columns without writes. Neither diagnostic substitutes for final browser QA.
 
@@ -319,7 +352,7 @@ The server-action unit spec uses controlled client/network boundaries and real s
 - The returned `downloads_used_this_month` is computed from history using the same distinct-model/null-event semantics as the download RPC. It is not the stored profile cache. Counts include the month-start instant and exclude the next month-start instant, regardless of session timezone. Custom limits and history exceeding a lowered limit are preserved; the UI clamps the remaining allowance at zero.
 - `fetchProfileOverviewData` authenticates with the existing server client, calls the parameterless RPC, validates safe integer counts and the generated schema with Zod, and verifies the profile ID. Session loss redirects to the locale's login page; Auth outages, missing profiles, malformed data and RPC failures show a localized error instead of fabricated values. The action has a shared ten-second deadline and an abortable RPC; the existing Auth wait is bounded without changing the shared SSR helper.
 - The action uses Next.js `unstable_rethrow` before handling ordinary exceptions. Request-time cookie access and framework redirect/not-found signals must not be swallowed by the generic data-error handler. The page therefore remains request-rendered rather than storing a prerendered error or a user's statistics as static content.
-- The existing overview layout is preserved. Its four statistic cards have accessible group labels; fake numeric translation values and the fake activity message were removed. The supporting cards now link to the library and explain the actual monthly quota rules. Empty but valid accounts display real zeros, while failed reads show an alert and a retry link.
+- The month's allowance is shown in numbers and as pebbles on a tray (`QuotaTray`, up to 100 of them), next to the actual rules of the quota. Published models and favorites link to the lists behind them. All four numbers have accessible group labels. Empty but valid accounts display real zeros, while failed reads show an alert and a retry link.
 - The migration `20261019084815_profile_overview_stats.sql` is local only. `profile_overview_stats.test.sql` uses deterministic fixtures and rollback to cover access isolation, real plan assignment, custom/zero limits, UTC boundaries, more than 1000 duplicate history rows, removed models, stale caches and read-only behavior. `profile-overview.spec.tsx` covers the real action/page with only Supabase/Next runtime boundaries controlled; it does not exercise cookies over HTTP, hydration, or browser navigation.
 - Browser/E2E QA remains deferred. The old profile page object still matches the fixed Ukrainian Free-plan badge and must be updated to actual plan badges during final QA, alongside the previously outdated library empty-state assertion. Favorite/follow and session-cache synchronization are implemented below; their real browser flows still require final QA.
 
@@ -342,7 +375,9 @@ The server-action unit spec uses controlled client/network boundaries and real s
 - One ten-second deadline covers Auth plus every page or write in an operation. List queries consume React Query's AbortSignal; PostgREST requests are abortable. Auth itself is bounded without modifying the shared Supabase helper, and a late Auth response cannot start a timed-out write. Mutations do not automatically retry.
 - Adds use `upsert` with the verified composite conflict key and `ignoreDuplicates: true`, equivalent to INSERT ON CONFLICT DO NOTHING, preserving an existing saved timestamp. Removes are owner/target-scoped deletes and may be repeated safely. This is idempotency: repeating the same add/remove intent has the same end state, rather than toggling it twice.
 - Shared mutation keys prevent concurrent duplicate clicks on the same target across multiple cards. Confirmed writes update the corresponding user cache, re-read its authoritative IDs and refresh server-rendered data. There is no optimistic success before acknowledgement. Failures show translated Sonner messages and reconcile by reading current state; a timeout does not prove the database rejected the write. A successful reconciliation may also refresh the server route.
-- Failed Auth/list reads show a distinct accessible retry control with no false `aria-pressed` value; retry checks Auth again when the error indicates a changed/expired session. Guests and self-follow remain hidden. Save/retry clicks prevent surrounding card navigation. Read errors do not generate one automatic toast per card; a failed manual retry reports the error through the existing toast UI.
+- Failed Auth/list reads show a distinct accessible retry control with no false `aria-pressed` value; retry checks Auth again when the error indicates a changed/expired session. Guests get the same control as a `SignInLink` to the login and back; self-follow stays hidden. Save/retry clicks prevent surrounding card navigation. Read errors do not generate one automatic toast per card; a failed manual retry reports the error through the existing toast UI.
+- Until it is known who is here, and while a change is being saved, a control keeps its place with `aria-disabled` instead of `disabled`, so the keyboard's focus stays on it.
+- The header's list (`FavoritesMenu`, `savedModelsOptions`) is one query for the count and the five latest published models. Its key lies under the key of the member's favorite IDs: what invalidates or clears those does the same to the list.
 - `QueryProvider` mounts one `useFavoritesSession` listener for all saved-item controls. Identity changes cancel and remove previous users' private queries, preserve public catalog/designer caches, and refresh the server route outside the synchronous auth callback. Unsubscription and pending refresh cleanup happen on unmount. Same-user token events do not reset lists or refresh repeatedly.
 - Current identity is also revalidated on pathname changes because this app's login/logout server actions update cookies without necessarily emitting a browser auth event. A per-QueryClient session revision distinguishes separate sign-in periods, so late mutation callbacks cannot update another account. After switching away and back to the same user, the code re-reads the current data instead of applying an old click's intent. No user-specific state is held in production module globals.
 - Unit coverage uses actual React Query/providers, schemas, locale messages, shared buttons and Sonner. Only Supabase/Next runtime boundaries and missing browser APIs are controlled. A separate one-off local SQL transaction verified duplicate adds and repeated deletes as `authenticated` with the existing RLS, then rolled back all fixtures. It was not an SDK/HTTP or browser test and is not registered in CI.
@@ -420,7 +455,6 @@ When implementing testable features, prefer designs that make side effects injec
 - The setup follows the current Next.js guide with `@vitejs/plugin-react` and `jsdom`.
 - Path aliases are resolved through Vite's native `tsconfig` paths support.
 - Shared cleanup is configured in `vitest.setup.ts`.
-- The initial unit smoke spec covers `src/shared/hooks/use-mobile.ts`.
 - Prefer unit coverage for hooks, utils, and synchronous client components.
 - Async server components should continue to be validated primarily through e2e tests.
 - `next-intl` must be listed in `server.deps.inline` in `vitest.config.mts` — without it Vitest cannot resolve `next/navigation` from inside the package under `next@16`.

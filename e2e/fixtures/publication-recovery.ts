@@ -10,9 +10,8 @@ export const recoveryFixture = {
     buffer: Buffer.from("o Replacement\nv 0 0 0\nv 2 0 0\nv 0 2 0\nf 1 2 3\n"),
   },
   storageError:
-    "Передавання файлу не вдалося. Підтверджений вміст збережено; повторіть передавання решти файлів.",
-  conflictError:
-    "Чернетку змінили в іншому місці. Локальні зміни залишилися; перед новим записом завантажте збережену версію.",
+    "Файл не вдалося передати. Усе збережене раніше на місці: спробуйте ще раз.",
+  conflictError: "Цю чернетку змінили в іншому вікні або на іншому пристрої.",
 };
 
 export async function createPublicationNetworkControls(page: Page) {

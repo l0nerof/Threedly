@@ -1,9 +1,15 @@
 import { expect, test } from "../fixtures";
-import { STORAGE_STATE_PATH, isDemoSessionAvailable } from "../global-setup";
 
 test.describe("not-found page", () => {
-  test.skip(!isDemoSessionAvailable(), "Demo user session is unavailable");
-  test.use({ storageState: STORAGE_STATE_PATH });
+  test("answers 404 to guests in both languages instead of asking to sign in", async ({
+    request,
+  }) => {
+    for (const address of ["/ua/no-such-page", "/en/no/such/page"]) {
+      const response = await request.get(address);
+      expect(response.status()).toBe(404);
+      expect(new URL(response.url()).pathname).toBe(address);
+    }
+  });
 
   test("renders for an unknown ua route", async ({ notFoundPage }) => {
     await notFoundPage.open("/ua/this-route-does-not-exist");

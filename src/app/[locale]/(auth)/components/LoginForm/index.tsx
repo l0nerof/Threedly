@@ -1,81 +1,69 @@
 "use client";
 
 import { loginWithEmailPassword } from "@/src/app/[locale]/(auth)/login/actions";
+import ClayNote, { NOTE_LINK } from "@/src/business/components/ClayNote";
 import { loginSchema } from "@/src/business/schemas/login";
 import type { LoginFormValues } from "@/src/business/types/login";
+import { authHref } from "@/src/business/utils/returnPath";
+import { settleAction } from "@/src/business/utils/settleAction";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/src/shared/components/Field";
-import { Input } from "@/src/shared/components/Input";
+import { FieldGroup } from "@/src/shared/components/Field";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthField from "../AuthField";
 
-const defaultValues: LoginFormValues = {
-  email: "",
-  password: "",
-};
+type ServerError = "invalidCredentials" | "emailNotConfirmed" | "generic";
 
 type LoginFormProps = {
+  /** Known already, so only the password is left to type. */
+  email?: string;
+  /** The page to come back to. */
+  next?: string | null;
   successMessage?: string;
 };
 
-function LoginForm({ successMessage }: LoginFormProps) {
+function LoginForm({ email, next, successMessage }: LoginFormProps) {
   const t = useTranslations("Auth.login");
   const locale = useLocale();
   const router = useRouter();
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{
+    email: string;
+    error: ServerError;
+  } | null>(null);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
+    // No empty default texts: they would wipe what was typed before the scripts came.
     resolver: zodResolver(loginSchema),
-    defaultValues,
-    mode: "onBlur",
   });
 
   const onSubmit = async (values: LoginFormValues) => {
-    setServerError(null);
+    setFailure(null);
 
-    const result = await loginWithEmailPassword({
-      email: values.email,
-      password: values.password,
-      locale,
-    });
+    const result = await settleAction(
+      loginWithEmailPassword({
+        email: values.email,
+        password: values.password,
+        locale,
+        next,
+      }),
+    );
 
     if (!result.ok) {
-      setServerError(resolveServerError(result.error));
+      setFailure({ email: values.email, error: result.error ?? "generic" });
       return;
     }
 
-    router.push(result.nextPath ?? `/${locale}`);
+    // Back then leads past the form that is done with.
+    router.replace(result.nextPath ?? `/${locale}`);
     router.refresh();
-  };
-
-  const resolveServerError = (
-    code?: "invalidCredentials" | "emailNotConfirmed" | "generic",
-  ) => {
-    const errorMessagesByCode = {
-      invalidCredentials: t("errors.invalidCredentials"),
-      emailNotConfirmed: t("errors.emailNotConfirmed"),
-      generic: t("errors.generic"),
-    } as const;
-
-    return (
-      errorMessagesByCode[code ?? "generic"] ?? errorMessagesByCode.generic
-    );
   };
 
   const resolveErrorMessage = (message?: string) => {
@@ -92,92 +80,66 @@ function LoginForm({ successMessage }: LoginFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
-          <FieldContent>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={t("emailPlaceholder")}
-              className="bg-muted/40 border-border/60"
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
-            <FieldError
-              errors={
-                errors.email
-                  ? [
-                      {
-                        ...errors.email,
-                        message: resolveErrorMessage(errors.email.message),
-                      },
-                    ]
-                  : []
-              }
-            />
-          </FieldContent>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="password">{t("passwordLabel")}</FieldLabel>
-          <FieldContent>
-            <div className="relative">
-              <Input
-                id="password"
-                type={isPasswordVisible ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder={t("passwordPlaceholder")}
-                className="bg-muted/40 border-border/60 pr-10"
-                aria-invalid={!!errors.password}
-                {...register("password")}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="absolute top-1/2 right-1 -translate-y-1/2"
-                onClick={() => setIsPasswordVisible((prev) => !prev)}
-                aria-label={
-                  isPasswordVisible
-                    ? t("hidePasswordButton")
-                    : t("showPasswordButton")
-                }
-              >
-                {isPasswordVisible ? <EyeOff /> : <Eye />}
-              </Button>
-            </div>
-            <FieldError
-              errors={
-                errors.password
-                  ? [
-                      {
-                        ...errors.password,
-                        message: resolveErrorMessage(errors.password.message),
-                      },
-                    ]
-                  : []
-              }
-            />
-          </FieldContent>
-        </Field>
+    <form
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-6"
+    >
+      {successMessage && <ClayNote tone="success">{successMessage}</ClayNote>}
+      <FieldGroup className="gap-5">
+        <AuthField
+          id="email"
+          type="email"
+          label={t("emailLabel")}
+          autoComplete="email"
+          placeholder={t("emailPlaceholder")}
+          defaultValue={email}
+          error={resolveErrorMessage(errors.email?.message)}
+          {...register("email")}
+        />
+        <AuthField
+          id="password"
+          type="password"
+          label={t("passwordLabel")}
+          autoComplete="current-password"
+          placeholder={t("passwordPlaceholder")}
+          autoFocus={Boolean(email)}
+          error={resolveErrorMessage(errors.password?.message)}
+          {...register("password")}
+        />
       </FieldGroup>
-      {successMessage ? (
-        <p className="text-sm text-green-600 dark:text-green-500">
-          {successMessage}
-        </p>
-      ) : null}
-      <FieldError errors={serverError ? [{ message: serverError }] : []} />
-      <Link
-        href="/forgot-password"
-        className="text-primary hover:text-primary/80 text-sm underline underline-offset-4 transition-colors duration-300"
-      >
-        {t("forgotPassword")}
-      </Link>
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {t("submit")}
-      </Button>
+      {failure && (
+        <ClayNote tone="error">
+          {t(`errors.${failure.error}`)}{" "}
+          {failure.error === "emailNotConfirmed" && (
+            <Link
+              href={authHref("/verify-email", {
+                email: failure.email,
+                from: "login",
+                next,
+              })}
+              className={NOTE_LINK}
+            >
+              {t("enterCode")}
+            </Link>
+          )}
+        </ClayNote>
+      )}
+      <div className="flex flex-col items-center gap-2">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isSubmitting}
+        >
+          {t("submit")}
+        </Button>
+        <Button asChild variant="link" className="font-semibold">
+          <Link href={authHref("/forgot-password", { next })}>
+            {t("forgotPassword")}
+          </Link>
+        </Button>
+      </div>
     </form>
   );
 }

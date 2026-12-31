@@ -3,7 +3,10 @@
 import {
   FAVORITES_BATCH_SIZE,
   FAVORITES_REQUEST_TIMEOUT_MS,
+  FAVORITES_USER_STALE_TIME_MS,
+  SAVED_MODELS_SHOWN,
 } from "@/src/business/constants/favorites";
+import { MODEL_LINE_SELECT } from "@/src/business/queries/search";
 import {
   designerFollowInputSchema,
   favoriteIdSchema,
@@ -14,11 +17,14 @@ import {
 } from "@/src/business/schemas/favorites";
 import type {
   FavoritesErrorCode,
+  SavedModels,
   SetDesignerFollowArgs,
   SetModelFavoriteArgs,
 } from "@/src/business/types/favorites";
+import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/client";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { queryOptions, skipToken } from "@tanstack/react-query";
 
 export const favoritesQueryKeys = {
   root: ["favorites"] as const,
@@ -29,6 +35,9 @@ export const favoritesQueryKeys = {
     [...favoritesQueryKeys.root, "designer-follows", userId] as const,
   modelFavorites: (userId: string) =>
     [...favoritesQueryKeys.root, "models", userId] as const,
+  /** Under the ids: what changes them changes these too. */
+  savedModels: (userId: string) =>
+    [...favoritesQueryKeys.modelFavorites(userId), "latest"] as const,
   mutation: (kind: "model" | "designer", userId: string, targetId: string) =>
     [...favoritesQueryKeys.root, "mutation", kind, userId, targetId] as const,
 };
@@ -198,6 +207,48 @@ export async function fetchFavoriteModelIds(
   signal?: AbortSignal,
 ): Promise<string[]> {
   return readSavedIds("model", userId, signal);
+}
+
+async function fetchSavedModels(
+  userId: string,
+  signal: AbortSignal,
+): Promise<SavedModels> {
+  const { count, data, error } = await createClient()
+    .from("favorites")
+    .select(`model:models!inner(${MODEL_LINE_SELECT})` as const, {
+      count: "exact",
+    })
+    .eq("user_id", userId)
+    // An author still sees their own model after it is archived.
+    .eq("model.status", "published")
+    .order("created_at", { ascending: false })
+    .order("model_id")
+    .limit(SAVED_MODELS_SHOWN)
+    .abortSignal(signal);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return {
+    count: count ?? 0,
+    models: data.map(({ model }) => ({
+      ...model,
+      cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
+    })),
+  };
+}
+
+/** The latest ones and how many there are. Nothing is asked for a guest. */
+export function savedModelsOptions(userId: string | null | undefined) {
+  return queryOptions({
+    queryKey: favoritesQueryKeys.savedModels(userId ?? "guest"),
+    queryFn: userId
+      ? ({ signal }) => fetchSavedModels(userId, signal)
+      : skipToken,
+    staleTime: FAVORITES_USER_STALE_TIME_MS,
+    retry: 1,
+  });
 }
 
 export async function fetchFollowedDesignerIds(

@@ -3,6 +3,7 @@ import {
   localMutationTestsEnabled,
   publicationFixture,
 } from "../fixtures/model-publication";
+import { DesignerProfilePage } from "../pages/designers.page";
 
 const savedUsername = "e2e_profile_renamed";
 const savedBio = "E2E: профіль автора після ручного збереження.";
@@ -85,24 +86,13 @@ test.describe("profile settings — isolated local accounts", () => {
     });
 
     const guest = await browser.newPage();
+    const publicPage = new DesignerProfilePage(guest);
     try {
-      await guest.goto(`/ua/designers/${savedUsername}`);
-      await expect(
-        guest.getByRole("heading", {
-          level: 1,
-          name: `@${savedUsername}`,
-          exact: true,
-        }),
-      ).toBeVisible();
+      await publicPage.open(savedUsername);
+      await publicPage.expectLoaded(savedUsername);
       await expect(guest.getByText(savedBio, { exact: true })).toBeVisible();
-      await guest.goto(`/ua/designers/${original.username}`);
-      await expect(
-        guest.getByRole("heading", {
-          level: 1,
-          name: `@${original.username} ще не публікує моделі`,
-          exact: true,
-        }),
-      ).toBeVisible();
+      await publicPage.open(original.username);
+      await publicPage.expectMissing();
     } finally {
       await guest.close();
     }

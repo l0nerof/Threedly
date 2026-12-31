@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, isAuthSessionMissingError } from "@supabase/supabase-js";
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
@@ -281,8 +281,10 @@ export async function createLocalMarketplace() {
     for (const token of sessions)
       await attempt("session revocation", async () => {
         const { error } = await admin.auth.admin.signOut(token, "global");
+        // The scenario may have signed out by itself.
         if (
           error &&
+          !isAuthSessionMissingError(error) &&
           error.status !== 401 &&
           error.status !== 403 &&
           error.status !== 404

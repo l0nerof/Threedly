@@ -1,16 +1,21 @@
 "use client";
 
-import DesignerCard from "@/src/app/[locale]/(main-pages)/designers/components/DesignerCard";
+import { ClayHeapArt } from "@/src/business/components/ClayArt";
+import DesignerCard from "@/src/business/components/DesignerCard";
+import { ListItems } from "@/src/business/components/ListPage/ListItems";
+import { ListMessage } from "@/src/business/components/ListPage/ListMessage";
 import ModelCard from "@/src/business/components/ModelCard";
-import ModelsPagination from "@/src/business/components/ModelsPagination";
 import type { LocaleCode } from "@/src/business/constants/localization";
-import { profileLibraryTabs } from "@/src/business/constants/profileConfig";
-import type { CatalogModel } from "@/src/business/types/catalog";
-import type { Designer } from "@/src/business/types/designer";
+import {
+  PROFILE_LIBRARY_PAGE_SIZE,
+  profileLibraryTabs,
+} from "@/src/business/constants/profileConfig";
 import type {
   ProfileLibraryPage,
   ProfileLibraryTab,
 } from "@/src/business/types/profileLibrary";
+import { intlLocale } from "@/src/business/utils/intlLocale";
+import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
 import {
@@ -19,96 +24,119 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/src/shared/components/Tabs";
+import { useScrollToCurrent } from "@/src/shared/hooks/use-scroll-to-current";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 
 type ProfileLibraryTabsProps = {
   library: ProfileLibraryPage;
   locale: LocaleCode;
 };
 
-type EmptyStateProps = {
-  ctaHref: "/catalog" | "/designers";
-  ctaLabel: string;
-  description: string;
-  title: string;
+const EMPTY_CLAYS: Record<ProfileLibraryTab, string> = {
+  downloaded: "text-chart-2",
+  favoriteModels: "text-chart-1",
+  subscriptions: "text-chart-3",
 };
 
-function EmptyState({
-  ctaHref,
-  ctaLabel,
-  description,
-  title,
-}: EmptyStateProps) {
-  return (
-    <div className="border-border/60 bg-surface/80 flex flex-col items-start gap-4 rounded-3xl border p-6 shadow-sm">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="text-muted-foreground max-w-2xl text-sm leading-6">
-          {description}
-        </p>
-      </div>
-      <Button asChild>
-        <Link href={ctaHref}>{ctaLabel}</Link>
-      </Button>
-    </div>
-  );
-}
+/** The rows of cards before the first scroll. */
+const EAGER_COVERS = 3;
 
-function ModelGrid({
-  empty,
+type LibraryListProps = ProfileLibraryTabsProps & {
+  /** Whether the next page is on its way. */
+  isStale: boolean;
+  onPageChange: (page: number) => void;
+  totalCount: number;
+};
+
+/** The open tab's cards, or what to do while there are none. */
+function LibraryList({
+  isStale,
+  library,
   locale,
-  models,
-}: {
-  empty: EmptyStateProps;
-  locale: LocaleCode;
-  models: CatalogModel[];
-}) {
-  if (models.length === 0) {
-    return <EmptyState {...empty} />;
+  onPageChange,
+  totalCount,
+}: LibraryListProps) {
+  const t = useTranslations("Profile.library");
+  const modelTexts = useTranslations("Catalog.resultsArea");
+  const designerTexts = useTranslations("Designers.results");
+  const list = {
+    page: library.current_page,
+    totalCount,
+    pageSize: PROFILE_LIBRARY_PAGE_SIZE,
+    isStale,
+    onPageChange,
+  };
+
+  if (totalCount === 0) {
+    return (
+      <ListMessage
+        art={
+          <div className="h-32">
+            <ClayHeapArt className={EMPTY_CLAYS[library.active_tab]} />
+          </div>
+        }
+        title={t(`empty.${library.active_tab}.title`)}
+        description={t(`empty.${library.active_tab}.description`)}
+      >
+        <Button asChild size="lg">
+          {library.active_tab === "subscriptions" ? (
+            <Link href="/designers">{t("designersCta")}</Link>
+          ) : (
+            <Link href="/catalog">{t("primaryCta")}</Link>
+          )}
+        </Button>
+      </ListMessage>
+    );
+  }
+
+  if (library.active_tab === "subscriptions") {
+    const page = list.page > 1 ? `&page=${list.page}` : "";
+
+    return (
+      <ListItems
+        {...list}
+        items={library.designers}
+        gridClassName="grid gap-3 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
+        renderItem={(designer) => (
+          <DesignerCard
+            designer={designer}
+            from={`/profile/library?tab=subscriptions${page}`}
+            showPlan
+            titleHeadingLevel={2}
+          />
+        )}
+        pageOf={(range) =>
+          designerTexts("pageOf", {
+            ...range,
+            form: pluralForm(range.total, locale),
+          })
+        }
+      />
+    );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {models.map((model) => (
+    <ListItems
+      {...list}
+      items={library.models}
+      gridClassName="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5"
+      renderItem={(model, index) => (
         <ModelCard
-          key={model.id}
           model={model}
-          locale={locale}
-          className="h-full"
-          linkClassName="block h-full"
+          titleHeadingLevel={2}
+          imageLoading={index < EAGER_COVERS ? "eager" : "lazy"}
+          imageSizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 340px"
         />
-      ))}
-    </div>
-  );
-}
-
-function DesignerGrid({
-  designers,
-  empty,
-}: {
-  designers: Designer[];
-  empty: EmptyStateProps;
-}) {
-  if (designers.length === 0) {
-    return <EmptyState {...empty} />;
-  }
-
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {designers.map((designer) => (
-        <DesignerCard key={designer.id} designer={designer} />
-      ))}
-    </div>
-  );
-}
-
-function CountBadge({ count }: { count: string }) {
-  return (
-    <span className="bg-background/70 text-muted-foreground group-data-[state=active]/library-tab:text-foreground rounded-full px-2 py-0.5 text-xs transition-colors">
-      {count}
-    </span>
+      )}
+      pageOf={(range) =>
+        modelTexts("pageOf", {
+          ...range,
+          form: pluralForm(range.total, locale),
+        })
+      }
+    />
   );
 }
 
@@ -118,14 +146,16 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useScrollToCurrent(tabsRef, library.active_tab, "[aria-selected=true]");
   const tabCounts = {
     downloaded: library.downloaded_count,
     favoriteModels: library.favorite_count,
     subscriptions: library.followed_count,
   };
-  const numberFormat = new Intl.NumberFormat(
-    locale === "ua" ? "uk-UA" : "en-US",
-  );
+  const { format } = new Intl.NumberFormat(intlLocale(locale));
+
   function navigate(tab: ProfileLibraryTab, page: number) {
     if (
       isPending ||
@@ -143,6 +173,12 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
     );
   }
 
+  function goToPage(page: number) {
+    navigate(library.active_tab, page);
+    panelRef.current?.scrollIntoView();
+    panelRef.current?.focus({ preventScroll: true });
+  }
+
   return (
     <Tabs
       value={library.active_tab}
@@ -154,71 +190,46 @@ function ProfileLibraryTabs({ library, locale }: ProfileLibraryTabsProps) {
       className="w-full gap-5"
     >
       <TabsList
+        ref={tabsRef}
         aria-label={t("title")}
-        className="border-border/60 bg-surface/90 grid h-auto! w-full max-w-3xl grid-cols-1 gap-1.5 rounded-[1.65rem] border p-1.5 shadow-[0_12px_44px_hsl(var(--foreground)/0.08)] backdrop-blur-sm sm:grid-cols-3 sm:rounded-full"
+        className="relative h-13! w-full justify-start overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth sm:w-fit"
       >
-        {profileLibraryTabs.map((tab) => {
-          const Icon = tab.icon;
-
-          return (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              aria-label={`${t(`tabs.${tab.value}`)} ${numberFormat.format(tabCounts[tab.value])}`}
-              disabled={isPending}
-              className="group/library-tab data-[state=active]:from-primary/20 data-[state=active]:via-primary/14 data-[state=active]:to-primary/8 data-[state=active]:border-primary/25 h-11 min-w-0 rounded-full border border-transparent px-4 text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:shadow-[0_0_0_1px_hsl(var(--primary)/0.18),0_14px_34px_hsl(var(--primary)/0.18)]"
-            >
-              <Icon className="size-4" aria-hidden />
-              <span className="truncate">{t(`tabs.${tab.value}`)}</span>
-              <CountBadge count={numberFormat.format(tabCounts[tab.value])} />
-            </TabsTrigger>
-          );
-        })}
+        {profileLibraryTabs.map(({ icon: Icon, value }) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            aria-label={`${t(`tabs.${value}`)} ${format(tabCounts[value])}`}
+            disabled={isPending}
+            className="h-full shrink-0 px-2.5 disabled:opacity-100 sm:px-5 sm:text-base"
+          >
+            <Icon className="hidden size-4 sm:block" aria-hidden />
+            {t(`tabs.${value}`)}
+            <span className="font-normal">{format(tabCounts[value])}</span>
+          </TabsTrigger>
+        ))}
       </TabsList>
 
       {isPending && (
-        <p role="status" className="text-muted-foreground text-sm">
+        <p role="status" className="sr-only">
           {t("loading")}
         </p>
       )}
       {profileLibraryTabs.map(({ value }) => (
-        <TabsContent key={value} value={value} className="space-y-5">
+        <TabsContent
+          key={value}
+          value={value}
+          ref={value === library.active_tab ? panelRef : undefined}
+          // Its links and buttons take the focus, the panel needs none.
+          tabIndex={-1}
+        >
           {value === library.active_tab && (
-            <>
-              {value === "subscriptions" ? (
-                <DesignerGrid
-                  designers={library.designers}
-                  empty={{
-                    ctaHref: "/designers",
-                    ctaLabel: t("designersCta"),
-                    description: t("empty.subscriptions.description"),
-                    title: t("empty.subscriptions.title"),
-                  }}
-                />
-              ) : (
-                <ModelGrid
-                  models={library.models}
-                  locale={locale}
-                  empty={{
-                    ctaHref: "/catalog",
-                    ctaLabel: t("primaryCta"),
-                    description: t(`empty.${value}.description`),
-                    title: t(`empty.${value}.title`),
-                  }}
-                />
-              )}
-              <ModelsPagination
-                currentPage={library.current_page}
-                totalPages={library.total_pages}
-                pageOfLabel={t("pagination.pageOf", {
-                  current: library.current_page,
-                  total: library.total_pages,
-                })}
-                previousPageLabel={t("pagination.previous")}
-                nextPageLabel={t("pagination.next")}
-                onPageChange={(page) => navigate(library.active_tab, page)}
-              />
-            </>
+            <LibraryList
+              isStale={isPending}
+              library={library}
+              locale={locale}
+              onPageChange={goToPage}
+              totalCount={tabCounts[value]}
+            />
           )}
         </TabsContent>
       ))}

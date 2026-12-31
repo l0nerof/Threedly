@@ -1,27 +1,19 @@
 import { fetchCatalogModelsCount } from "@/src/app/[locale]/(main-pages)/catalog/actions";
 import { catalogQueryKeys } from "@/src/business/queries/catalog";
-import type {
-  CatalogFormatValue,
-  CatalogPlanKey,
-} from "@/src/business/types/catalog";
+import type { CatalogFilterValues } from "@/src/business/types/catalog";
 import { useQuery } from "@tanstack/react-query";
 
-type UseCatalogModelsCountParams = {
+type UseCatalogModelsCountParams = CatalogFilterValues & {
   search?: string;
-  groups?: string[];
-  categories?: string[];
-  plans?: CatalogPlanKey[];
-  formats?: CatalogFormatValue[];
-  enabled: boolean;
 };
 
+/** How many models a set of filters would leave, before it is applied. */
 export function useCatalogModelsCount({
   search,
   groups,
   categories,
   plans,
   formats,
-  enabled,
 }: UseCatalogModelsCountParams) {
   return useQuery({
     queryKey: catalogQueryKeys.modelCount({
@@ -33,7 +25,6 @@ export function useCatalogModelsCount({
     }),
     queryFn: () =>
       fetchCatalogModelsCount({ search, groups, categories, plans, formats }),
-    enabled,
     placeholderData: (previousData) => previousData,
   });
 }

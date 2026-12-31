@@ -2,43 +2,63 @@
   "Header": {
     "logo": "Threedly",
     "nav": {
+      "label": "Main navigation",
+      "home": "Home",
       "catalog": "Catalog",
       "categories": "Categories",
       "designers": "Designers",
       "pricing": "Pricing"
     },
+    "menu": {
+      "title": "Menu",
+      "close": "Close menu"
+    },
     "theme": {
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "toggle": "Toggle theme"
+      "toggle": "Toggle theme",
+      "label": "Theme"
     },
     "language": {
       "en": "English",
       "ua": "Ukrainian",
-      "toggle": "Switch language"
+      "toggle": "Switch language",
+      "label": "Language"
     },
     "login": "Login",
     "signup": "Sign up",
     "profile": "Profile",
-    "allCategories": "All categories"
+    "addModel": "Add a model",
+    "allCategories": "All categories",
+    "account": "Account menu",
+    "signOutError": "Unable to sign out. Please try again."
   },
   "Hero": {
-    "badge": "3D model platform",
-    "eyebrow": "For designers, visualizers, and studios",
-    "titleStart": "Find and save",
-    "titleAccent": "3D models",
-    "titleEnd": "for interior scenes",
-    "description": "Threedly is a bilingual platform where it feels easier to browse models, work with your profile, and build your own library.",
-    "type": {
-      "one": "Cleaner previews and clearer structure.",
-      "two": "Profile, library, and pricing inside one product.",
-      "three": "A more premium feel for the archviz audience."
-    },
-    "primaryCta": "Browse catalog",
-    "secondaryCta": "How it works"
+    "designers": "{form, select, one {{count} designer} other {{count} designers}}",
+    "title": "Shape your scene from <nobr>ready-made</nobr> <nobr>3D models</nobr>",
+    "description": "Furniture and lighting for interior renders, in GLB, FBX and 3ds\u00a0Max.",
+    "search": "Search",
+    "quickFilters": "Quick filters",
+    "freeModels": "Free models",
+    "stage": {
+      "label": "Category on the turntable",
+      "open": "{category} in the catalog"
+    }
+  },
+  "ClayMotion": {
+    "label": "Clay animation",
+    "pause": "Stop the animation",
+    "play": "Play the animation"
+  },
+  "CategoryTiles": {
+    "title": "Categories",
+    "viewAll": "Full catalog"
   },
   "Pricing": {
+    "metadata": {
+      "title": "Threedly Pricing - plans for designers and studios"
+    },
     "eyebrow": "Pricing",
     "titleStart": "Choose the",
     "titleAccent": "working pace",
@@ -130,72 +150,63 @@
       }
     }
   },
+  "List": {
+    "groupsLabel": "Category groups",
+    "allGroups": "All",
+    "clearSearch": "Clear search",
+    "sortLabel": "Sort",
+    "filters": {
+      "title": "Filters",
+      "close": "Close filters",
+      "clear": "Reset"
+    },
+    "activeFiltersLabel": "Active filters",
+    "removeFilter": "Remove the {name} filter",
+    "resetFilters": "Reset filters",
+    "empty": {
+      "title": "Nothing found",
+      "reset": "Reset everything"
+    },
+    "error": {
+      "description": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
   "Catalog": {
     "metadata": {
       "title": "Threedly Catalog - 3D models for designers",
       "description": "Browse 3D models in the Threedly catalog by category, file format, and access level."
     },
-    "title": "Find 3D models faster for working scenes",
+    "title": "Catalog",
     "searchLabel": "Search catalog",
-    "searchPlaceholder": "Search by model, object, material, or use case",
-    "mobileFiltersButton": "Filters",
-    "sortLabel": "Sort",
-    "resetFilters": "Reset",
-    "activeFiltersLabel": "Active filters",
-    "noActiveFilters": "Choose categories, plan, or format to narrow the results.",
-    "removeFilter": "Remove filter",
+    "searchPlaceholder": "For example, corner sofa",
     "filtersPanel": {
-      "title": "Filters",
-      "description": "Refine the catalog for your workflow.",
-      "showCount": "Show ({count})",
-      "countLoading": "..."
+      "show": "Show models",
+      "showCount": "Show {form, select, one {{count} model} other {{count} models}}"
     },
     "filters": {
       "category": {
-        "title": "Category",
-        "description": "You can select more than one category.",
-        "empty": "Categories are not available right now.",
-        "pickerButton": "Choose categories",
-        "pickerTitle": "Choose categories",
-        "pickerDescription": "Search groups and categories quickly.",
+        "title": "Categories",
         "searchPlaceholder": "Search categories",
-        "emptySearch": "No matching categories.",
-        "pickerDone": "Done"
+        "emptySearch": "No matching categories."
       },
       "plan": {
-        "title": "Minimum plan",
-        "description": "Filter models by access tier.",
+        "title": "Access",
         "options": {
-          "free": {
-            "label": "Free",
-            "description": "For getting started and testing."
-          },
-          "pro": {
-            "label": "Pro",
-            "description": "For regular professional work."
-          },
-          "max": {
-            "label": "Max",
-            "description": "For heavier studio workflows."
-          }
-        }
+          "free": "Free",
+          "pro": "Pro",
+          "max": "Max"
+        },
+        "mine": "Included in my {plan} plan"
       },
       "format": {
-        "title": "File format",
-        "description": "Quickly narrow the catalog by required format.",
+        "title": "Format",
         "options": {
-          "glb": {
-            "label": "GLB",
-            "description": "Useful for quick previews."
-          },
-          "fbx": {
-            "label": "FBX",
-            "description": "Common format for cross-tool exchange."
-          },
-          "max": {
-            "label": "MAX",
-            "description": "Directly usable in 3ds Max."
-          }
+          "glb": "GLB",
+          "fbx": "FBX",
+          "max": "3ds Max"
         }
       }
     },
@@ -214,27 +225,25 @@
       }
     },
     "resultsArea": {
-      "ariaLabel": "Catalog results area",
-      "title": "Model catalog",
-      "description": "Browse available 3D models and download what you need for your projects.",
-      "count": "{count, plural, one {# model} other {# models}}",
-      "pageOf": "Showing {from}–{to} of {total} models",
-      "empty": "No models found for your query.",
-      "error": "Failed to load models. Please try again.",
-      "paginationLabel": "Pagination",
-      "previousPage": "Previous page",
-      "nextPage": "Next page",
+      "ariaLabel": "Catalog models",
+      "count": "{form, select, one {{count} model} other {{count} models}}",
+      "pageOf": "Showing {from}–{to} of {total} {form, select, one {model} other {models}}",
+      "empty": {
+        "search": "No models match “{search}”. Try another word.",
+        "filters": "No models match these filters. Remove some of them.",
+        "searchAndFilters": "No models match “{search}” with these filters. Try another word or remove some filters.",
+        "list": "There are no models in the catalog yet."
+      },
+      "errorTitle": "The models did not load",
       "modelCard": {
-        "downloads": "{count} downloads",
+        "downloads": "{form, select, one {{count} download} other {{count} downloads}}",
         "planBadge": {
           "free": "Free",
           "pro": "Pro",
           "max": "Max"
         },
         "favoriteButton": "Add to favorites",
-        "removeFavoriteButton": "Remove from favorites",
-        "previewButton": "Preview",
-        "downloadButton": "Download"
+        "removeFavoriteButton": "Remove from favorites"
       }
     }
   },
@@ -248,12 +257,22 @@
       "unavailable": "This model or designer is no longer available.",
       "timeout": "Unable to confirm the change in time. Check the current state before trying again.",
       "generic": "Unable to confirm favorites or follows. Please try again."
+    },
+    "needsSignIn": "{action} (sign-in needed)",
+    "menu": {
+      "title": "Favorite models",
+      "count": "Favorite models: {count}",
+      "all": "All favorite models",
+      "loading": "Loading your favorite models…",
+      "error": "Unable to load your favorite models.",
+      "retry": "Try again"
     }
   },
   "Downloads": {
     "button": "Download",
     "downloadFile": "Download {name}",
     "pending": "Preparing file…",
+    "pendingShort": "Preparing…",
     "errors": {
       "unauthorized": "Sign in to download models.",
       "modelUnavailable": "This model is no longer available.",
@@ -264,236 +283,161 @@
       "storageUnavailable": "File storage is temporarily unavailable. Please try again later.",
       "timeout": "Preparing the file took too long. Try again: the same model will not use another download this month.",
       "generic": "Unable to prepare the download. Please try again."
+    },
+    "label": "Download",
+    "signIn": "Sign in to download",
+    "signInShort": "Sign in",
+    "again": "Download again",
+    "againFile": "Download {name} again",
+    "againShort": "Again",
+    "plans": "See the plans",
+    "planShort": "{plan} plan",
+    "needsPlan": "Requires the {plan} plan.",
+    "dateShort": "From {date}",
+    "needsDate": "Available from {date}: the monthly limit is used up.",
+    "note": {
+      "access": "{plan, select, free {Available on every plan.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}} Downloading it again this month does not use up your limit.",
+      "guest": "{plan, select, free {A free account gives {limit} downloads a month.} pro {Requires the Pro or Max plan.} other {Requires the Max plan.}}",
+      "left": "{left} of {limit} {form, select, one {download} other {downloads}} left this month.",
+      "again": "You have already downloaded this model this month. Doing it again does not use up your limit.",
+      "plan": "{plan, select, pro {Requires the Pro or Max plan} other {Requires the Max plan}}, and yours is {current}.",
+      "limit": "You have used {limit} of {limit} downloads this month. The limit resets on {date}."
+    },
+    "done": {
+      "title": "The download has started",
+      "library": "My library"
     }
   },
   "ModelPage": {
-    "hero": {
-      "downloads": "{count} downloads",
-      "updated": "Updated {date}",
-      "specificationsTitle": "Specifications",
-      "planInfo": "Downloading requires the {plan} plan or higher and an available monthly download allowance.",
-      "previewButton": "Preview",
-      "downloadButton": "Download"
+    "metadata": {
+      "title": "{title} - 3D model on Threedly",
+      "description": "{title}, a 3D model in the Threedly catalog: format, file size and access terms."
     },
-    "tabs": {
-      "overview": "Overview",
-      "filesAndFormats": "Files & Formats",
-      "filesAndFormatsDescription": "Available source files provided by the creator. Different formats of the same model share one download allowance this month.",
-      "filesAndFormatsDownload": "Download",
-      "filesEmpty": "The creator has not added any downloadable files yet.",
-      "filesError": "Unable to load the files. Please refresh the page and try again.",
-      "filesPrimary": "Primary file",
-      "aboutTitle": "About this model",
-      "aboutEmpty": "No description available.",
-      "designerTitle": "Designer",
-      "designerViewProfile": "View profile"
+    "breadcrumbs": {
+      "label": "You are here",
+      "catalog": "Catalog"
     },
-    "relatedModels": {
-      "ariaLabel": "Related models",
-      "title": "Related Models",
-      "viewAll": "View all"
+    "designerModels": "All models by this designer",
+    "specs": {
+      "title": "Specifications",
+      "format": "Format",
+      "size": "File size",
+      "polygons": "Polygons",
+      "category": "Category",
+      "downloads": "Downloads",
+      "updated": "Updated"
+    },
+    "files": {
+      "title": "Files and formats",
+      "description": "All formats of a model count as one download.",
+      "empty": "The creator has not added any downloadable files yet.",
+      "error": "Unable to load the files. Please refresh the page and try again.",
+      "primary": "Primary file"
+    },
+    "related": {
+      "title": "Related models",
+      "viewAll": "All {category}"
+    },
+    "notFound": {
+      "title": "There is no such model",
+      "description": "The link may be incomplete, or the model was removed from the catalog."
     }
   },
   "FeaturedModels": {
-    "eyebrow": "Curated",
     "title": "Featured models",
-    "viewAll": "Browse catalog",
-    "previousSlide": "Previous slide",
-    "nextSlide": "Next slide"
+    "viewAll": "Full catalog"
   },
-  "HowItWorks": {
-    "eyebrow": "A simple start",
-    "title": "From sign-up to your first library workflow",
-    "subtitle": "Three clear steps to enter the product, choose the right setup, and move into the model workflow.",
-    "steps": {
-      "one": {
-        "tag": "Step 1",
-        "title": "Create account",
-        "description": "Sign up with email and move straight into a bilingual interface with access to the core product areas.",
-        "caption": "Your account is the entry point to the catalog, personal library, profile, and the next stages of the platform."
-      },
-      "two": {
-        "tag": "Step 2",
-        "title": "Choose your plan",
-        "description": "Start with Free or pick the level that matches your download pace and the needs of your team.",
-        "caption": "Your plan sets the way you work with the platform: for exploration, regular production, or studio use."
-      },
-      "three": {
-        "tag": "Step 3",
-        "title": "Download or publish",
-        "description": "Move into the catalog, collect references in your personal library, and grow your profile on the platform.",
-        "caption": "Threedly brings model discovery, account workflow, and the foundation for creator scenarios into one environment."
-      }
-    }
+  "PopularDesigners": {
+    "title": "Popular designers",
+    "viewAll": "All designers"
   },
-  "ForWho": {
-    "eyebrow": "Who it is for",
-    "title": "Two different ways of working with 3D models",
-    "subtitle": "Threedly should work equally well for people sourcing models fast and for people who want a stronger presentation for their own work.",
-    "pointLabel": "Point {number}",
-    "designers": {
-      "label": "Scenario 01",
-      "title": "Designers & Visualizers",
-      "headline": "Faster model selection for working scenes",
-      "description": "For people building interior scenes on deadlines and wanting to spend less time searching for the right asset.",
-      "meta": {
-        "one": {
-          "label": "Focus",
-          "value": "Find the right model for a specific space faster"
-        },
-        "two": {
-          "label": "Important",
-          "value": "Easy previewing, clear formats, and a direct path into the library"
-        }
-      },
-      "note": "Threedly should help narrow the search, surface the right model, and make it easy to return to it later in your library.",
-      "items": {
-        "one": "Narrow the search through categories, curated groupings, and a more readable page structure.",
-        "two": "Judge models through previews, basic specifications, and cleaner content presentation.",
-        "three": "Save selected items to the library so they are easier to revisit across new projects."
-      }
+  "PlanLimits": {
+    "title": "Plans and limits",
+    "comparePlans": "Compare plans",
+    "current": "Your plan",
+    "downloads": "{form, select, one {download a month} other {downloads a month}}",
+    "access": {
+      "free": "Free models",
+      "pro": "Free and Pro models",
+      "max": "All models"
     },
-    "creators": {
-      "label": "Scenario 02",
-      "title": "Creators",
-      "headline": "A stronger presentation for work and profile",
-      "description": "For people who want not only to upload models, but to build a more professional presence around their work.",
-      "meta": {
-        "one": {
-          "label": "Focus",
-          "value": "Present models, profile, and portfolio inside one environment"
-        },
-        "two": {
-          "label": "Important",
-          "value": "Content trust, polished presentation, and a foundation for future growth"
-        }
-      },
-      "note": "The platform should strengthen how the work is perceived: from the first impression to the profile where models and author details come together.",
-      "items": {
-        "one": "Show models in an environment where attention stays on the work instead of on random interface noise.",
-        "two": "Bring profile, models, and essential author details together in one professional space.",
-        "three": "Grow with creator scenarios that support presentation quality and trust around the content."
-      }
+    "available": "{available} of {total} catalog {form, select, one {model} other {models}}",
+    "notes": {
+      "account": "Sign in to download models. A new account starts on the Free plan.",
+      "limit": "The limit counts models, not files. The same model in another format, or again in the same month, does not use it up."
     }
   },
-  "FinalCta": {
-    "eyebrow": "Start with the foundation",
-    "title": "Try Threedly now",
-    "subtitle": "Browse the catalog or create an account and start working with the library inside a more composed, premium interface.",
-    "primaryCta": "Browse catalog",
-    "secondaryCta": "Create account",
-    "notes": {
-      "one": "The catalog helps move faster from search to a model selection for a specific project.",
-      "two": "Profile and library keep chosen models and the personal workspace together in one place.",
-      "three": "Free, Pro, and Max create the foundation for different working rhythms, from first use to studio workflows."
-    }
+  "CreatorsCall": {
+    "eyebrow": "For creators",
+    "title": "Publish your own model",
+    "description": "Add a file, a title in two languages, a category and a cover. You can save a draft and finish it later.",
+    "access": "We grant publishing access manually.",
+    "addModel": "Add a model",
+    "signUp": "Create an account"
   },
   "Designers": {
-    "card": {
-      "openProfile": "Open @{username} profile",
-      "browseModels": "Browse {count} models",
-      "followButton": "Follow designer",
-      "unfollowButton": "Unfollow designer"
+    "metadata": {
+      "title": "Threedly Designers - creators of 3D models",
+      "description": "Meet the creators of 3D models on Threedly: what they make and how many models they have in the catalog."
     },
-    "shell": {
-      "pageTitle": "Designers",
-      "searchPlaceholder": "Search designers by username...",
-      "searchLabel": "Search designers",
-      "filtersButton": "Filters",
-      "noActiveFilters": "No active filters",
-      "activeFiltersLabel": "Active filters",
-      "removeFilter": "{label} — remove filter",
-      "mobileSheet": {
-        "title": "Filters",
-        "description": "Filter designers.",
-        "applyLoading": "Loading...",
-        "applyButton": "Show {count} designers"
-      }
-    },
+    "title": "Designers",
+    "count": "{form, select, one {{count} designer} other {{count} designers}}",
+    "searchLabel": "Search designers",
+    "searchPlaceholder": "Search by name",
     "filters": {
-      "title": "Filters",
-      "description": "Filter designers.",
-      "reset": "Reset",
-      "applyLoading": "Loading...",
-      "applyButton": "Show {count} designers",
-      "specialization": {
-        "title": "Portfolio focus",
-        "description": "Filter by model categories creators publish in."
+      "groups": "Portfolio focus",
+      "level": "Plan",
+      "show": "Show designers",
+      "showCount": "Show {form, select, one {{count} designer} other {{count} designers}}"
+    },
+    "sortOptions": {
+      "popular": {
+        "label": "Most popular",
+        "description": "Those whose models are downloaded the most come first."
       },
-      "level": {
-        "title": "Level",
-        "description": "Filter by community standing.",
-        "labels": {
-          "free": {
-            "label": "Free",
-            "description": "Free plan creators"
-          },
-          "pro": {
-            "label": "Pro",
-            "description": "Pro plan — can upload models"
-          },
-          "max": {
-            "label": "Max",
-            "description": "Max plan — highest quota"
-          }
-        }
+      "newest": {
+        "label": "Newest",
+        "description": "Those who joined recently come first."
+      },
+      "models": {
+        "label": "Most models",
+        "description": "Those with the most models in the catalog come first."
       }
     },
     "results": {
-      "title": "Designers",
-      "description": "Meet the creators behind every model on Threedly. Browse their portfolios and download their work.",
-      "creators": "{count} creators",
-      "error": "Something went wrong. Please try again.",
-      "empty": "No designers found matching your filters.",
-      "sortLabel": "Sort",
-      "sort": {
-        "popular": "Most popular",
-        "newest": "Newest",
-        "models": "Most models"
+      "ariaLabel": "Designers list",
+      "pageOf": "Showing {from}–{to} of {total} {form, select, one {designer} other {designers}}",
+      "empty": {
+        "search": "No designers match “{search}”. Try another name.",
+        "filters": "No designers match these filters. Remove some of them.",
+        "searchAndFilters": "No designers match “{search}” with these filters. Try another name or remove some filters.",
+        "list": "There are no designers here yet."
       },
-      "sortDescriptions": {
-        "popular": "Creators with the most model downloads.",
-        "newest": "Recently joined publishing creators.",
-        "models": "Creators with the largest published portfolios."
-      },
-      "pageOf": "Showing {from}–{to} of {total} designers",
-      "previousPage": "Previous page",
-      "nextPage": "Next page"
+      "errorTitle": "The designers did not load"
+    },
+    "card": {
+      "follow": "Follow",
+      "unfollow": "Unfollow",
+      "followButton": "Follow designer",
+      "unfollowButton": "Unfollow designer"
     },
     "profile": {
       "metadata": {
-        "title": "@{username} — Designer on Threedly",
-        "description": "Public Threedly profile for @{username}, including published 3D models and creator details."
+        "title": "@{username} - designer on Threedly",
+        "description": "Models by @{username} in the Threedly catalog."
       },
-      "backToDesigners": "Back to designers",
+      "backToDesigners": "All designers",
       "backToPrevious": "Back",
       "avatarAlt": "Avatar of @{username}",
+      "models": "Models",
+      "empty": {
+        "title": "No models yet",
+        "description": "When this creator publishes models, they will appear here.",
+        "cta": "Browse other designers"
+      },
       "notFound": {
-        "title": "@{username} is not publishing models yet",
-        "description": "This public profile is available once a creator has an upload-enabled Threedly profile.",
-        "cta": "Browse designers"
-      },
-      "hero": {
-        "title": "@{username}",
-        "emptyBio": "This creator has not added a profile bio yet.",
-        "modelsCount": "{count} published models",
-        "primaryCta": "View models",
-        "secondaryCta": "Open catalog"
-      },
-      "panel": {
-        "title": "Profile",
-        "withModels": "This profile shows the creator details and the models currently published in the catalog.",
-        "withoutModels": "The profile is ready, but this creator has not published marketplace models yet.",
-        "plan": "Plan",
-        "models": "Models"
-      },
-      "models": {
-        "title": "Published models",
-        "description": "Models this creator has already published in the catalog.",
-        "viewCatalog": "Open catalog",
-        "emptyTitle": "No public models yet",
-        "emptyDescription": "When this creator publishes models, they will appear here.",
-        "emptyCta": "Browse other designers"
+        "title": "There is no such designer",
+        "description": "The link may be incomplete. Or this person does not publish models yet: a designer's page comes with the access to publish."
       }
     }
   },
@@ -505,13 +449,14 @@
   "Profile": {
     "emptyEmail": "No email found.",
     "sidebar": {
-      "viewPublicProfile": "View public profile",
+      "viewPublicProfile": "Public profile",
       "items": {
         "overview": "Overview",
         "library": "My Library",
-        "uploads": "Uploads",
+        "uploads": "My models",
         "settings": "Settings"
-      }
+      },
+      "label": "Dashboard sections"
     },
     "overview": {
       "title": "Profile Dashboard",
@@ -522,66 +467,54 @@
       "retry": "Try again",
       "stats": {
         "downloads": {
-          "label": "Downloads this month"
+          "label": "Models downloaded"
         },
         "remaining": {
-          "label": "Remaining downloads"
+          "label": "Downloads left",
+          "of": "of {limit} a month"
         },
         "uploads": {
           "label": "Published uploads"
         },
         "favorites": {
-          "label": "Favorites"
+          "label": "Favorite models"
         }
       },
       "continue": {
-        "title": "Your model library",
-        "description": "Return to downloaded models, saved favorites and followed designers in your library.",
+        "title": "Your library",
+        "description": "Models you have downloaded or liked, and the designers you follow.",
         "cta": "Open library"
       },
       "quota": {
-        "title": "Monthly downloads",
-        "description": "Your current allowance is {limit} models per calendar month in UTC.",
-        "rules": "One model uses one download each month. Repeat downloads and other formats of that model do not use extra allowance in the same month. Deleting a model does not restore allowance."
+        "title": "Downloads this month",
+        "rules": "The limit counts models, not files. The same model in another format, or again in the same month, does not use it up. The count starts over on the first of the month (UTC)."
       }
     },
     "library": {
       "title": "My Library",
-      "subtitle": "Downloads, favorite models, and designer subscriptions live here.",
-      "badge": "Saved workspace",
       "primaryCta": "Browse catalog",
       "designersCta": "Browse designers",
       "loadError": "Unable to load your library. Please try again.",
       "loadTimeout": "Loading your library took too long. Please try again.",
       "retry": "Try again",
       "loading": "Loading your library…",
-      "pagination": {
-        "pageOf": "Page {current} of {total}",
-        "previous": "Previous",
-        "next": "Next"
-      },
       "tabs": {
         "downloaded": "Downloaded",
-        "favoriteModels": "Favorite models",
-        "subscriptions": "Subscriptions"
-      },
-      "stats": {
-        "downloaded": "Downloaded",
-        "favoriteModels": "Favorite models",
+        "favoriteModels": "Favorites",
         "subscriptions": "Subscriptions"
       },
       "empty": {
         "downloaded": {
           "title": "No downloaded models yet",
-          "description": "Download a model from the catalog and it will appear here as your personal library history."
+          "description": "Download a model from the catalog and it will show up here."
         },
         "favoriteModels": {
           "title": "No favorite models yet",
-          "description": "Save useful models from the catalog to keep a shortlist for future projects."
+          "description": "Press the heart on a model’s card and it will wait for you here."
         },
         "subscriptions": {
           "title": "No designer subscriptions yet",
-          "description": "Follow designers you trust and their profiles will stay one click away."
+          "description": "Follow designers and their pages will be right here."
         }
       }
     },
@@ -593,7 +526,7 @@
           "close": "Back to editing",
           "description": "A preview of your current edits, not a published page. Opening or closing it does not save or upload anything.",
           "language": "Content language",
-          "unpublished": "Not published · download statistics and publication date are not available yet.",
+          "unpublished": "Not published yet: downloads and the date appear after that.",
           "downloadUnavailable": "Download after publication",
           "profileUnavailable": "Profile navigation is disabled in preview.",
           "emptyTitle": "No title in this language yet",
@@ -607,57 +540,49 @@
           "coverError": "The cover could not be loaded. The saved image may have changed or its link expired. Return to the editor to review a changed draft.",
           "retryCover": "Refresh preview cover"
         },
-        "newTitle": "Create a model",
-        "editTitle": "Publication editor",
+        "newTitle": "Add a model",
+        "editTitle": "Edit draft",
         "back": "My models",
-        "create": "Create model",
+        "create": "Add a model",
         "open": "Continue editing",
         "draftsTitle": "Drafts",
-        "draftsDescription": "Private work in progress. Only published models appear in the catalog.",
-        "noDrafts": "No drafts yet. Start a model and save it when you are ready.",
+        "draftsDescription": "Only you can see them. Finish and publish them when you are ready.",
+        "noDrafts": "No drafts yet.",
+        "noDraftsHint": "Start a model and save it to come back to it later.",
         "draftCount": "Showing {from}–{to} of {total} drafts",
         "previousDrafts": "Previous drafts",
         "nextDrafts": "Next drafts",
         "untitled": "Untitled model",
-        "manualSave": "Nothing is saved automatically. Save the draft to continue on another device, or publish when it is ready.",
-        "contentLanguage": "Content language",
-        "titlePlaceholder": "Give your model a name",
-        "descriptionPlaceholder": "Tell designers about this model…",
-        "noCategory": "Choose later",
-        "coverTitle": "Your model's cover",
-        "coverHint": "One JPEG, PNG or WEBP image, up to 5 MB.",
-        "chooseCover": "Choose cover",
-        "replaceCover": "Change cover",
-        "undoCover": "Undo cover change",
-        "coverExpired": "The private image could not be loaded. Its temporary link may have expired.",
+        "manualSave": "Nothing is saved automatically. A saved draft opens on any device.",
+        "coverHint": "JPEG, PNG or WEBP, up to 5\u00a0MB",
+        "chooseCover": "Choose an image",
+        "replaceCover": "Another image",
+        "undoCover": "Back to the saved cover",
+        "coverExpired": "The cover did not open: its temporary link may have expired.",
         "refreshCover": "Refresh cover",
         "sourceTitle": "Model file",
-        "sourceHint": "GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP · up to 50 MB.",
-        "noSource": "Choose your model file",
+        "sourceHint": "GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP, up to 50\u00a0MB",
         "chooseSource": "Choose file",
         "replaceSource": "Replace file",
-        "undoSource": "Undo file change",
+        "undoSource": "Back to the saved file",
         "localFile": "not saved yet",
         "save": "Save draft",
         "publish": "Publish",
         "delete": "Delete draft",
         "cancelPublish": "Cancel publication",
         "retryPublish": "Retry publication",
-        "retryCleanup": "Retry file cleanup",
+        "retryCleanup": "Remove leftover files",
         "retry": "Try again",
-        "loadSaved": "Load saved version",
-        "reviewRequired": "Recheck the saved version before writing again. Your local changes have not been cleared.",
+        "loadSaved": "Open the saved version",
+        "reviewRequired": "Your text is still on the screen: copy what you need and open the saved version.",
         "unsaved": "Unsaved changes",
-        "savedState": "No unsaved changes",
-        "publishRequirements": "To publish, add UA and EN titles (at least two characters), a category, one cover and a model file.",
-        "noUploadAccess": "Creator upload access is unavailable. You can still edit saved text and clean up your existing drafts.",
-        "categoriesUnavailable": "Categories are unavailable. You can save a draft, but publishing is disabled until categories load.",
+        "savedState": "All changes saved",
+        "noUploadAccess": "Right now you cannot upload files or publish models. You can still edit saved text and delete drafts.",
+        "categoriesUnavailable": "The categories did not load. You can save the draft; to publish, refresh the page.",
         "sessionChecking": "Checking your account…",
         "sessionUnavailable": "The account has changed or could not be verified. This editor is hidden.",
         "publishedTitle": "Your model is published",
-        "publishedDescription": "Your model is now available in the catalog. You can edit, archive or delete it from My models.",
-        "stay": "Stay here",
-        "confirmAction": "Continue",
+        "publishedDescription": "It is in the catalog now. You can edit, archive or delete it in My models.",
         "lifecycle": {
           "draft": "Draft",
           "publishing": "Publication in progress",
@@ -666,68 +591,72 @@
           "deleting": "Deleting draft"
         },
         "pending": {
-          "save": "Saving draft and selected files…",
-          "publish": "Saving and publishing…",
-          "cancel": "Cancelling publication…",
-          "delete": "Deleting draft…",
-          "cleanup": "Cleaning up files…",
-          "reload": "Reading saved version…"
+          "save": "Saving the draft…",
+          "publish": "Publishing the model…",
+          "cancel": "Cancelling the publication…",
+          "delete": "Deleting the draft…",
+          "cleanup": "Removing leftover files…",
+          "reload": "Refreshing the draft…"
         },
         "notices": {
-          "saved": "Draft saved. You can continue on another device.",
-          "published": "Model published.",
-          "cleaned": "File cleanup confirmed.",
-          "cancelled": "Publication cancelled. Your private source files are retained.",
-          "partial": "Saved text is retained. Some selected files may still need to be saved."
+          "saved": "Draft saved",
+          "cleaned": "Leftover files are removed.",
+          "cancelled": "The publication is cancelled. The text and files are still in the draft.",
+          "partial": "The text is saved. The files may need saving again."
         },
         "errors": {
           "unauthorized": "Sign in again to continue. Your unsaved changes are still here.",
-          "invalid_request": "Check the fields, file type and size limits.",
-          "draft_unavailable": "This draft no longer exists or is not available to this account.",
-          "upload_not_allowed": "Creator access is unavailable. Uploading files and publishing are disabled.",
-          "conflict": "This draft changed elsewhere. Your local edits are retained; load the saved version before another write.",
-          "busy": "This draft is completing another operation. Recheck its saved state.",
-          "not_ready": "The draft is not ready to publish. Check the titles, category and files.",
-          "file_unavailable": "A saved file is unavailable. Recheck the draft before replacing it.",
-          "already_published": "This model is already published. Manage it in My models.",
-          "cleanup_incomplete": "Cleanup is not finished. Retry; a recent upload reservation may take up to 15 minutes to expire.",
-          "storage_unavailable": "File transfer failed. Confirmed saved content is retained; retry the remaining files.",
-          "timeout": "The request timed out. It may have completed on the server; the editor rechecks before another write.",
-          "session_changed": "The account changed. No further operation will start from this editor.",
-          "generic": "The operation could not be confirmed. Your local changes are retained."
+          "invalid_request": "Check the fields and the format and size of the files.",
+          "draft_unavailable": "This draft no longer exists, or it belongs to another account.",
+          "upload_not_allowed": "Your account cannot upload files or publish models right now.",
+          "conflict": "This draft was changed in another window or on another device.",
+          "busy": "Another action on this draft is still running. Try again a little later.",
+          "not_ready": "The draft is not ready to publish: check the titles, category and files.",
+          "file_unavailable": "The file is not in the storage. Try again or add it once more.",
+          "already_published": "This model is already published. You will find it in My models.",
+          "cleanup_incomplete": "Leftover files are still to be removed. Try again later: it may take up to 15\u00a0minutes.",
+          "storage_unavailable": "The file could not be sent. Everything saved earlier is safe: try again.",
+          "timeout": "The server did not answer in time. The changes may have been saved: the editor checks before another try.",
+          "session_changed": "The account has changed, so this editor saves nothing more.",
+          "generic": "That did not work. Your changes are still here."
         },
         "confirm": {
           "delete": {
             "title": "Delete this draft?",
-            "description": "Its saved text and private files will be removed. An incomplete cleanup remains available to retry."
+            "description": "Its text and files will be deleted for good.",
+            "action": "Delete",
+            "stay": "Keep it"
           },
           "cancel": {
             "title": "Cancel this publication?",
-            "description": "The candidate publication will be cancelled. Your private original files and saved text will be retained."
+            "description": "The model will not appear in the catalog. The text and files stay in the draft.",
+            "action": "Cancel publication",
+            "stay": "Do not cancel"
           },
           "reload": {
-            "title": "Load the saved version?",
-            "description": "This replaces the local text and deselects files that have not been confirmed saved. Changes saved on the server are retained."
+            "title": "Open the saved version?",
+            "description": "It replaces the text on the screen, and chosen files that are not saved are dropped.",
+            "action": "Open the saved one",
+            "stay": "Keep my text"
           },
           "leave": {
             "title": "Leave without saving?",
-            "description": "Local text changes and selected files that have not been saved will be lost."
+            "description": "Unsaved text and chosen files will be lost.",
+            "action": "Leave without saving",
+            "stay": "Stay here"
           }
         },
         "categorySearchPlaceholder": "Search categories",
         "categoryTrigger": "Show categories",
         "clearCategory": "Clear category",
-        "optional": "Optional",
-        "createAnother": "Create another model",
-        "publishedCleanupPending": "Your model is already published. Temporary upload copies still need to be removed.",
+        "optional": "optional",
+        "createAnother": "Add another model",
         "readiness": {
-          "title": "Publication readiness",
-          "progress": "{complete} of {total} required items ready",
-          "required": "Required information",
-          "complete": "Ready",
-          "missing": "Needed",
-          "description": "Both titles need 2–90 characters. Descriptions are optional, up to 600 characters each. You can save an incomplete draft at any time.",
-          "invalidMetadata": "Some information needs attention. Check title and description limits and the selected access plan.",
+          "title": "Readiness",
+          "progress": "{complete} of {total} ready",
+          "complete": "ready",
+          "missing": "still needed",
+          "invalidMetadata": "Check the titles and descriptions: up to 90 and 600 characters.",
           "items": {
             "titleUa": "Ukrainian title",
             "titleEn": "English title",
@@ -742,14 +671,98 @@
           "deleteIncomplete": "Deletion is not finished. Your draft remains listed; retry deletion.",
           "deleteConflict": "This draft changed elsewhere. Review the latest version and confirm deletion again.",
           "deleteFailed": "Deletion could not be confirmed. Recheck the draft before trying again.",
-          "recheck": "Recheck draft"
-        }
+          "recheck": "Recheck draft",
+          "edited": "Edited {date}",
+          "loadError": "The drafts could not be loaded. Try again."
+        },
+        "loadError": "The editor could not be opened. Try again.",
+        "loadTimeout": "The server did not answer in time. Try again.",
+        "noAccessTitle": "You cannot add models right now",
+        "noAccessDescription": "We grant publishing access manually. Your account does not have it yet.",
+        "sourceIntro": "One file: the model itself, or a ZIP archive with its textures.",
+        "sourceDrop": "Drop your model here",
+        "sourceAdd": "Add your model file",
+        "sourceRefused": "This file does not fit. It has to be a GLB, GLTF, FBX, OBJ, MAX, BLEND or ZIP up to 50\u00a0MB.",
+        "removeSource": "Remove file",
+        "detailsIntro": "Titles in both languages and a category are needed to publish. The description can wait.",
+        "titleRule": "From 2 to 90 characters",
+        "descriptionRule": "Up to 600 characters",
+        "descriptionLanguage": "Description language",
+        "access": {
+          "title": "Who can download it",
+          "free": "Everyone with an account",
+          "pro": "The Pro and Max plans",
+          "max": "The Max plan only",
+          "label": "Access"
+        },
+        "coverIntro": "It shows in the catalog and at the top of the model’s page. The card keeps a square from the middle.",
+        "coverDrop": "Drop a picture here",
+        "coverAdd": "Add a cover",
+        "coverRefused": "This picture does not fit. It has to be a JPEG, PNG or WEBP up to 5\u00a0MB.",
+        "removeCover": "Remove cover",
+        "coverAlt": "The model’s cover",
+        "coverBroken": "This picture does not open. Choose another one.",
+        "dropHere": "Let go to add it",
+        "publishIntro": "Check the essentials. Once published, the model is in the catalog right away.",
+        "missing": "Still missing:",
+        "newState": "This draft is not saved yet",
+        "leftovers": "Some leftover copies of the files are still to be removed.",
+        "card": {
+          "caption": "How the card will look in the catalog",
+          "cover": "The cover goes here"
+        },
+        "steps": {
+          "label": "Publication steps",
+          "file": "File",
+          "details": "Details",
+          "cover": "Cover",
+          "publish": "Review",
+          "done": "done",
+          "back": "Back",
+          "next": "Next: {step}"
+        },
+        "stuck": {
+          "publishing": {
+            "title": "The publication is not finished yet",
+            "description": "Try again, or cancel it: the text and files stay in the draft."
+          },
+          "cancelling": {
+            "title": "The cancellation is not finished yet",
+            "description": "Copies of the files are still to be removed. After that you can edit the draft again."
+          },
+          "deleting": {
+            "title": "The deletion is not finished yet",
+            "description": "The draft’s files are still to be removed."
+          }
+        },
+        "notYet": "not yet",
+        "stage": {
+          "show": "Show in 3D",
+          "unviewable": "A browser cannot show MAX, BLEND and ZIP in 3D. You can still publish the file and add an image as its cover.",
+          "failed": "This file could not be shown",
+          "failedHint": "Check that it opens in your 3D editor. You can still publish it.",
+          "incomplete": "This file is not the whole model. It lacks: {files}. Export the model as a GLB or pack everything in a ZIP.",
+          "missing": "The file points to what it does not contain: {files}. Whoever downloads the model would not get it either. Export the model as a GLB or pack everything in a ZIP.",
+          "triangles": "Triangles",
+          "materials": "Materials",
+          "size": "Size",
+          "sides": "{width} × {depth} × {height} cm",
+          "up": "Up axis",
+          "notLoaded": "It did not load. Check your connection and try again."
+        },
+        "camera": {
+          "hint": "Turn the model so that it is recognised at first sight. The frame is the same as on a catalog card.",
+          "take": "Take the cover",
+          "open": "Take from 3D",
+          "failed": "The picture did not come out. Try again or choose an image.",
+          "keep": "Keep the current one"
+        },
+        "titleFromFile": "From the file name: {title}"
       },
       "title": "My models",
-      "subtitle": "Create models, save private drafts and manage your publications.",
-      "loadError": "Could not load the model upload page data.",
+      "loadError": "Your models could not be loaded. Try again.",
       "empty": {
-        "title": "You do not have models yet",
+        "title": "No published models yet",
         "description": "Add your first model and it will appear here and in the catalog."
       },
       "form": {
@@ -829,13 +842,10 @@
         }
       },
       "list": {
-        "title": "Uploaded models",
-        "description": "These models are already linked to your profile.",
+        "title": "Published and archived",
+        "description": "An archived model is hidden from the catalog, but you can bring it back.",
         "unknownFormat": "Unknown format",
-        "unknownSize": "Unknown size",
-        "previousPage": "Previous page",
-        "nextPage": "Next page",
-        "pageOf": "Showing {from}–{to} of {total} models"
+        "unknownSize": "Unknown size"
       },
       "management": {
         "edit": "Edit",
@@ -848,7 +858,7 @@
         "retry": "Try again",
         "editTitle": "Edit model",
         "editDescription": "Update the catalog details. Files and the cover stay unchanged.",
-        "loading": "Loading model…",
+        "loading": "Loading the model…",
         "pending": "Saving changes…",
         "deleting": "Deleting files…",
         "deleteTitle": "Permanently delete this model?",
@@ -859,9 +869,9 @@
         "deleted": "The model is no longer available.",
         "invalidField": "Check this field.",
         "categoriesUnavailable": "Categories are unavailable. Retry loading the page to upload or edit a model.",
-        "publishUnavailable": "Publishing requires creator upload access.",
-        "sessionChecking": "Checking your session…",
-        "sessionUnavailable": "Your session changed or could not be verified. Reload your data before continuing.",
+        "publishUnavailable": "Only creators can publish models, and this account has no creator access right now.",
+        "sessionChecking": "Checking your account…",
+        "sessionUnavailable": "The account has changed or could not be verified. The list is hidden.",
         "recheck": "Reload model data",
         "recheckRequired": "The result could not be confirmed. Reload the model before another change.",
         "success": {
@@ -881,7 +891,7 @@
           "file_unavailable": "The source file or cover is missing. The model cannot be published.",
           "generic": "The change could not be confirmed. Reload the model data and try again.",
           "timeout": "The request took too long. The change may have completed; reload the model data before retrying.",
-          "session_changed": "Your account session changed. Reload the page before continuing."
+          "session_changed": "The account has changed. Reload the page to continue."
         }
       },
       "status": {
@@ -892,22 +902,24 @@
     },
     "settings": {
       "title": "Settings",
-      "subtitle": "Update public profile data and manage your account.",
+      "subtitle": "Your photo, username and a few words about you.",
       "profile": {
-        "title": "Profile",
-        "description": "Basic profile data.",
-        "avatarMenuAriaLabel": "Open avatar menu",
-        "avatarMenu": {
-          "upload": "Upload photo",
-          "remove": "Remove photo"
-        },
         "username": "Username",
         "bio": "Bio",
-        "bioPlaceholder": "Tell something short about your creator profile",
+        "bioPlaceholder": "For example: I model soft furniture in Blender",
         "email": "Email",
         "save": "Save changes",
         "saveSuccess": "Changes saved successfully.",
-        "saveError": "Failed to save changes."
+        "saveError": "Failed to save changes.",
+        "avatar": {
+          "alt": "Your photo",
+          "upload": "Upload photo",
+          "change": "Change photo",
+          "remove": "Remove photo",
+          "hint": "JPG, PNG or WebP, up to 5\u00a0MB"
+        },
+        "usernameHint": "3–20 characters: Latin letters, digits and underscores.",
+        "emailHint": "Only for signing in. Others can’t see it."
       },
       "account": {
         "signOut": "Sign out"
@@ -915,58 +927,38 @@
     }
   },
   "Auth": {
-    "visual": {
-      "eyebrow": "Threedly account",
-      "title": "Step into a space where catalog, library, and profile work together",
-      "description": "Sign in to save models, return to your library, and manage your profile inside one workspace.",
-      "cards": {
-        "one": {
-          "label": "Catalog",
-          "value": "Fast access to models and curated selections from the first session."
-        },
-        "two": {
-          "label": "Library",
-          "value": "Saved selections and chosen models in one personal space."
-        },
-        "three": {
-          "label": "Profile",
-          "value": "The foundation for account settings, presence, and future creator workflows."
-        }
-      }
-    },
     "login": {
       "title": "Welcome back",
       "description": "Don’t have an account?",
       "link": "Sign up",
       "forgotPassword": "Forgot password?",
       "passwordResetSuccessMessage": "Password updated. Sign in using your new password.",
-      "emailLabel": "Email address",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Enter your password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "passwordMinLength": "Password must be at least 8 characters.",
         "invalidCredentials": "Invalid email or password.",
         "emailNotConfirmed": "Please confirm your email before logging in.",
         "generic": "Unable to sign in. Please try again."
       },
-      "submit": "Log in"
+      "submit": "Log in",
+      "enterCode": "Enter the code from the email"
     },
     "forgotPassword": {
       "title": "Reset your password",
       "description": "Enter your email to receive a password reset link.",
       "backToLogin": "Back to login",
-      "emailLabel": "Email address",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "submit": "Send reset email",
-      "submitting": "Sending...",
+      "submitting": "Sending…",
       "success": "If an account exists for this email address, the password reset link has been sent.",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to send the password reset email. Please try again."
@@ -974,18 +966,16 @@
     },
     "resetPassword": {
       "title": "Set a new password",
-      "description": "Choose a new password after opening the email link.",
+      "description": "Choose a new password of at least 8 characters.",
       "backToLogin": "Back to login",
       "requestNewLink": "Request a new link",
-      "checking": "Checking your recovery link...",
+      "checking": "Checking your recovery link…",
       "passwordLabel": "New password",
       "passwordPlaceholder": "Enter a new password",
       "confirmPasswordLabel": "Confirm new password",
       "confirmPasswordPlaceholder": "Repeat the new password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
       "submit": "Save new password",
-      "submitting": "Saving...",
+      "submitting": "Saving…",
       "errors": {
         "passwordMinLength": "Password must be at least 8 characters.",
         "confirmPasswordRequired": "Please confirm your password.",
@@ -1001,20 +991,19 @@
       "link": "Log in",
       "usernameLabel": "Username",
       "usernamePlaceholder": "your_username",
-      "usernameHint": "Use 3-20 lowercase letters, numbers, or underscores (example: john_3d).",
-      "emailLabel": "Email address",
+      "usernameHint": "Use 3–20 lowercase letters, numbers, or underscores (example: john_3d).",
+      "emailLabel": "Email",
       "emailPlaceholder": "you@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Create a password",
-      "showPasswordButton": "Show password",
-      "hidePasswordButton": "Hide password",
+      "passwordHint": "At least 8 characters.",
       "termsPrefix": "I agree to the",
       "termsLink": "Terms & Conditions",
       "errors": {
-        "usernameRequired": "Username is required.",
-        "usernameInvalid": "Username must match: 3-20 chars, lowercase letters, numbers, or underscore.",
+        "usernameRequired": "Enter a username.",
+        "usernameInvalid": "Username must match: 3–20 chars, lowercase letters, numbers, or underscore.",
         "usernameTaken": "Username is already taken.",
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "passwordMinLength": "Password must be at least 8 characters.",
         "termsRequired": "You must accept the terms.",
@@ -1022,7 +1011,8 @@
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to create account. Please try again."
       },
-      "submit": "Create account"
+      "submit": "Create account",
+      "logInWithEmail": "Log in with it"
     },
     "verifyEmail": {
       "title": "Verify your email",
@@ -1031,32 +1021,90 @@
       "otpLabel": "One-time code",
       "otpHint": "Enter the 6-digit code from your email message.",
       "submit": "Verify code",
-      "verifying": "Verifying...",
+      "verifying": "Verifying…",
       "resend": "Resend code",
-      "resending": "Sending...",
+      "resending": "Sending…",
       "resendCountdown": "Resend in {seconds}s",
       "resentSuccess": "A new code has been sent to your email.",
       "errors": {
-        "emailRequired": "Email is required.",
+        "emailRequired": "Enter your email.",
         "requiredFields": "Email and code are required.",
         "missingEmailContext": "Email context is missing. Please sign up again.",
         "invalidCode": "The verification code is invalid.",
-        "codeExpired": "The verification code has expired.",
+        "codeExpired": "This code is wrong or has expired. Check it or send a new one.",
         "rateLimit": "Too many attempts. Please try again a bit later.",
         "generic": "Unable to verify code. Please try again."
       }
     },
-    "valueBullets": {
-      "catalog": "Instant access to catalog",
-      "formats": "Download in common formats",
-      "publish": "Upload your models",
-      "beta": "beta"
+    "backHome": "Back to home",
+    "slab": {
+      "title": "The workshop is open",
+      "description": "With an account you can download models, save your favorites and follow designers."
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
     }
   },
   "Errors": {
-    "badge": "404",
-    "title": "Page not found",
-    "description": "The page you are looking for does not exist or has been moved.",
-    "backHome": "Back to home"
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved."
+    },
+    "unexpected": {
+      "title": "Something went wrong",
+      "description": "The page did not load. Try again, or come back a little later.",
+      "retry": "Try again"
+    },
+    "backHome": "Back to home",
+    "toCatalog": "Browse catalog"
+  },
+  "ModelViewer": {
+    "label": "{title}, 3D model",
+    "hint": "Drag to turn",
+    "looks": {
+      "label": "How the model looks",
+      "render": "Render",
+      "clay": "Clay",
+      "wire": "Wireframe"
+    },
+    "tools": "3D model controls",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset the view",
+    "turning": "Turning",
+    "rulers": "Dimensions",
+    "centimetres": "{value} cm",
+    "loading": "Loading 3D…",
+    "error": "The 3D view did not load"
+  },
+  "Search": {
+    "open": "Search",
+    "title": "Search models, categories and designers",
+    "placeholder": "Sofa, lamp, designer",
+    "close": "Close",
+    "results": "Search results",
+    "categories": "Categories",
+    "popular": "Downloaded most often",
+    "models": "Models",
+    "designers": "Designers",
+    "allResults": "All results",
+    "found": "Models found: {count}",
+    "nothing": {
+      "title": "Nothing matches “{text}”",
+      "description": "Try another word or look through the categories."
+    },
+    "error": "The search did not work"
+  },
+  "QuickView": {
+    "button": "Preview",
+    "open": "Preview: {title}",
+    "close": "Close the preview",
+    "page": "Open the page"
+  },
+  "Toasts": {
+    "label": "Notifications"
   }
 }

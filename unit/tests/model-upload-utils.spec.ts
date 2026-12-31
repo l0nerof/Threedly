@@ -5,6 +5,7 @@ import {
   buildModelUploadStoragePath,
   getModelCoverImageExtension,
   getModelUploadFileExtension,
+  resolveModelPreviewUrl,
   sanitizeModelUploadFileName,
 } from "@/src/business/utils/modelUpload";
 import { describe, expect, it } from "../fixtures";
@@ -58,6 +59,19 @@ describe("model upload utils", () => {
         fileName: "Preview.GLB",
       }),
     ).toBe("user-1/model-1/preview.glb");
+  });
+
+  it("shows only the previews that anyone may open", () => {
+    expect(resolveModelPreviewUrl("/demo/arc-lamp.glb")).toBe(
+      "/demo/arc-lamp.glb",
+    );
+    expect(resolveModelPreviewUrl("https://cdn.example.com/lamp.glb")).toBe(
+      "https://cdn.example.com/lamp.glb",
+    );
+    // The uploads' bucket is private: no address leads there.
+    expect(resolveModelPreviewUrl("user-1/model-1/preview.glb")).toBeNull();
+    expect(resolveModelPreviewUrl(null)).toBeNull();
+    expect(resolveModelPreviewUrl(undefined)).toBeNull();
   });
 
   it("builds a stable catalog-safe model slug", () => {

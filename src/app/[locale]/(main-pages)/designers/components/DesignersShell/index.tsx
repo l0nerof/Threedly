@@ -1,153 +1,160 @@
 "use client";
 
-import { useDesignersCount } from "@/src/business/hooks/useDesignersCount";
-import { useDesignersFilters } from "@/src/business/hooks/useDesignersFilters";
+import { GroupChips } from "@/src/business/components/ListPage/GroupChips";
+import { ListHeader } from "@/src/business/components/ListPage/ListHeader";
+import { ListSearch } from "@/src/business/components/ListPage/ListSearch";
+import { SortDropdown } from "@/src/business/components/ListPage/SortDropdown";
+import { useDesigners } from "@/src/business/hooks/useDesigners";
+import type { CategoryGroupOption } from "@/src/business/types/category";
 import { designerSortValues } from "@/src/business/types/designer";
-import type { DesignerCategoryGroupOption } from "@/src/business/types/designer";
-import { Button } from "@/src/shared/components/Button";
+import { pickableCatalogGroups } from "@/src/business/utils/catalogFilters";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/src/shared/components/Sheet";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+  designersFilterParams,
+  readDesignersFilters,
+} from "@/src/business/utils/designersFilters";
+import { pluralForm } from "@/src/business/utils/pluralForm";
+import {
+  parseListParam,
+  updateQuery,
+  useUrlFilters,
+} from "@/src/shared/hooks/use-url-filters";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useRef } from "react";
+import DesignersAppliedFilters from "../DesignersAppliedFilters";
 import DesignersFilters from "../DesignersFilters";
 import DesignersResults from "../DesignersResults";
-import DesignersSearchBar from "../DesignersSearchBar";
 
 type DesignersShellProps = {
-  categoryGroups: DesignerCategoryGroupOption[];
+  categoryGroups: CategoryGroupOption[];
 };
 
 function DesignersShell({ categoryGroups }: DesignersShellProps) {
-  const t = useTranslations("Designers.shell");
-  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-
+  const t = useTranslations("Designers");
+  const locale = useLocale();
+  const searchParams = useSearchParams();
   const {
-    page,
-    selectedSort,
-    selectedGroups,
-    selectedLevels,
-    draftGroups,
-    draftLevels,
     searchValue,
-    activeSearch,
-    hasActiveFilters,
-    hasDraft,
-    activeChips,
     setSearchValue,
-    handleGroupToggle,
-    handleLevelToggle,
-    applyAllDrafts,
-    handleReset,
-    setPage,
+    activeSearch,
+    page,
     applyFilter,
-  } = useDesignersFilters(categoryGroups);
+    setPage,
+    resetAll,
+  } = useUrlFilters();
 
-  const { data: filteredCount, isFetching: isCountFetching } =
-    useDesignersCount({
-      search: activeSearch,
-      groups: draftGroups.length > 0 ? draftGroups : undefined,
-      levels: draftLevels.length > 0 ? draftLevels : undefined,
-      enabled: hasDraft || isMobileFiltersOpen,
-    });
+  const filters = readDesignersFilters(searchParams);
+  const sort =
+    parseListParam(searchParams.get("sort"), designerSortValues)[0] ??
+    designerSortValues[0];
+  const result = useDesigners({ page, sort, search: activeSearch, ...filters });
+  const totalCount = result.data?.totalCount;
 
-  const countLabel = isCountFetching
-    ? t("mobileSheet.applyLoading")
-    : t("mobileSheet.applyButton", { count: filteredCount ?? 0 });
+  // The pressed control often goes away, and the focus would go with it.
+  const resultsRef = useRef<HTMLElement>(null);
+  const focusResults = () => resultsRef.current?.focus({ preventScroll: true });
 
-  const handleMobileApply = () => {
-    applyAllDrafts();
-    setIsMobileFiltersOpen(false);
+  const groups = pickableCatalogGroups(categoryGroups, {
+    groups: filters.groups,
+    categories: [],
+  });
+
+  const hrefFor = (group: string | null) => {
+    const query = updateQuery(searchParams, { groups: group });
+
+    return query ? `/designers?${query}` : "/designers";
   };
 
   return (
-    <section className="bg-background text-foreground relative w-full overflow-hidden">
-      <div className="relative container flex flex-col gap-10 pt-28 pb-24 sm:gap-12 sm:pt-32 sm:pb-32">
-        <DesignersSearchBar
-          searchValue={searchValue}
-          activeChips={activeChips}
-          selectedSort={selectedSort}
-          onSearchChange={setSearchValue}
-          onSortChange={(sort) =>
-            applyFilter({
-              sort: sort !== designerSortValues[0] ? sort : null,
-            })
-          }
-          onOpenMobileFilters={() => setIsMobileFiltersOpen(true)}
+    <div className="container flex flex-col gap-4 pt-28 pb-24 sm:pt-32">
+      <ListHeader
+        title={t("title")}
+        count={
+          totalCount !== undefined
+            ? t("count", {
+                count: totalCount,
+                form: pluralForm(totalCount, locale),
+              })
+            : undefined
+        }
+        isLoading={totalCount === undefined && !result.isError}
+      />
+
+      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+        <ListSearch
+          label={t("searchLabel")}
+          placeholder={t("searchPlaceholder")}
+          value={searchValue}
+          onChange={setSearchValue}
+          onClear={() => {
+            setSearchValue("");
+            applyFilter({ q: null });
+          }}
+          onSubmit={focusResults}
         />
-
-        <div className="grid gap-6 lg:grid-cols-[minmax(260px,300px)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(290px,320px)_minmax(0,1fr)]">
-          <aside className="hidden self-start lg:sticky lg:top-28 lg:block">
-            <DesignersFilters
-              categoryGroups={categoryGroups}
-              selectedGroups={draftGroups}
-              selectedLevels={draftLevels}
-              showReset={hasActiveFilters}
-              onGroupToggle={handleGroupToggle}
-              onLevelToggle={handleLevelToggle}
-              onApply={applyAllDrafts}
-              onReset={handleReset}
-              idPrefix="designers-sidebar"
-              filteredCount={hasDraft ? filteredCount : undefined}
-              isCountFetching={hasDraft ? isCountFetching : undefined}
-              hasDraft={hasDraft}
-            />
-          </aside>
-
-          <div className="min-w-0 self-start">
-            <DesignersResults
-              page={page}
-              sort={selectedSort}
-              search={activeSearch}
-              groups={selectedGroups.length > 0 ? selectedGroups : undefined}
-              levels={selectedLevels.length > 0 ? selectedLevels : undefined}
-              onPageChange={setPage}
-            />
-          </div>
+        <div className="flex gap-2.5">
+          <DesignersFilters
+            groups={groups}
+            filters={filters}
+            search={activeSearch}
+            designersCount={totalCount}
+            onApply={(next) => applyFilter(designersFilterParams(next))}
+          />
+          <SortDropdown
+            options={designerSortValues.map((value) => ({
+              value,
+              label: t(`sortOptions.${value}.label`),
+              description: t(`sortOptions.${value}.description`),
+            }))}
+            selected={sort}
+            onChange={(next) =>
+              applyFilter({
+                sort: next !== designerSortValues[0] ? next : null,
+              })
+            }
+          />
         </div>
       </div>
 
-      <Sheet open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-        <SheetContent
-          side="left"
-          className="flex w-full max-w-md flex-col overflow-hidden p-0"
-        >
-          <SheetHeader className="border-border/60 shrink-0 border-b p-4">
-            <SheetTitle>{t("mobileSheet.title")}</SheetTitle>
-            <SheetDescription>{t("mobileSheet.description")}</SheetDescription>
-          </SheetHeader>
+      {groups.length > 0 && (
+        <GroupChips
+          groups={groups}
+          current={filters.groups}
+          isWhole={filters.groups.length === 0}
+          hrefFor={hrefFor}
+          onPick={(group) => applyFilter({ groups: group })}
+        />
+      )}
 
-          <div className="flex-1 overflow-y-auto p-4">
-            <DesignersFilters
-              categoryGroups={categoryGroups}
-              selectedGroups={draftGroups}
-              selectedLevels={draftLevels}
-              showReset={hasActiveFilters}
-              onGroupToggle={handleGroupToggle}
-              onLevelToggle={handleLevelToggle}
-              onReset={handleReset}
-              idPrefix="designers-mobile-sheet"
-            />
-          </div>
+      <DesignersAppliedFilters
+        categoryGroups={categoryGroups}
+        filters={filters}
+        onChange={(next) => {
+          applyFilter(designersFilterParams(next));
+          focusResults();
+        }}
+      />
 
-          <div className="border-border/60 shrink-0 border-t p-4">
-            <Button
-              className="w-full"
-              onClick={handleMobileApply}
-              disabled={isCountFetching}
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {countLabel}
-            </Button>
-          </div>
-        </SheetContent>
-      </Sheet>
-    </section>
+      <DesignersResults
+        ref={resultsRef}
+        result={result}
+        search={activeSearch}
+        hasFilters={filters.groups.length + filters.levels.length > 0}
+        onPageChange={(page) => {
+          setPage(page);
+          resultsRef.current?.scrollIntoView();
+          focusResults();
+        }}
+        onRetry={() => {
+          void result.refetch();
+          focusResults();
+        }}
+        onResetAll={() => {
+          resetAll();
+          focusResults();
+        }}
+      />
+    </div>
   );
 }
 

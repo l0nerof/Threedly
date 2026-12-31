@@ -1,25 +1,17 @@
 "use client";
 
 import { sendPasswordResetEmail } from "@/src/app/[locale]/(auth)/forgot-password/actions";
+import ClayNote from "@/src/business/components/ClayNote";
 import { forgotPasswordSchema } from "@/src/business/schemas/forgotPassword";
 import type { ForgotPasswordFormValues } from "@/src/business/types/forgotPassword";
+import { settleAction } from "@/src/business/utils/settleAction";
 import { Button } from "@/src/shared/components/Button";
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/src/shared/components/Field";
-import { Input } from "@/src/shared/components/Input";
+import { FieldGroup } from "@/src/shared/components/Field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-
-const defaultValues: ForgotPasswordFormValues = {
-  email: "",
-};
+import AuthField from "../AuthField";
 
 function ForgotPasswordForm() {
   const t = useTranslations("Auth.forgotPassword");
@@ -31,9 +23,8 @@ function ForgotPasswordForm() {
     formState: { errors, isSubmitting },
     reset,
   } = useForm<ForgotPasswordFormValues>({
+    // No empty default texts: they would wipe what was typed before the scripts came.
     resolver: zodResolver(forgotPasswordSchema),
-    defaultValues,
-    mode: "onBlur",
   });
 
   const [serverError, setServerError] = useState<string | null>(null);
@@ -68,60 +59,46 @@ function ForgotPasswordForm() {
     setServerError(null);
     setSuccessMessage(null);
 
-    const result = await sendPasswordResetEmail({
-      email: values.email,
-      locale,
-    });
+    const result = await settleAction(
+      sendPasswordResetEmail({ email: values.email, locale }),
+    );
 
     if (!result.ok) {
       setServerError(resolveServerError(result.error));
       return;
     }
 
-    reset(defaultValues);
+    reset({ email: "" });
     setSuccessMessage(t("success"));
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-6"
+    >
+      {successMessage && <ClayNote tone="success">{successMessage}</ClayNote>}
       <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
-          <FieldContent>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={t("emailPlaceholder")}
-              className="bg-muted/40 border-border/60"
-              aria-invalid={!!errors.email}
-              {...register("email")}
-            />
-            <FieldError
-              errors={
-                errors.email
-                  ? [
-                      {
-                        ...errors.email,
-                        message: resolveErrorMessage(errors.email.message),
-                      },
-                    ]
-                  : []
-              }
-            />
-          </FieldContent>
-        </Field>
+        <AuthField
+          id="email"
+          type="email"
+          label={t("emailLabel")}
+          autoComplete="email"
+          placeholder={t("emailPlaceholder")}
+          error={resolveErrorMessage(errors.email?.message)}
+          {...register("email")}
+        />
       </FieldGroup>
 
-      {successMessage ? (
-        <p className="text-sm text-green-600 dark:text-green-500">
-          {successMessage}
-        </p>
-      ) : null}
+      {serverError && <ClayNote tone="error">{serverError}</ClayNote>}
 
-      <FieldError errors={serverError ? [{ message: serverError }] : []} />
-
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? t("submitting") : t("submit")}
       </Button>
     </form>

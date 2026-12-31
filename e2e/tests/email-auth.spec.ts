@@ -34,14 +34,19 @@ test.describe("email auth — real local mail", () => {
   );
   test.setTimeout(120_000);
 
-  test("signup requires the emailed code, rejects a wrong code and creates a Free profile", async ({
+  test("signup requires the emailed code, rejects a wrong code, creates a Free profile and leads back", async ({
+    headerNav,
     localEmailAuth: fixture,
+    modelPage,
+    profileOverviewPage: overview,
     signupPage,
     verifyEmailPage: verify,
     page,
     browser,
   }, testInfo) => {
-    await signupPage.register(fixture.account);
+    await modelPage.open("curved-studio-sofa");
+    await headerNav.openLink("Зареєструватися");
+    await signupPage.fillAndSubmit(fixture.account);
     expect(await fixture.accountState()).toEqual({
       confirmed: false,
       username: fixture.account.username,
@@ -60,8 +65,12 @@ test.describe("email auth — real local mail", () => {
       await expect(login.formAlerts).toContainText(
         "Підтвердіть email перед входом.",
       );
+      await login.enterCodeLink.click();
+      const code = new VerifyEmailPage(guest);
+      await expect(code.codeInput).toBeFocused();
+      await expect(code.resendButton).toBeEnabled();
       await guest.goto("/ua/profile");
-      await expect(guest).toHaveURL(/\/ua\/login$/);
+      await expect(guest).toHaveURL(/\/ua\/login\?next=%2Fprofile$/);
     } finally {
       await guest.close();
     }
@@ -75,15 +84,11 @@ test.describe("email auth — real local mail", () => {
       animations: "disabled",
     });
     await verify.submitCode(mail.code);
-    await expect(page).toHaveURL(/\/ua\/?$/);
+    await modelPage.expectLoaded("Curved Studio Sofa");
     expect((await fixture.accountState())?.confirmed).toBe(true);
-    await page.goto("/ua/profile");
+    await overview.open();
     await expect(page.getByText("План Free", { exact: true })).toBeVisible();
-    await expect(
-      page
-        .getByRole("group", { name: "Залишилось завантажень", exact: true })
-        .locator('[data-slot="card-title"]'),
-    ).toHaveText("5");
+    await overview.expectDownloads(0, 5);
   });
 
   test("a used signup code cannot establish another session", async ({
@@ -104,7 +109,7 @@ test.describe("email auth — real local mail", () => {
       await second.submitCode(mail.code);
       await second.expectRejected();
       await guest.goto("/ua/profile");
-      await expect(guest).toHaveURL(/\/ua\/login$/);
+      await expect(guest).toHaveURL(/\/ua\/login\?next=%2Fprofile$/);
     } finally {
       await guest.close();
     }
@@ -227,9 +232,7 @@ test.describe("email auth — real local mail", () => {
   }) => {
     await fixture.createConfirmedAccount();
     await page.goto("/en/forgot-password");
-    await page
-      .getByLabel("Email address", { exact: true })
-      .fill(fixture.account.email);
+    await page.getByLabel("Email", { exact: true }).fill(fixture.account.email);
     await page
       .getByRole("button", { name: "Send reset email", exact: true })
       .click();
@@ -259,9 +262,7 @@ test.describe("email auth — real local mail", () => {
         exact: true,
       }),
     ).toBeVisible();
-    await page
-      .getByLabel("Email address", { exact: true })
-      .fill(fixture.account.email);
+    await page.getByLabel("Email", { exact: true }).fill(fixture.account.email);
     await page
       .getByLabel("Password", { exact: true })
       .fill(fixture.account.nextPassword);

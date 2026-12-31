@@ -16,6 +16,14 @@ export const publicationFixture = {
     mimeType: "image/png",
     buffer: readFileSync(resolve(process.cwd(), "public/logo.png")),
   },
+  /** A real model: 210 × 90 × 74 cm. */
+  sofa: {
+    name: "velvet-tuxedo-sofa.glb",
+    mimeType: "model/gltf-binary",
+    buffer: readFileSync(
+      resolve(process.cwd(), "public/demo/velvet-tuxedo-sofa.glb"),
+    ),
+  },
   invalidSource: {
     name: "unsupported.exe",
     mimeType: "application/octet-stream",

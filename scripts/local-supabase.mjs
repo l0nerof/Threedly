@@ -33,6 +33,11 @@ const postSeedDesignersScriptPath = path.join(
   "scripts",
   "post-seed-designers.mjs",
 );
+const postSeedDemoFilesScriptPath = path.join(
+  repoRoot,
+  "scripts",
+  "post-seed-demo-files.mjs",
+);
 const seedFiles = [
   path.join(repoRoot, "supabase", "seeds", "01_categories.sql"),
   path.join(repoRoot, "supabase", "seeds", "02_models.sql"),
@@ -239,6 +244,8 @@ async function runPostSeed(status, { skipIfExists = false } = {}) {
     ? [postSeedDesignersScriptPath, "--skip-if-exists"]
     : [postSeedDesignersScriptPath];
   await runCommand(process.execPath, designerArgs, { env });
+  // The path of a file has its model's creator in it.
+  await runCommand(process.execPath, [postSeedDemoFilesScriptPath], { env });
 }
 
 async function runSqlSeedFiles() {

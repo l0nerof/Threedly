@@ -81,7 +81,9 @@ function app() {
 
 async function ready(name = "Add to favorites") {
   const button = await screen.findByRole("button", { name });
-  await waitFor(() => expect(button).toHaveProperty("disabled", false));
+  await waitFor(() =>
+    expect(button.getAttribute("aria-disabled")).toBe("false"),
+  );
   return button;
 }
 
@@ -126,14 +128,15 @@ describe("favorite session synchronization", () => {
     );
   });
 
-  it("clears private data and hides controls on sign-out", async () => {
+  it("clears private data and offers to sign in again on sign-out", async () => {
     state.models.set(fixture.user.id, [fixture.modelId]);
     render(app());
     await ready("Remove from favorites");
     act(() => emitFavoriteAuth("SIGNED_OUT", null));
-    await waitFor(() =>
-      expect(screen.queryAllByRole("button")).toHaveLength(0),
-    );
+    await screen.findByRole("link", {
+      name: "Add to favorites (sign-in needed)",
+    });
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(
       client.getQueryData(favoritesQueryKeys.modelFavorites(fixture.user.id)),
     ).toBeUndefined();

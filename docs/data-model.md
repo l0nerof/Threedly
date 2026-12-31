@@ -22,7 +22,7 @@ This document reflects the current agreed MVP direction, not a final long-term m
 - Use `profiles` as the current source of user plan and quota state.
 - Keep translations in explicit columns such as `title_ua` and `title_en`.
 - Show image previews in catalog cards.
-- Show optional 3D preview only on the model detail page.
+- Show an optional 3D preview on the model detail page, in the quick view over the lists and on a card under the mouse.
 - Store downloadable model files separately from the main model record.
 - Use `downloads` as the source for user library and quota tracking.
 - Use `designer_follows` as the source for user designer subscriptions.
@@ -160,7 +160,7 @@ Stores the main content record for each 3D model visible in the marketplace.
 | `description_ua`     | `text \| null`        | Ukrainian description.                                                            |
 | `description_en`     | `text \| null`        | English description.                                                              |
 | `cover_image_path`   | `text`                | Main image used in the catalog card and hero area.                                |
-| `preview_model_path` | `text \| null`        | Optional lightweight 3D preview asset for the model detail page.                  |
+| `preview_model_path` | `text \| null`        | Optional lightweight 3D preview asset for the viewer and the live covers.         |
 | `status`             | `model_status`        | Publication status enum: `draft`, `published`, `archived`.                        |
 | `deletion_pending`   | `boolean`             | Durable cleanup intent; defaults to false and requires archived status when true. |
 | `minimum_plan`       | `plan_key`            | Minimum plan required to download the model: `free`, `pro`, or `max`.             |
@@ -176,8 +176,8 @@ Stores the main content record for each 3D model visible in the marketplace.
 ### Notes
 
 - `cover_image_path` is stored directly on `models` because MVP only needs one primary image per model.
-- `preview_model_path` is intentionally separate from downloadable files so the product can use a lighter preview asset on the detail page.
-- Catalog pages should use only the image preview, not the live 3D asset.
+- `preview_model_path` is intentionally separate from downloadable files so the product can use a lighter preview asset in the browser.
+- Catalog pages load only the image previews. The 3D asset of a model is asked for when the mouse stays on its card or its quick view opens.
 - Uploaded cover images are stored in the public `model-images` bucket.
 - Downloadable source files and optional lightweight 3D previews are stored in the private `models` bucket.
 - The current upload MVP still publishes successful uploads immediately. Unfinished publication text now has a separate metadata-only `model_publication_drafts` foundation; its editor, files and publication are not connected yet. The existing model-status enum is unchanged.
@@ -279,7 +279,7 @@ It counts distinct model IDs in the UTC month (plus preserved events for deleted
 
 The generated `model_download_status` enum returns `ok`, `unauthorized`, `model_unavailable`, `file_unavailable`, `plan_required`, or `quota_exceeded`. Guests lack permission to call the RPC. A successful result records authorization to download; it does not prove that the browser received the complete file.
 
-`downloadModelAction` prepares a 60-second attachment URL without exposing it, invokes this RPC with the user's session, and returns the URL only after `ok`. A signing failure never calls the recording RPC. Shared Download buttons now invoke the action from model cards, the hero and the real `FilesTab` list. SQL tests verify Storage metadata, not actual stored bytes; a separate local Storage/RPC diagnostic fetched real OBJ bytes.
+`downloadModelAction` prepares a 60-second attachment URL without exposing it, invokes this RPC with the user's session, and returns the URL only after `ok`. A signing failure never calls the recording RPC. Shared Download buttons now invoke the action from model cards, the hero and the real `ModelFiles` list. SQL tests verify Storage metadata, not actual stored bytes; a separate local Storage/RPC diagnostic fetched real OBJ bytes.
 
 ### File Delivery Server Action
 
@@ -344,11 +344,11 @@ This approach is preferred for the current product because:
 
 To protect catalog performance:
 
-- catalog cards should render only `cover_image_path`;
-- the model detail page may render a 3D preview from `preview_model_path`;
+- catalog cards render `cover_image_path`, and read `preview_model_path` only under a mouse that stays on them or in their quick view;
+- the model detail page renders a 3D preview from `preview_model_path`;
 - the downloadable source asset should remain in `model_files`;
 - the 3D preview asset should be lightweight and optimized separately from the full downloadable source file.
-- if `preview_model_path` is empty, the detail page should fall back to the cover image until a preview-ready GLB/GLTF exists.
+- if `preview_model_path` is empty, the detail page and the quick view show the cover image until a preview-ready GLB/GLTF exists.
 
 This separation allows the product to keep a premium browsing experience without forcing every page view to load heavy 3D files.
 

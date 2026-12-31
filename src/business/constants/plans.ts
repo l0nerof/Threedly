@@ -14,6 +14,13 @@ export const PLAN_BADGE_COLORS: Record<MarketplacePlanKey, string> = {
   max: "text-plan-max-text bg-plan-max-bg border-plan-max-text/20",
 };
 
+/** Models a member can download in a calendar month (UTC). */
+export const PLAN_MONTHLY_DOWNLOADS: Record<MarketplacePlanKey, number> = {
+  free: 5,
+  pro: 25,
+  max: 100,
+};
+
 export const PLAN_LABELS: Record<MarketplacePlanKey, string> = {
   free: "Free",
   pro: "Pro",

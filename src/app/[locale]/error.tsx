@@ -1,13 +1,22 @@
 "use client";
 
-import ErrorPage from "../../business/components/ErrorPage";
+import { UnexpectedErrorPage } from "@/src/business/components/ErrorPage";
+import { useEffect } from "react";
 
 type Props = {
-  error: Error & { digest?: string };
+  error: unknown;
+  retry: () => void;
 };
 
-export default function Error({ error }: Props) {
-  console.error(error);
+/** Outside the main pages' layout, which has the header and `main`. */
+export default function LocaleError({ error, retry }: Props) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
 
-  return <ErrorPage />;
+  return (
+    <main>
+      <UnexpectedErrorPage onRetry={retry} />
+    </main>
+  );
 }

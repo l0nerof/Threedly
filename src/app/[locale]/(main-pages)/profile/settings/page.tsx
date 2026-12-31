@@ -1,8 +1,8 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Card } from "@/src/shared/components/Card";
-import { Separator } from "@/src/shared/components/Separator";
+import { pageTitle } from "@/src/business/utils/pageTitle";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import ProfileHeader from "../components/ProfileHeader";
 import {
   removeAvatarAction,
   updateProfileAction,
@@ -14,6 +14,8 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+export const generateMetadata = pageTitle("Profile.settings");
+
 export default async function ProfileSettingsPage({ params }: Props) {
   const { locale } = await params;
 
@@ -23,31 +25,20 @@ export default async function ProfileSettingsPage({ params }: Props) {
 
   setRequestLocale(locale);
 
-  const t = await getTranslations("Profile");
+  const t = await getTranslations("Profile.settings");
 
   const updateProfileWithLocale = updateProfileAction.bind(null, locale);
   const uploadAvatarWithLocale = uploadAvatarAction.bind(null, locale);
   const removeAvatarWithLocale = removeAvatarAction.bind(null, locale);
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {t("settings.title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {t("settings.subtitle")}
-        </p>
-      </div>
-      <Separator />
-
-      <Card className="border-border/60 gap-4 rounded-2xl p-6 shadow-none">
-        <ProfileSettingsForm
-          onSubmitAction={updateProfileWithLocale}
-          onUploadAvatarAction={uploadAvatarWithLocale}
-          onRemoveAvatarAction={removeAvatarWithLocale}
-        />
-      </Card>
+    <section className="flex flex-col gap-7">
+      <ProfileHeader title={t("title")} description={t("subtitle")} />
+      <ProfileSettingsForm
+        onSubmitAction={updateProfileWithLocale}
+        onUploadAvatarAction={uploadAvatarWithLocale}
+        onRemoveAvatarAction={removeAvatarWithLocale}
+      />
     </section>
   );
 }

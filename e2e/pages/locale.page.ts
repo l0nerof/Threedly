@@ -24,7 +24,7 @@ export class EnHomePage extends BasePage {
 
 export class EnPricingPage extends BasePage {
   readonly heading: Locator;
-  readonly pricingCards: Locator;
+  private readonly plans: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -32,7 +32,9 @@ export class EnPricingPage extends BasePage {
       level: 1,
       name: /working pace/i,
     });
-    this.pricingCards = page.locator('[data-slot="card"]');
+    this.plans = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { level: 2 }) });
   }
 
   async open() {
@@ -42,19 +44,25 @@ export class EnPricingPage extends BasePage {
   async expectLoaded() {
     await this.expectPathname("/en/pricing");
     await expect(this.heading).toBeVisible();
-    await expect(this.pricingCards).toHaveCount(3);
+    await expect(this.plans).toHaveCount(3);
   }
 }
 
 export class EnLoginPage extends BasePage {
   readonly heading: Locator;
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
   readonly submitButton: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.locator('[data-slot="card-title"]', {
-      hasText: /welcome back/i,
+    this.heading = page.getByRole("heading", {
+      level: 1,
+      name: "Welcome back",
+      exact: true,
     });
+    this.emailInput = page.getByLabel("Email", { exact: true });
+    this.passwordInput = page.getByLabel("Password", { exact: true });
     this.submitButton = page.getByRole("button", { name: /log in/i });
   }
 
@@ -66,5 +74,11 @@ export class EnLoginPage extends BasePage {
     await this.expectPathname("/en/login");
     await expect(this.heading).toBeVisible();
     await expect(this.submitButton).toBeVisible();
+  }
+
+  async fillAndSubmit(email: string, password: string) {
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+    await this.submitButton.click();
   }
 }

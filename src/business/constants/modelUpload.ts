@@ -19,6 +19,12 @@ export const modelUploadExtensions = [
 
 export const modelPreviewExtensions = ["glb", "gltf"] as const;
 
+/** What a browser can read and show in 3D. */
+export const viewableModelExtensions = ["glb", "gltf", "fbx", "obj"] as const;
+
+/** The side of a cover that is taken from the model itself (px). */
+export const MODEL_COVER_PICTURE_SIZE = 1200;
+
 export const modelCoverImageMimeTypeExtensions = {
   "image/jpeg": "jpg",
   "image/png": "png",

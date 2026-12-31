@@ -23,6 +23,7 @@ import {
   installMatchMediaMock,
 } from "../mocks/match-media";
 import {
+  deferredModelManagementResponse,
   modelManagementFixture as fixture,
   modelManagementMocks as mocks,
   modelManagementRouter as router,
@@ -35,6 +36,10 @@ import {
 vi.mock("@/src/business/utils/supabase/server", async () => {
   const { editorMocks } = await import("../mocks/model-publication-editor");
   return { createClient: editorMocks.serverClient };
+});
+vi.mock("@/src/business/utils/supabase/client", async () => {
+  const { editorMocks } = await import("../mocks/model-publication-editor");
+  return { createClient: editorMocks.browserClient };
 });
 vi.mock("next/navigation", async (importOriginal) => {
   const original = await importOriginal<typeof import("next/navigation")>();
@@ -118,6 +123,35 @@ describe("profile uploads page", () => {
       en.Profile.uploads.management.sessionUnavailable,
     );
   });
+  it("keeps both lists when the account cannot be checked again", async () => {
+    await renderPage();
+    const edit = screen.getByRole("button", {
+      name: en.Profile.uploads.management.edit,
+    });
+    const check = deferredModelManagementResponse();
+    mocks.getUser.mockReturnValueOnce(check.promise);
+    act(() => {
+      void client.invalidateQueries({
+        queryKey: favoritesQueryKeys.currentUser(),
+      });
+    });
+    await waitFor(() => expect(edit).toHaveProperty("disabled", true));
+    await act(async () =>
+      check.resolve({
+        data: { user: null },
+        error: { message: "Failed to fetch", status: 0 },
+      }),
+    );
+    await waitFor(() => expect(edit).toHaveProperty("disabled", false));
+    expect(
+      screen.getByRole("article", { name: fixture.model.title_en }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("heading", {
+        name: en.Profile.uploads.editor.draftsTitle,
+      }),
+    ).not.toBeNull();
+  });
   it("does not invent zero size for a model with missing file metadata", async () => {
     mocks.listResult.mockResolvedValueOnce({
       data: [{ ...fixture.listRow, file_format: null, file_size_bytes: null }],
@@ -180,13 +214,28 @@ describe("profile uploads page", () => {
     expect(screen.getByText(en.Profile.uploads.empty.title)).not.toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
   });
+  it("does not ask for models from an account that cannot upload them", async () => {
+    const { editor, empty } = en.Profile.uploads;
+    mocks.profileSingle.mockResolvedValueOnce({
+      data: { id: fixture.user.id, can_upload: false },
+      error: null,
+    });
+    mocks.countResult.mockResolvedValueOnce({ count: 0, error: null });
+    await renderPage();
+    expect(screen.getByText(editor.noAccessDescription)).not.toBeNull();
+    expect(screen.getByText(editor.noDrafts)).not.toBeNull();
+    expect(screen.getByText(empty.title)).not.toBeNull();
+    expect(screen.queryByText(empty.description)).toBeNull();
+    expect(screen.queryByText(/Start a model/)).toBeNull();
+    expect(screen.queryByRole("link", { name: editor.create })).toBeNull();
+  });
   it("shows a retryable failure instead of a fake empty list or upload form", async () => {
     mocks.profileSingle.mockResolvedValueOnce({
       data: null,
       error: { message: "private" },
     });
     await renderPage("ua");
-    expect(screen.getByRole("alert").textContent).toBe(
+    expect(screen.getByRole("alert").textContent).toContain(
       ua.Profile.uploads.loadError,
     );
     expect(screen.queryByText(ua.Profile.uploads.empty.title)).toBeNull();
@@ -239,7 +288,7 @@ describe("profile uploads page", () => {
         error: null,
       });
       await expect(page(locale)).rejects.toMatchObject({
-        digest: `NEXT_REDIRECT;replace;/${locale}/login;307;`,
+        digest: `NEXT_REDIRECT;replace;/${locale}/login?next=%2Fprofile%2Fuploads;307;`,
       });
     },
   );
@@ -263,8 +312,8 @@ describe("profile uploads page", () => {
         </NextIntlClientProvider>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("alert").textContent).toBe(
-      ua.Profile.uploads.management.errors.timeout,
+    expect(screen.getByRole("alert").textContent).toContain(
+      ua.Profile.uploads.editor.loadTimeout,
     );
     expect(
       screen

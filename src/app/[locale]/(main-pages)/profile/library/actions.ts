@@ -1,9 +1,14 @@
 "use server";
 
 import {
+  QUICK_VIEW_SELECT,
+  resolveQuickViewFacts,
+} from "@/src/business/queries/modelCards";
+import {
   profileLibraryPageSchema,
   profileLibraryRequestSchema,
 } from "@/src/business/schemas/profileLibrary";
+import type { QuickViewFacts } from "@/src/business/types/catalog";
 import type { ProfileLibraryResult } from "@/src/business/types/profileLibrary";
 import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/server";
@@ -27,6 +32,26 @@ async function awaitLibraryRequest<T>(
   } finally {
     signal.removeEventListener("abort", rejectOnAbort);
   }
+}
+
+/** The library's own function has none of these. It opens without them too. */
+async function fetchQuickViewFacts(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  ids: string[],
+  signal: AbortSignal,
+): Promise<Map<string, QuickViewFacts>> {
+  if (ids.length === 0) return new Map();
+  const read = supabase
+    .from("models")
+    .select(`id, ${QUICK_VIEW_SELECT}`)
+    .in("id", ids)
+    .abortSignal(signal);
+  const { data } = await awaitLibraryRequest(read, signal).catch(() => ({
+    data: null,
+  }));
+  return new Map(
+    data?.map(({ id, ...facts }) => [id, resolveQuickViewFacts(facts)]),
+  );
 }
 
 export async function fetchProfileLibraryData(
@@ -76,12 +101,18 @@ export async function fetchProfileLibraryData(
     ) {
       return { ok: false, error: "generic" };
     }
+    const facts = await fetchQuickViewFacts(
+      supabase,
+      parsed.data.models.map(({ id }) => id),
+      signal,
+    );
     return {
       ok: true,
       library: {
         ...parsed.data,
         models: parsed.data.models.map((model) => ({
           ...model,
+          ...facts.get(model.id),
           cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
         })),
         designers: parsed.data.designers.map((designer) => ({

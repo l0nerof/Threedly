@@ -1,5 +1,9 @@
 import { publicationErrors } from "@/src/business/constants/modelPublication";
-import { publicationReadinessFields } from "@/src/business/constants/modelPublicationEditor";
+import {
+  PUBLICATION_FIELD_STEPS,
+  publicationEditorSteps,
+  publicationReadinessFields,
+} from "@/src/business/constants/modelPublicationEditor";
 import {
   publicationEditorDraftSchema,
   publicationIdSchema,
@@ -14,6 +18,7 @@ import type {
 import type {
   PublicationEditorError,
   PublicationEditorFiles,
+  PublicationEditorStep,
 } from "@/src/business/types/modelPublicationEditor";
 import { getPublicationManifest } from "@/src/business/utils/modelPublication";
 import { z } from "zod";
@@ -121,6 +126,39 @@ export function publicationReadiness(
     metadataValid: validation.success,
     ready: validation.success && completed === items.length,
   };
+}
+export type PublicationReadiness = ReturnType<typeof publicationReadiness>;
+
+/** Whether a step has all that it asks for. The last one only publishes. */
+export function isPublicationStepDone(
+  step: PublicationEditorStep,
+  { items, metadataValid }: PublicationReadiness,
+) {
+  if (step === "publish" || (step === "details" && !metadataValid))
+    return false;
+  return items.every(
+    ({ key, isComplete }) =>
+      isComplete || PUBLICATION_FIELD_STEPS[key] !== step,
+  );
+}
+/** Where to take up a draft: the first step that still has something to do. */
+export function firstOpenPublicationStep(
+  readiness: PublicationReadiness,
+): PublicationEditorStep {
+  return (
+    publicationEditorSteps.find(
+      (step) => !isPublicationStepDone(step, readiness),
+    ) ?? "publish"
+  );
+}
+/** The model's file: the one just chosen, or else the saved one. */
+export function publicationSource(
+  files: PublicationEditorFiles,
+  saved: PublicationEditorData | null,
+) {
+  return files.source
+    ? getPublicationManifest(files.source, "source")
+    : (saved?.source ?? null);
 }
 export function publicationReady(
   metadata: PublicationMetadata,

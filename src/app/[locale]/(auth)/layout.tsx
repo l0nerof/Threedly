@@ -1,10 +1,8 @@
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
-import { Link } from "@/src/i18n/routing";
-import { ArrowLeft } from "lucide-react";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import AuthVisual from "./components/AuthVisual";
+import AuthSlab from "./components/AuthSlab";
 
 type Props = {
   children: ReactNode;
@@ -21,26 +19,11 @@ export default async function AuthLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <div className="bg-background min-h-svh">
-      <div className="relative flex min-h-svh flex-col gap-6 lg:flex-row lg:gap-0">
-        <div className="bg-muted relative hidden flex-1 lg:block">
-          <AuthVisual />
-        </div>
-        <div
-          aria-hidden
-          className="via-background/20 to-background pointer-events-none absolute inset-y-0 left-1/2 hidden w-10 -translate-x-1/2 bg-linear-to-r from-transparent lg:block"
-        />
-        <div className="relative flex flex-1 items-center justify-center">
-          <Link
-            href="/"
-            aria-label="Back to home"
-            className="bg-muted/80 border-border/60 text-foreground/80 hover:text-foreground absolute top-6 left-6 flex size-10 items-center justify-center rounded-full border shadow-sm backdrop-blur transition"
-          >
-            <ArrowLeft className="size-4" />
-          </Link>
-          {children}
-        </div>
-      </div>
+    <div className="lg:grid lg:grid-cols-2 lg:gap-3 lg:p-3">
+      <AuthSlab />
+      <main className="bg-background relative -mt-7 flex justify-center rounded-t-4xl px-4 pt-9 pb-14 lg:mt-0 lg:min-h-[calc(100svh-1.5rem)] lg:items-center lg:px-10">
+        {children}
+      </main>
     </div>
   );
 }

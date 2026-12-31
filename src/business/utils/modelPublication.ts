@@ -35,6 +35,15 @@ export function getPublicationManifest(
   return parsed.success ? parsed.data : null;
 }
 
+/** Where the file of a draft is in its bucket. */
+export function publicationAssetPath(
+  userId: string,
+  draftId: string,
+  { extension, id }: Pick<PublicationAsset, "extension" | "id">,
+): string {
+  return `${userId}/${draftId}/${id}.${extension}`;
+}
+
 export function isPublicationAssetPath(
   asset: PublicationAsset,
   userId: string,
@@ -48,8 +57,7 @@ export function isPublicationAssetPath(
   if (
     asset.draftId !== draftId ||
     asset.bucket !== expectedBucket ||
-    asset.path !==
-      userId + "/" + draftId + "/" + asset.id + "." + asset.extension
+    asset.path !== publicationAssetPath(userId, draftId, asset)
   )
     return false;
   if (!modelId)

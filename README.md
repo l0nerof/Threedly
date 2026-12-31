@@ -31,8 +31,8 @@ The exact commercial rules can evolve, but this is the current business framing 
 - `shadcn/ui`
 - `Supabase` for auth and application data
 - `next-intl` for localization
-- `motion` and `gsap` for animation
-- `three` for future 3D/immersive interactions
+- `motion` for animation
+- `three` for the models in 3D and the clay figures on the home page
 - `zod`, `react-hook-form`, `lucide-react`
 
 Notes:
@@ -132,7 +132,6 @@ Notes:
 - The setup follows the current Next.js `Vitest` guidance with `@vitejs/plugin-react` and `jsdom`.
 - Path aliases are resolved through Vite's native `tsconfig` paths support.
 - Unit tests live under `unit/` and follow a `fixtures -> mocks -> tests` structure similar to the e2e setup.
-- The first unit smoke covers the `useIsMobile` hook and verifies desktop/mobile behavior through a reusable `matchMedia` mock.
 - Async server components are still better covered with e2e tests.
 - Coverage tracking and known gaps live in `unit/README.md` and should be kept in sync with the actual specs.
 

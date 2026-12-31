@@ -1,9 +1,9 @@
+import { fetchCategoryGroups } from "@/src/business/queries/categories";
 import { isLocaleCode } from "@/src/business/utils/isLocaleCode";
+import { loadOrNull } from "@/src/business/utils/loadOrNull";
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { fetchDesignerCategoryGroups } from "./actions";
 import DesignersShell from "./components/DesignersShell";
 
 type Props = {
@@ -17,12 +17,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
+  const t = await getTranslations({ locale, namespace: "Designers" });
+
   return {
-    title: locale === "ua" ? "Дизайнери — Threedly" : "Designers — Threedly",
-    description:
-      locale === "ua"
-        ? "Познайомтесь із авторами 3D-моделей на Threedly."
-        : "Meet the creators behind every model on Threedly.",
+    title: t("metadata.title"),
+    description: t("metadata.description"),
   };
 }
 
@@ -35,11 +34,10 @@ export default async function DesignersPage({ params }: Props) {
 
   setRequestLocale(locale);
 
-  const categoryGroups = await fetchDesignerCategoryGroups(locale);
-
-  return (
-    <Suspense>
-      <DesignersShell categoryGroups={categoryGroups} />
-    </Suspense>
+  const categoryGroups = await loadOrNull(
+    "category groups",
+    fetchCategoryGroups(locale),
   );
+
+  return <DesignersShell categoryGroups={categoryGroups ?? []} />;
 }

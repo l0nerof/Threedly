@@ -1,4 +1,6 @@
 import { expect, test } from "../fixtures";
+import { demoCredentials } from "../fixtures/model-publication";
+import { isDemoSessionAvailable } from "../global-setup";
 
 test.describe("login page", () => {
   test("renders the form", async ({ loginPage }) => {
@@ -18,8 +20,7 @@ test.describe("login page", () => {
 
   test("shows error for invalid email format", async ({ loginPage }) => {
     await loginPage.open();
-    await loginPage.emailInput.fill("not-an-email");
-    await loginPage.emailInput.blur();
+    await loginPage.fillAndSubmit("not-an-email", "secret123");
     await expect(loginPage.emailInput).toHaveAttribute("aria-invalid", "true");
     await expect(loginPage.formAlerts).toHaveCount(1);
   });
@@ -44,9 +45,13 @@ test.describe("login page", () => {
     await expect(loginPage.passwordInput).toHaveAttribute("type", "password");
   });
 
-  test("navigates to signup page", async ({ loginPage }) => {
+  test("navigates to signup page at the first press, right from a field", async ({
+    loginPage,
+  }) => {
     await loginPage.open();
-    await loginPage.signupLink.click();
+    await loginPage.emailInput.click();
+    // As long as a person holds it: an error that comes meanwhile would move the link.
+    await loginPage.signupLink.click({ delay: 100 });
     await loginPage.page.waitForURL("**/ua/signup", { timeout: 15_000 });
   });
 
@@ -56,6 +61,43 @@ test.describe("login page", () => {
     await loginPage.page.waitForURL("**/ua/forgot-password", {
       timeout: 15_000,
     });
+  });
+});
+
+test.describe("the way back after signing in", () => {
+  test.skip(!isDemoSessionAvailable(), "Demo user session is unavailable");
+
+  test("a private page opens for the guest who was asked to sign in", async ({
+    loginPage,
+    page,
+  }) => {
+    await page.goto("/ua/profile/library?tab=favoriteModels");
+    await loginPage.expectLoaded();
+    await loginPage.fillAndSubmit(
+      demoCredentials.email,
+      demoCredentials.password,
+    );
+    await expect(page).toHaveURL(/\/ua\/profile\/library\?tab=favoriteModels$/);
+  });
+
+  test("the header leads back to the same list in the same language, and Back past the form", async ({
+    enLoginPage,
+    headerNav,
+    page,
+  }) => {
+    await page.goto("/en/designers");
+    await page.goto("/en/catalog?category=chairs");
+    await headerNav.openLink("Login");
+    await enLoginPage.expectLoaded();
+    await enLoginPage.fillAndSubmit(
+      demoCredentials.email,
+      demoCredentials.password,
+    );
+    await expect(page).toHaveURL(/\/en\/catalog\?category=chairs$/);
+    await headerNav.expectMember();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/en\/catalog\?category=chairs$/);
   });
 });
 
@@ -79,20 +121,24 @@ test.describe("signup page", () => {
   test("shows error for invalid username format", async ({ signupPage }) => {
     await signupPage.open();
     await signupPage.usernameInput.fill("AB");
-    await signupPage.usernameInput.blur();
+    await signupPage.submitButton.click();
     await expect(signupPage.usernameInput).toHaveAttribute(
       "aria-invalid",
       "true",
     );
-    await expect(signupPage.formAlerts).toHaveCount(1);
+    await expect(signupPage.formAlerts.first()).toHaveText(
+      "Username має містити 3–20 символів: малі латинські літери, цифри або підкреслення.",
+    );
   });
 
   test("shows error for invalid email format", async ({ signupPage }) => {
     await signupPage.open();
     await signupPage.emailInput.fill("bad-email");
-    await signupPage.emailInput.blur();
+    await signupPage.submitButton.click();
     await expect(signupPage.emailInput).toHaveAttribute("aria-invalid", "true");
-    await expect(signupPage.formAlerts).toHaveCount(1);
+    await expect(signupPage.formAlerts.nth(1)).toHaveText(
+      "Введіть коректний email.",
+    );
   });
 
   test("navigates to login page", async ({ signupPage }) => {
@@ -121,7 +167,7 @@ test.describe("forgot-password page", () => {
   }) => {
     await forgotPasswordPage.open();
     await forgotPasswordPage.emailInput.fill("not-valid");
-    await forgotPasswordPage.emailInput.blur();
+    await forgotPasswordPage.submitButton.click();
     await expect(forgotPasswordPage.emailInput).toHaveAttribute(
       "aria-invalid",
       "true",

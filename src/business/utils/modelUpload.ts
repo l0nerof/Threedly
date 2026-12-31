@@ -3,12 +3,14 @@ import {
   modelCoverImageMimeTypeExtensions,
   modelPreviewExtensions,
   modelUploadExtensions,
+  viewableModelExtensions,
 } from "@/src/business/constants/modelUpload";
 import type {
   ModelCoverImageExtension,
   ModelCoverImageMimeType,
   ModelPreviewExtension,
   ModelUploadExtension,
+  ViewableModelExtension,
 } from "@/src/business/types/modelUpload";
 
 type BuildStoragePathParams = {
@@ -57,6 +59,17 @@ export function getModelPreviewFileExtension(
   const extension = getModelUploadFileExtension(fileName);
 
   return extension && isModelPreviewExtension(extension) ? extension : null;
+}
+
+/** Null for a file that a browser cannot show in 3D. */
+export function getViewableModelExtension(
+  fileName: string,
+): ViewableModelExtension | null {
+  const extension = getModelUploadFileExtension(fileName);
+
+  return (
+    viewableModelExtensions.find((viewable) => viewable === extension) ?? null
+  );
 }
 
 export function getModelCoverImageExtension(
@@ -128,6 +141,15 @@ export function buildModelUploadSlug(titleEn: string, modelId: string): string {
     .slice(0, 60);
 
   return `${baseSlug || "model"}-${modelId.slice(0, 8)}`;
+}
+
+/** Null for a preview in the private bucket: it has no address to open. */
+export function resolveModelPreviewUrl(
+  previewModelPath: string | null | undefined,
+): string | null {
+  return previewModelPath && /^(\/|https?:\/\/)/.test(previewModelPath)
+    ? previewModelPath
+    : null;
 }
 
 export function resolveModelCoverImageUrl(coverImagePath: string): string {
