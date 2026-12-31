@@ -446,7 +446,7 @@ describe("manual publication editor", () => {
     ]);
     expect(mocks.upload).toHaveBeenCalledWith(
       expect.stringContaining(editorFixture.draftId),
-      file,
+      expect.objectContaining({ name: file.name, size: file.size }),
       expect.objectContaining({
         upsert: false,
         contentType: "application/octet-stream",

@@ -35,7 +35,7 @@ describe("authenticated publication transfer", () => {
     });
     expect(mocks.upload).toHaveBeenCalledWith(
       fixture.source.path,
-      request.file,
+      expect.objectContaining({ name: "Sofa.OBJ", size: 5 }),
       {
         upsert: false,
         contentType: "application/octet-stream",
@@ -50,6 +50,18 @@ describe("authenticated publication transfer", () => {
     expect(mocks.getUser).toHaveBeenCalledTimes(2);
     expect(mocks.remove).not.toHaveBeenCalled();
   });
+  it.each(["application/x-zip-compressed", "model/gltf-binary", ""])(
+    "sends a model as plain bytes even when its system calls it «%s»",
+    async (type) => {
+      const file = new File(["12345"], "Sofa.OBJ", { type });
+      await uploadPublicationAsset({ ...input(), file });
+
+      // The client goes by the type of the file itself, and the bucket takes one.
+      const [, sent] = mocks.upload.mock.calls[0];
+      expect(sent.type).toBe("application/octet-stream");
+      expect(await sent.text()).toBe("12345");
+    },
+  );
   it("rejects unsupported files before creating a client or reservation", async () => {
     expect(
       await uploadPublicationAsset({

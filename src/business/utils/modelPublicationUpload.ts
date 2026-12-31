@@ -96,8 +96,13 @@ export async function uploadPublicationAsset(
     )
       return { ok: false, error: "storage_unavailable" };
     controller.signal.throwIfAborted();
+    // The client sends a file under the type that its system gave it, not under
+    // `contentType`, and the bucket takes only the type of the manifest.
+    const file = new File([input.file], manifest.name, {
+      type: manifest.mimeType,
+    });
     const uploaded = await awaitPublicationRequest(
-      client.storage.from(asset.bucket).upload(asset.path, input.file, {
+      client.storage.from(asset.bucket).upload(asset.path, file, {
         upsert: false,
         contentType: manifest.mimeType,
         cacheControl: "0",
