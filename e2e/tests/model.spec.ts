@@ -10,7 +10,7 @@ test.describe("model page", () => {
     await modelPage.expectLoaded("Curved Studio Sofa");
     await expect(page).toHaveTitle(/^Curved Studio Sofa/);
     await modelPage.expectFact("Формат", "GLB");
-    await modelPage.expectFact("Полігони", "84 000");
+    await modelPage.expectFact("Полігони", "19 404");
     await expect(page.getByText("curved-studio-sofa.glb")).toBeVisible();
 
     await modelPage.breadcrumbs.getByRole("link", { name: "Дивани" }).click();

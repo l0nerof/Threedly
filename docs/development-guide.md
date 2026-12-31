@@ -66,6 +66,7 @@ How local mode works:
 - `.env.local` is not rewritten during local startup
 - Supabase Studio is available at `http://127.0.0.1:54323`; local API/Postgres use 54321/54322. Windows reserved the former 5532x range, so local ports were moved with user approval. Analytics uses 54328 because 54327 is also unavailable. Remote credentials are unchanged.
 - local demo user credentials are written to `.env.demo-user.local` and kept in sync with the local auth seed
+- `scripts/post-seed-demo-files.mjs` puts the GLB files of `public/demo` into the local Storage, so that a download of those models works. The demo has no FBX and 3ds Max files: a download of such a model says that its file is unavailable
 - `.env.remote.local` and `.env.supabase.local` are no longer part of the workflow
 - local browser/E2E checks are now authorized for final MVP QA. The wrapper supplies the administrative key in local mode; do not combine a local URL with a remote key
 - `npm run dev:remote` keeps using the server environment / `.env.local`; configure its administrative key manually only when preparing that environment, never by copying local credentials into production
@@ -73,8 +74,8 @@ How local mode works:
 Local DB command behavior:
 
 - `npm run db:start` starts the local Supabase stack and syncs the demo auth user
-- `npm run db:reset` removes local Supabase containers and data volumes, starts a fresh stack, reapplies migrations and SQL seeds, then runs the demo-user post-seed
-- `npm run db:seed` reapplies SQL seeds and demo-user post-seed against an already running local stack
+- `npm run db:reset` removes local Supabase containers and data volumes, starts a fresh stack, reapplies migrations and SQL seeds, then runs the post-seed of the demo user, the designers and the demo files
+- `npm run db:seed` reapplies SQL seeds and the same post-seed against an already running local stack
 - `npm run db:seed` should fail fast if local Supabase is not running instead of starting Docker automatically
 - `npm run db:types` regenerates `src/business/types/database.generated.ts` from the running local Supabase schema
 
