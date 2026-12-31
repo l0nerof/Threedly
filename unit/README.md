@@ -59,7 +59,7 @@ The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16
 
 Of the seventeen checks added then, these remain:
 
-- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, a few quick presses that are all kept, a reset that takes the search off with the filters, and unmount without a late navigation.
+- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, a few quick presses that are all kept, the same filters again that open nothing, a reset that takes the search off with the filters, and unmount without a late navigation.
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 
 `unit/mocks/url-filters.ts` works on jsdom's own address and stands in for Next's router. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The others covered the carousel and the mobile hook, which left with the old home page and the old sidebar in December 2026.
@@ -157,6 +157,7 @@ The real page, messages and query client; only routing, the catalog's two action
 
 - [x] A single picked group or category names the page
 - [x] Group chips keep the search and the other filters, leave the page number behind and mark what is picked
+- [x] A pressed chip narrows the list without a request for the page, and keeps a filter that was pressed a moment before
 - [x] Groups and categories without models are left out, unless the address picks them
 - [x] The filters drawer applies its picks together, opens with the applied ones and forgets the rest
 - [x] The drawer counts what the picks would leave, and still applies them when they cannot be counted
@@ -221,7 +222,7 @@ The real list, messages and query client; only routing, the two actions and the 
 
 - [x] The address sets the search, the groups, the plans, the order and the page, without plans that do not exist
 - [x] A card says how many models the designer has, in the right form of the noun, and leads to their page
-- [x] Group chips keep the rest of the address, and empty groups are left out
+- [x] Group chips keep the rest of the address, narrow the list without a request for the page, and empty groups are left out
 - [x] Applied filters go by their names, come off one by one or together, and leave a single group to its chip
 - [x] The drawer counts what the picks would leave and applies them together
 - [x] The search clears at once, and the usual order stays out of the address

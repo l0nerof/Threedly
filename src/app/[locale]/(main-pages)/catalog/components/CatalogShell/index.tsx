@@ -73,8 +73,9 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
     ),
   ];
 
+  const groupParams = (group: string | null) => ({ group, category: null });
   const hrefFor = (group: string | null) => {
-    const query = updateQuery(searchParams, { group, category: null });
+    const query = updateQuery(searchParams, groupParams(group));
 
     return query ? `/catalog?${query}` : "/catalog";
   };
@@ -149,6 +150,7 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
             .map(({ value }) => value)}
           isWhole={filters.groups.length + filters.categories.length === 0}
           hrefFor={hrefFor}
+          onPick={(group) => applyFilter(groupParams(group))}
         />
       )}
 

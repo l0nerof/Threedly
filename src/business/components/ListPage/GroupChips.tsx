@@ -13,6 +13,7 @@ type GroupChipProps = {
   children: ReactNode;
   href: string;
   isCurrent: boolean;
+  onPick: () => void;
   /** The ball's clay. */
   ball: string;
   /** The whole chip's look while it is the current one. */
@@ -23,6 +24,7 @@ function GroupChip({
   children,
   href,
   isCurrent,
+  onPick,
   ball,
   currentClassName,
 }: GroupChipProps) {
@@ -30,7 +32,12 @@ function GroupChip({
     <li className="shrink-0">
       <Link
         href={href}
-        scroll={false}
+        prefetch={false}
+        // The list asks for what it shows by itself, so the page stays.
+        onNavigate={(event) => {
+          event.preventDefault();
+          onPick();
+        }}
         aria-current={isCurrent ? "true" : undefined}
         className={cn(
           "bg-surface inset-shadow-puff hover:border-foreground/25 focus-visible:ring-ring/50 ease-spring flex h-12 items-center gap-2 rounded-full border pr-4.5 pl-2 font-semibold whitespace-nowrap shadow-xs transition-[scale,box-shadow,background-color,border-color,color] duration-300 outline-none hover:shadow-md focus-visible:ring-[3px] active:duration-100 active:ease-out motion-safe:active:scale-96",
@@ -68,6 +75,7 @@ type GroupChipsProps = {
   isWhole: boolean;
   /** Null for every group. */
   hrefFor: (group: string | null) => string;
+  onPick: (group: string | null) => void;
 };
 
 /** The category groups as links that narrow the list to one of them. */
@@ -76,6 +84,7 @@ export function GroupChips({
   current,
   isWhole,
   hrefFor,
+  onPick,
 }: GroupChipsProps) {
   const t = useTranslations("List");
   const listRef = useRef<HTMLUListElement>(null);
@@ -90,6 +99,7 @@ export function GroupChips({
         <GroupChip
           href={hrefFor(null)}
           isCurrent={isWhole}
+          onPick={() => onPick(null)}
           ball={FOUR_CLAYS}
           currentClassName="bg-foreground text-background"
         >
@@ -103,6 +113,7 @@ export function GroupChips({
               key={group.value}
               href={hrefFor(group.value)}
               isCurrent={current.includes(group.value)}
+              onPick={() => onPick(group.value)}
               ball={tone}
               currentClassName={tone}
             >

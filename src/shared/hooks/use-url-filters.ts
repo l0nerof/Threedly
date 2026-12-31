@@ -65,8 +65,12 @@ export function useUrlFilters(): UseUrlFiltersReturn {
     setSearchValue(urlSearch);
   }
 
-  const open = (query: string) =>
+  const open = (query: string) => {
+    // The same filters again would be an empty step for the Back button.
+    if (query === new URLSearchParams(window.location.search).toString())
+      return;
     window.history.pushState(null, "", query ? `?${query}` : pathname);
+  };
 
   const applyFilter = (updates: Record<string, string | null>) => {
     // `searchParams` lack what another press has changed a moment ago.

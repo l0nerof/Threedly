@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
+import type { NextRouter } from "next/router";
+import { type ReactNode, createElement, useSyncExternalStore } from "react";
 import { vi } from "vitest";
 
 type Router = ReturnType<typeof import("next/navigation").useRouter>;
@@ -43,6 +45,13 @@ export function resetUrlFiltersNavigation(search = "") {
   urlFiltersNavigation.replace.mockReset();
   urlFiltersNavigation.refresh.mockReset();
   urlFiltersNavigation.pushState.mockClear();
+}
+
+/** With it a pressed link asks for its page: `push` is called. */
+export function UrlFiltersRouter({ children }: { children: ReactNode }) {
+  // Outside of the app's bundle, a link looks for the router of the pages.
+  const value = { push: urlFiltersNavigation.push } as unknown as NextRouter;
+  return createElement(RouterContext.Provider, { value }, children);
 }
 
 export function createUrlFiltersNavigationMock() {

@@ -27,6 +27,7 @@ import {
   resetDatabase,
 } from "../mocks/database";
 import {
+  UrlFiltersRouter,
   urlFiltersNavigation as navigation,
   resetUrlFiltersNavigation,
 } from "../mocks/url-filters";
@@ -133,7 +134,9 @@ function renderCatalog(search = "", groups = categoryGroups) {
       }
     >
       <NextIntlClientProvider locale="en" messages={messages}>
-        <CatalogShell categoryGroups={groups} />
+        <UrlFiltersRouter>
+          <CatalogShell categoryGroups={groups} />
+        </UrlFiltersRouter>
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -207,6 +210,21 @@ describe("CatalogShell", () => {
         groupLinks().getByRole("link", { name }).getAttribute("href");
       expect(href("Decor")).toBe("/en/catalog?q=oak&plans=pro&group=decor");
       expect(href("All")).toBe("/en/catalog?q=oak&plans=pro");
+    });
+
+    it("narrow the list without a request for the page, and keep what was pressed before them", () => {
+      renderCatalog("q=oak&category=chairs&page=2");
+      // This filter is in the address, and the list has yet to follow it.
+      navigation.search = "q=oak&category=chairs&plans=pro";
+
+      fireEvent.click(groupLinks().getByRole("link", { name: "Decor" }));
+
+      expect(openedParams()).toEqual({
+        q: "oak",
+        plans: "pro",
+        group: "decor",
+      });
+      expect(navigation.push).not.toHaveBeenCalled();
     });
 
     it.each([
