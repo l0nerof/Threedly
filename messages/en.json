@@ -915,7 +915,8 @@
           "hint": "JPG, PNG or WebP, up to 5\u00a0MB"
         },
         "usernameHint": "3–20 characters: Latin letters, digits and underscores.",
-        "emailHint": "Only for signing in. Others can’t see it."
+        "emailHint": "Only for signing in. Others can’t see it.",
+        "preview": "How others see your profile"
       },
       "account": {
         "signOut": "Sign out"

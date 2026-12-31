@@ -1,3 +1,4 @@
+import BoundingBox from "@/src/business/components/BoundingBox";
 import Note from "@/src/business/components/Note";
 import { ownedModelsRequestSchema } from "@/src/business/schemas/modelManagement";
 import { mapCategoryGroupRowsToOptions } from "@/src/business/utils/categories";
@@ -96,7 +97,12 @@ export default async function ProfileUploadsPage({
 
   return (
     <section className="flex flex-col gap-8">
-      <ProfileHeader title={t("uploads.title")}>
+      <ProfileHeader
+        title={t("uploads.title")}
+        scene={
+          <BoundingBox className="absolute! inset-y-0 right-0 -z-10 w-3/5" />
+        }
+      >
         {models.canUpload && (
           <Button asChild>
             <Link href="/profile/uploads/new">

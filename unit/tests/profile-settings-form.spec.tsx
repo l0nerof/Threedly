@@ -112,6 +112,27 @@ describe("ProfileSettingsForm", () => {
     expect(mocks.refreshMock).toHaveBeenCalled();
   });
 
+  it("shows the profile as others will see it while it is being changed", async () => {
+    renderProfileSettingsForm();
+    const preview = screen.getByRole("region", {
+      name: "How others see your profile",
+    });
+    await screen.findByLabelText("Username");
+    expect(preview.textContent).toContain("@demo_studio");
+    expect(preview.textContent).toContain("Old profile bio");
+
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: " New_Studio " },
+    });
+    fireEvent.change(screen.getByLabelText("Bio"), {
+      target: { value: "I model lamps." },
+    });
+
+    expect(preview.textContent).toContain("@new_studio");
+    expect(preview.textContent).toContain("I model lamps.");
+    expect(preview.textContent).not.toContain("Old profile bio");
+  });
+
   it("offers to remove only a photo that is there, and hands the focus on after it", async () => {
     mocks.avatarPath = "https://threedly.local/photo.png";
     const { onRemoveAvatarAction } = renderProfileSettingsForm();

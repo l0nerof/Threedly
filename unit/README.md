@@ -276,6 +276,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] One switch stops all that moves by itself on the whole site, is remembered, and works for the visit where nothing can be stored
 - [x] Each drawing moves until it is stopped, rests off the screen, stands still under reduced motion and leaves nothing behind
 - [x] The rendered region goes after the pointer over the whole banner and back home, or around by itself while nobody leads it, and does not follow a finger that scrolls
+- [x] The playhead of the library's tracks goes after the pointer or by itself, does not follow a finger, and stands at the count of the open tab when nothing may move; the ruler is as long as the longest track, with as many numbers as fit
 - [x] The buckets go from the middle outwards and take the same time whatever their number, even after a long frame
 - [x] Models in a row stand around the middle without touching, and the camera takes all of them in a narrow frame too
 - [x] Arrays of cubes fill their slots with the farthest cube painted first, and the month's marks count what is used
@@ -386,6 +387,7 @@ Opened from the header, both behind the member's picture and in the menu that ph
 ## Profile Settings (`profile-settings-form.spec.tsx`)
 
 - [x] Saving public profile details invalidates cached designers data
+- [x] The profile is shown as others will see it while it is being typed
 - [x] Only a photo that is there can be removed, and the focus goes to the button that uploads another
 - [x] A server that cannot be reached is reported, for the texts and for the photo alike
 
@@ -557,7 +559,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
 | Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`               | `[x] Covered` |
 | Room of the home page       | `src/business/hooks/useLiveScene.ts` and `src/business/utils/scene`             | `hero-scene.spec.tsx`              | `[x] Covered` |
-| Living backgrounds          | `src/business/utils/{dots,cubes,hops,box}`, `LiveRegion` and `useMotion`        | `living-backgrounds.spec.tsx`      | `[x] Covered` |
+| Living backgrounds          | `src/business/utils/{dots,cubes,hops,box,tracks}`, `LiveRegion`, `useMotion`    | `living-backgrounds.spec.tsx`      | `[x] Covered` |
 | Layout of the scenes        | `src/business/utils/{scene,cubes,stage}` and `downloadMarks.ts`                 | `scene-layout.spec.ts`             | `[x] Covered` |
 | Preview in the search       | `src/business/components/SiteSearch/SearchPreview.tsx`                          | `search-preview.spec.tsx`          | `[x] Covered` |
 | Model files in the browser  | `src/business/utils/stage/readModelFile.ts`                                     | `read-model-file.spec.ts`          | `[x] Covered` |

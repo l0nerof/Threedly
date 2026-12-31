@@ -257,7 +257,7 @@ describe("profile library tabs", () => {
     renderTabs(createLibraryFixture());
     const active = screen.getByRole("tab", { name: "Downloaded 1" });
     active.focus();
-    await act(async () => fireEvent.keyDown(active, { key: "ArrowRight" }));
+    await act(async () => fireEvent.keyDown(active, { key: "ArrowDown" }));
     await act(async () =>
       fireEvent.keyDown(document.activeElement ?? active, { key: "Enter" }),
     );

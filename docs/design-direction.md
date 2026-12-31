@@ -23,6 +23,9 @@ What the owner asked for, and what every new page has to keep:
 | Pricing                 | A cube that hops over a timeline, the faster the bigger the plan      | Moves the playhead (`HopTrack`)                             |
 | Signing in and up       | A room that is being rendered, another one on each page               | Leads the rendered part                                     |
 | Profile                 | The month's downloads as cubes; the way to the library as a scene     | Lifts the cubes (`LimitCubes`), leads the rendered part     |
+| Library                 | A timeline with a key for each model or designer (`TrackSheet`)       | Leads the playhead                                          |
+| My models               | The box of the next model (`BoundingBox`)                             | Turns the box                                               |
+| Settings                | The dots of the designers' page behind the profile (`DotField`)       | Gathers the dots                                            |
 | Model editor            | The file that is being published, in 3D (`SourceStage`)               | Turns it, frames the cover                                  |
 | Missing page, a failure | The box of a model that is not there, whole or broken (`BoundingBox`) | Turns the box, and its broken edges get together near it    |
 
@@ -140,8 +143,9 @@ Tokens live in `src/app/[locale]/globals.css`.
 
 - The sections stand in a panel along the left edge from `lg`, and in a row that scrolls sideways below that.
 - The month's downloads are an array of cubes, the used ones lit. A plan with more than 100 a month gets the numbers alone. The other counts lead to the lists behind them.
-- The library shows the cards of the catalog and of the designers' list, and a designer opened from «Підписки» leads back there.
+- The tabs of the library are the tracks of a timeline: all three with their counts are on the screen on a phone too, and a longer track holds more. The library shows the cards of the catalog and of the designers' list, and a designer opened from «Підписки» leads back there.
 - «Мої моделі» lists drafts and models as rows of one kind (`UploadRow`): a picture, what it is, what to do with it. A published model leads to its page. What went wrong with a row is said under it. An account that cannot publish is told so, and is not asked for models.
+- The settings show the profile as others will see it, while it is being typed.
 - Messages that stay on the page are a `Note`: red for what failed, yellow for what to know, green for what is done. Toasts only report the result of a change.
 
 ## Model Editor

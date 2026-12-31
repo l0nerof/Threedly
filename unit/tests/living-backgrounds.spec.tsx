@@ -1,4 +1,5 @@
 import ua from "@/messages/ua.json";
+import TrackSheet from "@/src/app/[locale]/(main-pages)/profile/library/components/TrackSheet";
 import BoundingBox from "@/src/business/components/BoundingBox";
 import DotField from "@/src/business/components/DotField";
 import HopTrack from "@/src/business/components/HopTrack";
@@ -10,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
 import {
+  act,
   afterEach,
   beforeEach,
   cleanup,
@@ -35,15 +37,15 @@ afterEach(() => {
   browser.remove();
 });
 
-function show(ui: ReactNode) {
-  return render(
-    <ThemeProvider attribute="class" defaultTheme="light">
-      <NextIntlClientProvider locale="ua" messages={ua}>
-        {ui}
-      </NextIntlClientProvider>
-    </ThemeProvider>,
-  );
-}
+const onPage = (ui: ReactNode) => (
+  <ThemeProvider attribute="class" defaultTheme="light">
+    <NextIntlClientProvider locale="ua" messages={ua}>
+      {ui}
+    </NextIntlClientProvider>
+  </ThemeProvider>
+);
+
+const show = (ui: ReactNode) => render(onPage(ui));
 
 const button = (name: string) => screen.getByRole("button", { name });
 
@@ -94,6 +96,7 @@ describe.each<[string, ReactNode]>([
   ["dots of a node editor", <DotField key="dots" />],
   ["a cube that hops", <HopTrack key="hops" hops={3} />],
   ["the box of what is not there", <BoundingBox key="box" />],
+  ["the tracks of a library", <TrackSheet key="tracks">{null}</TrackSheet>],
   [
     "a region that is rendered",
     <RenderRegion key="region" scene="all" sizes="100vw" isRoaming />,
@@ -116,7 +119,9 @@ describe.each<[string, ReactNode]>([
     await browser.play(3);
     expect(browser.isDrawing()).toBe(true);
 
-    fireEvent.click(button("Зупинити рух фонів"));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Зупинити рух фонів" })[0],
+    );
     await browser.play(3);
 
     expect(browser.isDrawing()).toBe(false);
@@ -147,6 +152,92 @@ describe.each<[string, ReactNode]>([
     unmount();
 
     expect(browser.isDrawing()).toBe(false);
+  });
+});
+
+describe("the tracks of a library", () => {
+  /** Names of 200 px on the left, and 900 px for the keys. */
+  async function open(downloaded = 5) {
+    const tracks = (current: string) => (
+      <TrackSheet>
+        <div role="tablist">
+          {Object.entries({ downloaded, saved: 2 }).map(([name, count]) => (
+            <button
+              key={name}
+              role="tab"
+              aria-selected={name === current}
+              data-keys={count}
+            />
+          ))}
+        </div>
+      </TrackSheet>
+    );
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        return this.matches("[data-ruler]")
+          ? new DOMRect(300, 0, 900, 40)
+          : new DOMRect(100, 0, 1100, 172);
+      },
+    );
+    const { container, rerender } = show(tracks("downloaded"));
+    await browser.show(container);
+    await browser.play(0.1);
+    const playhead = container.querySelector<HTMLElement>("[data-head]")!;
+
+    return {
+      openSaved: () => act(async () => rerender(onPage(tracks("saved")))),
+      numbers: () =>
+        [...container.querySelectorAll("[data-ruler] > *")].map(
+          (number) => number.textContent,
+        ),
+      /** The number that the playhead shows, and how far to the right it is. */
+      at: () => [playhead.textContent, playhead.style.transform],
+      point: (type: string, init: PointerEventInit) =>
+        browser.point(screen.getAllByRole("tab")[0], type, init),
+    };
+  }
+
+  it("have a ruler as long as the longest of them", async () => {
+    const { numbers } = await open();
+    expect(numbers()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+    cleanup();
+
+    const { numbers: ofMany } = await open(240);
+    const [first, second, ...rest] = ofMany();
+    expect([first, second, rest.at(-1)]).toEqual(["10", "20", "240"]);
+  });
+
+  it("let the pointer lead the playhead, but not over their names", async () => {
+    const { at, point } = await open();
+
+    await point("pointermove", { clientX: 300 + 300, clientY: 60 });
+    await browser.play(2);
+    expect(at()).toEqual(["3", "translateX(500.0px)"]);
+    expect(browser.isDrawing()).toBe(false);
+
+    await point("pointermove", { clientX: 150, clientY: 60 });
+    await browser.play(0.8);
+    expect(at()[0]).toMatch(/^3[.,]6$/);
+  });
+
+  it("have nothing to do with a finger that scrolls the page", async () => {
+    const { at, point } = await open();
+
+    await point("pointermove", { clientX: 600, pointerType: "touch" });
+    await browser.play(1);
+
+    expect(at()[0]).toMatch(/^0[.,]8$/);
+  });
+
+  it("show how much the open tab has while nothing may move", async () => {
+    await browser.preferStill(true);
+    const { at, openSaved } = await open();
+    expect(at()).toEqual(["5", "translateX(700.0px)"]);
+
+    await openSaved();
+    await browser.play(0.1);
+
+    expect(at()).toEqual(["2", "translateX(400.0px)"]);
   });
 });
 

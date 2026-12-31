@@ -1,6 +1,9 @@
 "use client";
 
+import DotField from "@/src/business/components/DotField";
+import MotionButton from "@/src/business/components/MotionButton";
 import { ProfileAvatar } from "@/src/business/components/ProfileAvatar";
+import Username from "@/src/business/components/Username";
 import { AVATAR_FILE_TYPES } from "@/src/business/constants/profileConfig";
 import {
   PROFILE_UPDATED_EVENT,
@@ -147,8 +150,6 @@ function ProfileSettingsForm({
         return;
       }
 
-      // As the action saves it.
-      const nextUsername = username.trim().toLowerCase();
       setSavedUsername(nextUsername);
       setSavedBio(bio);
       announceProfileUpdate({ username: nextUsername });
@@ -223,23 +224,48 @@ function ProfileSettingsForm({
     }
   };
 
+  // As it will be saved.
+  const nextUsername = username.trim().toLowerCase();
   const isAvatarBusy = isUploadingAvatar || isRemovingAvatar;
   const AvatarIcon = isUploadingAvatar ? LoaderCircle : Camera;
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-surface grid gap-x-10 gap-y-8 rounded-2xl border p-5 sm:p-6 md:grid-cols-[12rem_minmax(0,1fr)]"
+      className="bg-surface overflow-hidden rounded-2xl border xl:grid xl:grid-cols-[22rem_minmax(0,1fr)]"
     >
-      <div className="flex flex-wrap items-center gap-4 sm:gap-5 md:flex-col md:flex-nowrap md:text-center">
-        <ProfileAvatar
-          alt={t("avatar.alt")}
-          avatarPath={avatarPath}
-          username={savedUsername}
-          className="size-20 rounded-xl sm:size-24 md:size-40"
-          sizes="(min-width: 768px) 176px, 96px"
-        />
-        <div className="flex flex-col items-start gap-1 md:items-center">
+      <DotField className="bg-stage flex flex-col gap-6 border-b p-5 sm:p-6 xl:border-r xl:border-b-0">
+        <MotionButton className="absolute top-3 right-3" />
+        <section
+          aria-labelledby="preview-title"
+          className="flex min-w-0 flex-col gap-5"
+        >
+          <h2 id="preview-title" className="pr-10 text-sm tracking-normal">
+            {t("preview")}
+          </h2>
+          <div className="flex items-center gap-4">
+            <ProfileAvatar
+              alt={t("avatar.alt")}
+              avatarPath={avatarPath}
+              username={nextUsername}
+              className="bg-surface size-20 rounded-xl sm:size-24"
+              sizes="96px"
+            />
+            {isLoadingProfile ? (
+              <Skeleton className="h-7 w-36" />
+            ) : (
+              <p className="min-w-0 text-xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-2xl">
+                <Username username={nextUsername} />
+              </p>
+            )}
+          </div>
+          {bio.trim() && (
+            <p className="text-muted-foreground max-w-prose text-pretty wrap-anywhere whitespace-pre-line">
+              {bio.trim()}
+            </p>
+          )}
+        </section>
+        <div className="mt-auto flex flex-col items-start gap-1">
           <Button
             ref={uploadButtonRef}
             type="button"
@@ -266,7 +292,7 @@ function ProfileSettingsForm({
               {t("avatar.remove")}
             </Button>
           )}
-          <p className="text-muted-foreground mt-1 text-sm text-balance">
+          <p className="text-muted-foreground mt-1 text-sm">
             {t("avatar.hint")}
           </p>
         </div>
@@ -278,9 +304,9 @@ function ProfileSettingsForm({
           className="hidden"
           onChange={handleAvatarUpload}
         />
-      </div>
+      </DotField>
 
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-6">
         {isLoadingProfile ? (
           <>
             <Skeleton className="h-24 w-full rounded-lg" />
