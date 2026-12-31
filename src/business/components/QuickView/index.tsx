@@ -5,7 +5,6 @@ import ModelDownload from "@/src/business/components/ModelDownload";
 import ModelMedia from "@/src/business/components/ModelMedia";
 import ModelSpecs from "@/src/business/components/ModelSpecs";
 import PlanBadge from "@/src/business/components/PlanBadge";
-import { PLAN_LABELS } from "@/src/business/constants/plans";
 import type { CatalogModel } from "@/src/business/types/catalog";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
 import { modelFacts } from "@/src/business/utils/modelFacts";
