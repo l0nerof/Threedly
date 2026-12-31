@@ -216,6 +216,108 @@ describe("the model's viewer", () => {
     expect(FakeModelStage.last.looks.at(-1)).toEqual(["clay", "clay", 1]);
   });
 
+  it("compares two looks on both sides of a line", async () => {
+    await open();
+    expect(screen.queryByRole("slider")).toBeNull();
+
+    press("Порівняти");
+    const line = screen.getByRole("slider", {
+      name: "Межа між двома виглядами",
+    });
+    expect(isPressed("Порівняти")).toBe("true");
+    expect(line.getAttribute("aria-valuenow")).toBe("50");
+    expect(FakeModelStage.last.looks.at(-1)).toEqual(["render", "wire", 0.5]);
+
+    // The wires are on the left now, so something else is on the right.
+    press("Каркас");
+    expect(FakeModelStage.last.looks.at(-1)).toEqual(["wire", "render", 0.5]);
+
+    press("Порівняти");
+    expect(screen.queryByRole("slider")).toBeNull();
+    expect(FakeModelStage.last.looks.at(-1)).toEqual(["wire", "wire", 1]);
+  });
+
+  it("moves the line with the keys, and never off the picture", async () => {
+    await open();
+    press("Порівняти");
+    const line = screen.getByRole("slider");
+    const after = (key: string) => {
+      fireEvent.keyDown(line, { key });
+      return Number(line.getAttribute("aria-valuenow"));
+    };
+
+    expect(after("ArrowRight")).toBe(54);
+    expect(after("ArrowUp")).toBe(58);
+    expect(after("ArrowLeft")).toBe(54);
+    expect(after("ArrowDown")).toBe(50);
+    expect(after("End")).toBe(96);
+    expect(after("ArrowRight")).toBe(96);
+    expect(after("Home")).toBe(4);
+    expect(after("ArrowLeft")).toBe(4);
+    // The page must not scroll meanwhile, but any other key is its own.
+    expect(fireEvent.keyDown(line, { key: "Home" })).toBe(false);
+    expect(fireEvent.keyDown(line, { key: "Tab" })).toBe(true);
+    expect(FakeModelStage.last.looks.at(-1)).toEqual(["render", "wire", 0.04]);
+  });
+
+  it("moves the line under the pointer that holds it", async () => {
+    await open();
+    press("Порівняти");
+    const line = screen.getByRole("slider");
+    const held = new Set<number>();
+    Object.assign(line, {
+      setPointerCapture: (id: number) => held.add(id),
+      hasPointerCapture: (id: number) => held.has(id),
+    });
+    vi.spyOn(line.parentElement!, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(100, 0, 800, 600),
+    );
+
+    await browser.point(line, "pointermove", { clientX: 300 });
+    expect(line.getAttribute("aria-valuenow")).toBe("50");
+
+    await browser.point(line, "pointerdown", { clientX: 500 });
+    await browser.point(line, "pointermove", { clientX: 300 });
+    expect(line.getAttribute("aria-valuenow")).toBe("25");
+    expect(line.style.left).toBe("25%");
+    // The model itself stays as it was.
+    expect(FakeModelStage.last.looks.at(-1)).toEqual(["render", "wire", 0.25]);
+  });
+
+  it("shows the model from the side of an axis, and turns the axes", async () => {
+    const { container } = await open();
+    press("Обертання");
+    const axis = (name: string) => {
+      const button = container.querySelector<HTMLElement>(
+        `button[data-axis="${name}"]`,
+      )!;
+      return button.style.transform;
+    };
+
+    press("Вигляд спереду");
+    await browser.play(3);
+    expect(FakeModelStage.last.view).toEqual({
+      azimuth: 0,
+      elevation: 0.04,
+      zoom: 1,
+    });
+    // X goes to the right, and Y comes to the viewer.
+    expect(axis("x")).toBe("translate(26.0px, 0.0px)");
+    expect(axis("y")).toBe("translate(0.0px, 1.0px)");
+
+    press("Вигляд збоку");
+    await browser.play(3);
+    expect(FakeModelStage.last.view.azimuth).toBeCloseTo(Math.PI / 2);
+
+    press("Вигляд згори");
+    await browser.play(3);
+    expect(FakeModelStage.last.view).toEqual({
+      azimuth: 0,
+      elevation: 1.45,
+      zoom: 1,
+    });
+  });
+
   it("tells the size of the model in centimetres", async () => {
     const { container } = await open();
     expect(screen.queryByText("253 см")).toBeNull();
