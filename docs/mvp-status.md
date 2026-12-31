@@ -119,7 +119,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 | Catalog               | Database queries, search, categories/groups, filters (the member's own plan at one press), sorting, pagination      |
 | Model details         | Real data, creator, file list and Download with server checks; main Chromium flow passed, demo models stand in 3D   |
 | Designers             | Directory, search/filters/sorting, public profile and creator models                                                |
-| Creator upload        | New editor with manual Save Draft / Publish, one source and cover; no autosave or 3D-preview input                  |
+| Creator upload        | Editor with manual Save Draft / Publish, the chosen file in 3D and a cover taken from it; no autosave               |
 | Publication drafts    | Private list, new/draftId, manual save/retry/publication and cleanup; actual Chromium flows, conflicts and recovery |
 | Model management      | Editing, archiving, republishing and deletion verified in an end-to-end local Chromium flow                         |
 | Favorites and follows | Toggles, the header list, the library and follows verified in Chromium; transport errors and other browsers remain  |
@@ -160,7 +160,7 @@ Implementation alone does not mean a flow has been verified in a browser or is a
 - `deletion_pending` preserves deletion intent until files are cleaned up; the model is hidden and cannot be edited or republished. The DB record is deleted only once Storage folders are empty. Download history and consumed quota remain. Unknown/foreign/legacy `demo/...` paths are not automatically deleted; those models remain pending for administrative review.
 - [x] Added read/write errors and retry for favorite/follow, cache and server-data refresh, and private-list cleanup after account changes. Late old-session responses are not applied to another account; returning to the same account rereads actual state. Local units passed; the full browser flow and cookies remain final QA items.
 - [x] The library groups downloaded models before pagination, shows full counts and 24-item pages in all three tabs. The URL preserves tab and page; switching tabs starts at the first page. Deleted/unpublished models are excluded without refunding historical quota. Client synchronization after favorite/follow and account changes was implemented in a separate subsequent stage.
-- One cover is agreed for beta. The public Preview buttons, disabled until the redesign, open a quick view of the model: in 3D where it has a preview file, with its cover where it has none. Preview files for the models that creators add are future work, because they need a database and Storage change.
+- One cover is agreed for beta. The public Preview buttons, disabled until the redesign, open a quick view of the model: in 3D where it has a preview file, with its cover where it has none. The editor shows a creator's own GLB, glTF, FBX or OBJ in 3D and can take the cover from it. Preview files for the public pages of those models are future work, because they need a database and Storage change.
 - The user declined changes to pricing/payment promises for a closed beta among friends. These texts and CTAs remain unchanged; payments stay outside beta.
 
 ### 4. Redesign My Models Upload — the Last Functional Task Before Beta

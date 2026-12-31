@@ -76,7 +76,7 @@ The repository's existing ESLint config does not exclude these generated directo
 
 Only set `THREEDLY_E2E_LOCAL_MUTATIONS=1` with the local Supabase stack, never with `dev:remote` or production. Without this opt-in, the scenarios that save/publish/delete are explicitly skipped. They use real browser login, server actions, Storage uploads, downloaded bytes and the seeded Pro account; no routes, SDKs, browser APIs, network or timers are mocked. Each authenticated publication scenario signs in again so it does not depend on another test's sign-out.
 
-Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository's PNG logo. Cleanup targets only the draft path/model created by that scenario. Publishing/downloading uses one real monthly quota unit; repeat downloads must not use another. Model deletion intentionally does not refund quota. Existing product bookkeeping/tombstones can remain after cleanup; tests do not reset the database or rewrite quota history. A failed cleanup is a test failure and requires inspection before retrying.
+Fixtures use fixed bilingual text, a small valid OBJ triangle, a demo model in GLB and the repository's PNG logo. Cleanup targets only the draft path/model created by that scenario. Publishing/downloading uses one real monthly quota unit; repeat downloads must not use another. Model deletion intentionally does not refund quota. Existing product bookkeeping/tombstones can remain after cleanup; tests do not reset the database or rewrite quota history. A failed cleanup is a test failure and requires inspection before retrying.
 
 ## Smoke (`smoke.spec.ts`)
 
@@ -279,6 +279,8 @@ Fixture teardown discovers owned private/public assets, removes bytes through St
 
 - [x] Guest editor access redirects to login
 - [x] An unsupported source file is refused with what fits, and cannot enable save/publication
+- [x] A chosen model stands in 3D (real WebGL) before it is sent, offers its name as the title and gives its own cover
+- [x] A saved file comes back from the storage into 3D when it is asked for
 - [x] Searchable category/group selection supports empty results, keyboard selection, Escape/focus and clearing
 - [x] Five-item readiness follows actual titles/category/files without requiring optional descriptions or saving
 - [x] Desktop/mobile text controls have computed padding and the preview return action is on the left

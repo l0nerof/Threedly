@@ -128,6 +128,10 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 ## Model Editor
 
 - A model goes to the catalog in four steps: the file, the details, the cover and the publication. They stand as pebbles on a groove and can go in any order. The editor has the page to itself, without the profile's sections.
+- A GLB, glTF, FBX or OBJ stands in 3D as soon as it is chosen, before anything is sent. The creator sees what is in it (size, triangles, materials), turns it upright when the file does not tell its upper axis, and is told which files it points to and does not carry. Other formats are published without it.
+- The model's file name offers a title, and the cover can be taken from the model itself. The camera's frame is the picture of the catalog's card with its clay rim, so it shows what the card will show. Its tools stand under it, because over it they would hide the foot of a tall model. Only the open step has a 3D stage.
+- A saved file is brought back into 3D when it is asked for, because it may weigh 50 MB. Until then a heap of clay lies in its place, and a file that cannot be shown leaves a stone with a question mark there.
+- In the dark theme the stage, the camera, the cover and the card beside them take one clay tone, picked by the file's name.
 - By every step stand the box that saves, the catalog's card as it will look, and what is still missing. Each missing thing leads to its field, on whatever step it is.
 - Nothing is saved by itself, and the editor says so. A saved draft opens at the first step that is not done yet. A check of the account that fails, as without a network, hides nothing that was typed or chosen.
 - A file can be dropped on its place or on the file that it replaces. One that does not fit is refused there, with what does. A file dropped anywhere else on the page does nothing.
@@ -150,4 +154,4 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 The redesign changes how pages look, not these decisions from `docs/mvp-status.md`:
 
 - Pricing and payment texts and CTAs stay unchanged.
-- One cover per model for the beta. Only the demo's models have a preview file for the 3D view: creators cannot add one until the database and Storage can keep it.
+- One cover per model for the beta. Only the demo's models have a preview file for the 3D view of the public pages: the editor shows a creator's model in 3D from the file itself, but the catalog cannot until the database and Storage can keep a preview.

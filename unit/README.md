@@ -59,10 +59,10 @@ The full suite passed **685/685 in 48 files** with Next.js/eslint-config-next 16
 
 Of the seventeen checks added then, these remain:
 
-- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, reset and unmount without a late navigation.
+- `use-url-filters.spec.ts`: typing/debounce, short input, external URL changes, unrelated URL parameters, paging, a few quick presses that are all kept, a reset that takes the search off with the filters, and unmount without a late navigation.
 - Existing catalog/designer specs: replacing only changed URL-backed draft fields and preserving other unapplied selections. Only the designers' filters still work this way: the catalog's drawer starts from the applied filters each time it opens.
 
-`unit/mocks/url-filters.ts` controls the Next routing boundary. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The others covered the carousel and the mobile hook, which left with the old home page and the old sidebar in December 2026.
+`unit/mocks/url-filters.ts` works on jsdom's own address and stands in for Next's router. These unit tests do not establish CSS geometry or animation fidelity; real app rendering belongs to the E2E/visual check. The others covered the carousel and the mobile hook, which left with the old home page and the old sidebar in December 2026.
 
 ## Publication Navigation Guard — 26 October 2026
 
@@ -109,10 +109,24 @@ Three new specs exercise 46 checks through the actual routes/editor, React Hook 
 - [x] An account without upload access is told how the access is given, with a way to the catalog and no useless retry.
 - [x] «Далі» and «Назад» move the focus to the title of the step, a missing item leads to its field, and a save that the details keep from going through opens them.
 - [x] A file dropped on its place is taken or refused with what fits, and one dropped beside it does not replace the page.
+- [x] A file reaches the storage as plain bytes, whatever the system calls its type.
 - [x] A declined question gives the focus back to its button, and a deleted draft hands it to the list.
 - [x] Unfinished list states/links, independent draft pagination and completed-publication exclusion in count/range.
 
 The SDK fixture controls responses; it is not a replacement for real-role SQL coverage or browser verification. HTTP cookies, real Storage bytes, file-picker behavior, sidebar/browser-history navigation, browser focus restoration and responsive layout remain for final QA. Page preview now has separate unit coverage above. The old upload form still has isolated component/action coverage but is no longer mounted by My Models. Existing E2E expectations for that form need updating during final QA.
+
+## The Editor in 3D (`read-model-file.spec.ts`, `title-from-file-name.spec.ts`, `model-publication-stage.spec.tsx`)
+
+The real loaders read real files: a demo model and small ones written in `unit/mocks/model-files.ts`. Only WebGL, the pictures that jsdom does not load and the storage are controlled.
+
+- [x] A GLB, glTF, FBX or OBJ is read in the browser: how many triangles and materials it has, its size when the file tells its units, and the files that it points to and does not hold
+- [x] The file's own lamps go out, old paint becomes new, a texture without its picture is dropped, and a shape without normals gets them
+- [x] A file that does not tell its upper axis can be put on its feet; one that does is not asked about
+- [x] The chosen file stands on the stage before anything is sent, another one takes its place, and it is still there after the first save
+- [x] A saved file is asked for only when it is wanted; a lost connection is not blamed on the file and can be tried again
+- [x] The cover taken from the model is a square picture, starts from where the camera was left and goes with the draft; the old one stays until then
+- [x] Without WebGL the camera leaves the way to an image, and a picture that did not come out can be taken again
+- [x] The name of the file is offered for each title that is still empty, unless it says nothing
 
 ## Publication Editor Backend (`model-publication-*.spec.ts`)
 
@@ -270,7 +284,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] A new look comes across from the left, or at once under reduced motion
 - [x] The rulers lie along the model, and their labels stay inside the stage
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
-- [x] It takes the colours of the theme, tells the size only of a model with units, and hands its stage to who needs a picture of it
+- [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
 
 `unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
@@ -517,60 +531,63 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 
 ## Coverage Map
 
-| Area                        | Source                                                                          | Spec                              | Status        |
-| --------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ------------- |
-| Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`             | `[x] Covered` |
-| Way back after signing in   | `src/business/utils/returnPath.ts` and the auth actions                         | `return-path.spec.ts`             | `[x] Covered` |
-| Session proxy               | `src/proxy.ts` and `src/business/utils/supabase/proxy.ts`                       | `session-proxy.spec.ts`           | `[x] Covered` |
-| Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`          | `[x] Covered` |
-| Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`         | `[x] Covered` |
-| Search                      | `src/business/utils/modelSearch.ts`                                             | `model-search.spec.ts`            | `[x] Covered` |
-| Search in the header        | `src/business/components/SiteSearch`                                            | `site-search.spec.tsx`            | `[x] Covered` |
-| Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`   | `[x] Covered` |
-| Category names              | `src/business/utils/categories.ts`                                              | `category-utils.spec.ts`          | `[x] Covered` |
-| Plural forms                | `src/business/utils/pluralForm.ts`                                              | `plural-form.spec.ts`             | `[x] Covered` |
-| Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                      | `[x] Covered` |
-| Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`        | `[x] Covered` |
-| Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`        | `[x] Covered` |
-| Designer's page             | `src/app/[locale]/(main-pages)/designers/[username]`                            | `designer-page.spec.tsx`          | `[x] Covered` |
-| Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`    | `[x] Covered` |
-| Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`              | `[x] Covered` |
-| Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`            | `[x] Covered` |
-| Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`           | `[x] Covered` |
-| Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
-| Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`             | `[x] Covered` |
-| 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`           | `[x] Covered` |
-| Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`             | `[x] Covered` |
-| Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
-| Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
-| Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |
-| Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`           | `[x] Covered` |
-| Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`      | `[x] Covered` |
-| Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                 | `[x] Covered` |
-| Account menu                | `src/business/components/Header/AccountMenu.tsx` and `AccountPanel.tsx`         | `account-menu.spec.tsx`           | `[x] Covered` |
-| Error pages                 | `src/app/[locale]/(main-pages)/error.tsx`, a model's and a designer's 404       | `error-page.spec.tsx`             | `[x] Covered` |
-| Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                  | `[x] Covered` |
-| Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`      | `[x] Covered` |
-| Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`          | `[x] Covered` |
-| Model upload helpers        | `src/business/utils/modelUpload.ts`                                             | `model-upload-utils.spec.ts`      | `[x] Covered` |
-| Model upload schema         | `src/business/schemas/modelUpload.ts`                                           | `model-upload-schema.spec.ts`     | `[x] Covered` |
-| Model upload action         | `src/app/[locale]/(main-pages)/profile/uploads/actions.ts`                      | `model-upload-action.spec.ts`     | `[x] Covered` |
-| Model management actions    | `src/app/[locale]/(main-pages)/profile/uploads/management-actions.ts`           | `model-management-action.spec.ts` | `[x] Covered` |
-| Model management boundaries | `src/business/schemas/modelManagement.ts` and `utils/modelManagement.ts`        | `model-management-utils.spec.ts`  | `[x] Covered` |
-| Model management UI         | `src/business/hooks/useModelManagement.ts` and uploads controls                 | `model-management-ui.spec.tsx`    | `[x] Covered` |
-| Profile uploads page        | `src/app/[locale]/(main-pages)/profile/uploads/page.tsx`                        | `profile-uploads.spec.tsx`        | `[x] Covered` |
-| Model download action       | `src/app/[locale]/(main-pages)/catalog/download-actions.ts`                     | `model-download-action.spec.ts`   | `[x] Covered` |
-| Model download UI           | `src/business/components/DownloadModelButton`                                   | `model-download-button.spec.tsx`  | `[x] Covered` |
-| Public model files          | `src/business/utils/supabase/modelFiles.ts` and the model page's `ModelFiles`   | `model-files.spec.tsx`            | `[x] Covered` |
-| Profile settings form       | `src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm` | `profile-settings-form.spec.tsx`  | `[x] Covered` |
-| Profile sidebar             | `src/app/[locale]/(main-pages)/profile/components/ProfileSidebar`               | `profile-sidebar.spec.tsx`        | `[x] Covered` |
-| Profile overview            | `src/app/[locale]/(main-pages)/profile/actions.ts` and `page.tsx`               | `profile-overview.spec.tsx`       | `[x] Covered` |
-| Profile library action      | `src/app/[locale]/(main-pages)/profile/library/actions.ts`                      | `profile-library-action.spec.ts`  | `[x] Covered` |
-| Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`        | `[x] Covered` |
-| Favorite/follow queries     | `src/business/queries/favorites.ts`                                             | `favorites-queries.spec.ts`       | `[x] Covered` |
-| Favorite/follow controls    | `src/business/hooks/useFavorites.ts` and shared buttons                         | `favorite-buttons.spec.tsx`       | `[x] Covered` |
-| Favorites in the header     | `src/business/components/Header/FavoritesMenu.tsx`                              | `favorites-menu.spec.tsx`         | `[x] Covered` |
-| Favorite session sync       | `src/business/hooks/useFavoritesSession.ts` and `QueryProvider`                 | `favorites-session.spec.tsx`      | `[x] Covered` |
+| Area                        | Source                                                                          | Spec                               | Status        |
+| --------------------------- | ------------------------------------------------------------------------------- | ---------------------------------- | ------------- |
+| Sign-in forms               | `src/app/[locale]/(auth)/components`                                            | `auth-forms.spec.tsx`              | `[x] Covered` |
+| Way back after signing in   | `src/business/utils/returnPath.ts` and the auth actions                         | `return-path.spec.ts`              | `[x] Covered` |
+| Session proxy               | `src/proxy.ts` and `src/business/utils/supabase/proxy.ts`                       | `session-proxy.spec.ts`            | `[x] Covered` |
+| Catalog UI shell            | `src/app/[locale]/(main-pages)/catalog/components/CatalogShell`                 | `catalog-shell.spec.tsx`           | `[x] Covered` |
+| Catalog data                | `src/app/[locale]/(main-pages)/catalog/actions.ts`                              | `catalog-actions.spec.ts`          | `[x] Covered` |
+| Search                      | `src/business/utils/modelSearch.ts`                                             | `model-search.spec.ts`             | `[x] Covered` |
+| Search in the header        | `src/business/components/SiteSearch`                                            | `site-search.spec.tsx`             | `[x] Covered` |
+| Catalog filters             | `src/business/utils/catalogFilters.ts`                                          | `catalog-filters-utils.spec.ts`    | `[x] Covered` |
+| Category names              | `src/business/utils/categories.ts`                                              | `category-utils.spec.ts`           | `[x] Covered` |
+| Plural forms                | `src/business/utils/pluralForm.ts`                                              | `plural-form.spec.ts`              | `[x] Covered` |
+| Class merging               | `src/shared/utils/cn.ts`                                                        | `cn.spec.ts`                       | `[x] Covered` |
+| Designers actions           | `src/app/[locale]/(main-pages)/designers/actions.ts`                            | `designers-action.spec.ts`         | `[x] Covered` |
+| Designers UI shell          | `src/app/[locale]/(main-pages)/designers/components/DesignersShell`             | `designers-shell.spec.tsx`         | `[x] Covered` |
+| Designer's page             | `src/app/[locale]/(main-pages)/designers/[username]`                            | `designer-page.spec.tsx`           | `[x] Covered` |
+| Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
+| Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`               | `[x] Covered` |
+| Living clay                 | `src/business/utils/clay` and the components that show it                       | `living-clay.spec.tsx`             | `[x] Covered` |
+| Clay physics and workshop   | `src/business/utils/clay/pebbles.ts` and `workshop.ts`                          | `clay-workshop.spec.ts`            | `[x] Covered` |
+| Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`             | `[x] Covered` |
+| Model files in the browser  | `src/business/utils/stage/readModelFile.ts`                                     | `read-model-file.spec.ts`          | `[x] Covered` |
+| Title from a file name      | `src/business/utils/titleFromFileName.ts`                                       | `title-from-file-name.spec.ts`     | `[x] Covered` |
+| Editor in 3D                | `src/business/hooks/usePublicationModel.ts` and the editor's stage and camera   | `model-publication-stage.spec.tsx` | `[x] Covered` |
+| Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`              | `[x] Covered` |
+| 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`            | `[x] Covered` |
+| Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`              | `[x] Covered` |
+| Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`             | `[x] Covered` |
+| Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`              | `[x] Covered` |
+| Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`               | `[x] Covered` |
+| Designer seed data          | `scripts/post-seed-designers.mjs`                                               | `designer-seed.spec.ts`            | `[x] Covered` |
+| Main pages layout           | `src/app/[locale]/(main-pages)/layout.tsx`                                      | `main-pages-layout.spec.tsx`       | `[x] Covered` |
+| Header and its mobile menu  | `src/business/components/Header`                                                | `header.spec.tsx`                  | `[x] Covered` |
+| Account menu                | `src/business/components/Header/AccountMenu.tsx` and `AccountPanel.tsx`         | `account-menu.spec.tsx`            | `[x] Covered` |
+| Error pages                 | `src/app/[locale]/(main-pages)/error.tsx`, a model's and a designer's 404       | `error-page.spec.tsx`              | `[x] Covered` |
+| Avatar initials             | `src/business/utils/avatar.ts`                                                  | `avatar.spec.ts`                   | `[x] Covered` |
+| Models pagination           | `src/business/components/ModelsPagination`                                      | `models-pagination.spec.tsx`       | `[x] Covered` |
+| Plan constants              | `src/business/constants/plans.ts`                                               | `plan-constants.spec.ts`           | `[x] Covered` |
+| Model upload helpers        | `src/business/utils/modelUpload.ts`                                             | `model-upload-utils.spec.ts`       | `[x] Covered` |
+| Model upload schema         | `src/business/schemas/modelUpload.ts`                                           | `model-upload-schema.spec.ts`      | `[x] Covered` |
+| Model upload action         | `src/app/[locale]/(main-pages)/profile/uploads/actions.ts`                      | `model-upload-action.spec.ts`      | `[x] Covered` |
+| Model management actions    | `src/app/[locale]/(main-pages)/profile/uploads/management-actions.ts`           | `model-management-action.spec.ts`  | `[x] Covered` |
+| Model management boundaries | `src/business/schemas/modelManagement.ts` and `utils/modelManagement.ts`        | `model-management-utils.spec.ts`   | `[x] Covered` |
+| Model management UI         | `src/business/hooks/useModelManagement.ts` and uploads controls                 | `model-management-ui.spec.tsx`     | `[x] Covered` |
+| Profile uploads page        | `src/app/[locale]/(main-pages)/profile/uploads/page.tsx`                        | `profile-uploads.spec.tsx`         | `[x] Covered` |
+| Model download action       | `src/app/[locale]/(main-pages)/catalog/download-actions.ts`                     | `model-download-action.spec.ts`    | `[x] Covered` |
+| Model download UI           | `src/business/components/DownloadModelButton`                                   | `model-download-button.spec.tsx`   | `[x] Covered` |
+| Public model files          | `src/business/utils/supabase/modelFiles.ts` and the model page's `ModelFiles`   | `model-files.spec.tsx`             | `[x] Covered` |
+| Profile settings form       | `src/app/[locale]/(main-pages)/profile/settings/components/ProfileSettingsForm` | `profile-settings-form.spec.tsx`   | `[x] Covered` |
+| Profile sidebar             | `src/app/[locale]/(main-pages)/profile/components/ProfileSidebar`               | `profile-sidebar.spec.tsx`         | `[x] Covered` |
+| Profile overview            | `src/app/[locale]/(main-pages)/profile/actions.ts` and `page.tsx`               | `profile-overview.spec.tsx`        | `[x] Covered` |
+| Profile library action      | `src/app/[locale]/(main-pages)/profile/library/actions.ts`                      | `profile-library-action.spec.ts`   | `[x] Covered` |
+| Profile library UI/page     | `src/app/[locale]/(main-pages)/profile/library`                                 | `profile-library.spec.tsx`         | `[x] Covered` |
+| Favorite/follow queries     | `src/business/queries/favorites.ts`                                             | `favorites-queries.spec.ts`        | `[x] Covered` |
+| Favorite/follow controls    | `src/business/hooks/useFavorites.ts` and shared buttons                         | `favorite-buttons.spec.tsx`        | `[x] Covered` |
+| Favorites in the header     | `src/business/components/Header/FavoritesMenu.tsx`                              | `favorites-menu.spec.tsx`          | `[x] Covered` |
+| Favorite session sync       | `src/business/hooks/useFavoritesSession.ts` and `QueryProvider`                 | `favorites-session.spec.tsx`       | `[x] Covered` |
 
 ## Known Gaps
 
