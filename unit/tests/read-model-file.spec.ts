@@ -1,5 +1,4 @@
 import type { ViewableModelExtension } from "@/src/business/types/modelUpload";
-import { measureModel } from "@/src/business/utils/stage/measureModel";
 import {
   ModelFileError,
   type ReadModel,
@@ -21,8 +20,7 @@ const read = (file: File) =>
   readModelFile(file, file.name.split(".").at(-1) as ViewableModelExtension);
 
 /** Centimetres, across, deep and high. */
-function sizeOf({ object }: ReadModel) {
-  const { width, depth, height } = measureModel(object);
+function sizeOf({ size: { width, depth, height } }: ReadModel) {
   return [width, depth, height].map((side) => Math.round(side * 100));
 }
 

@@ -3,17 +3,13 @@ import ModelViewer from "@/src/business/components/ModelViewer";
 import Note from "@/src/business/components/Note";
 import type { PublicationModel } from "@/src/business/hooks/usePublicationModel";
 import { intlLocale } from "@/src/business/utils/intlLocale";
-import {
-  type ModelSize,
-  measureModel,
-} from "@/src/business/utils/stage/measureModel";
 import type { ReadModel } from "@/src/business/utils/stage/readModelFile";
 import { Button } from "@/src/shared/components/Button";
 import { Segments } from "@/src/shared/components/Segments";
 import { cn } from "@/src/shared/utils/cn";
 import { Rotate3d } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 const PLACE =
   "bg-stage relative h-80 overflow-hidden rounded-xl border sm:h-112";
@@ -56,10 +52,9 @@ function SourceFacts({
 }) {
   const t = useTranslations("Profile.uploads.editor.stage");
   const locale = useLocale();
-  const size = useMemo(() => measureModel(model.object), [model.object]);
   const number = (value: number) => value.toLocaleString(intlLocale(locale));
-  const centimetres = (side: keyof ModelSize) =>
-    number(Math.round(size[side] * 100));
+  const centimetres = (side: keyof ReadModel["size"]) =>
+    number(Math.round(model.size[side] * 100));
   const facts = [
     { name: t("triangles"), value: number(model.triangles) },
     { name: t("materials"), value: number(model.materials) },
