@@ -103,7 +103,7 @@ Fixtures use fixed bilingual text, a small valid OBJ triangle and the repository
 - [x] At 375 and 320 px nothing is wider than the screen in either language
 - [x] A member sees their own plan marked and a link to add a model (demo user session)
 
-The room needs WebGL, which the test browser draws without a graphics card, so a picture of it takes a while. The page without WebGL is covered by the unit tests.
+The room needs WebGL, which the test browser draws without a graphics card. The scenes spare work there (`hasGraphicsCard`), so the look they have with a card is a matter for a check in a real browser. The page without WebGL is covered by the unit tests.
 
 ## Auth (`auth.spec.ts`)
 

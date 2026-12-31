@@ -31,12 +31,12 @@ void main() {
 export class SelectionOutline {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly mask = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
+  private readonly mask: THREE.WebGLRenderTarget;
   private readonly material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
-      mask: { value: this.mask.texture },
+      mask: { value: null as THREE.Texture | null },
       color: { value: new THREE.Color() },
       pixel: { value: new THREE.Vector2() },
       width: { value: 1 },
@@ -47,8 +47,13 @@ export class SelectionOutline {
   });
   private readonly quad = new FullScreenQuad(this.material);
 
-  constructor(renderer: THREE.WebGLRenderer) {
+  /** `isFrugal`: for a processor that does the work of a graphics card. */
+  constructor(renderer: THREE.WebGLRenderer, isFrugal = false) {
     this.renderer = renderer;
+    this.mask = new THREE.WebGLRenderTarget(1, 1, {
+      samples: isFrugal ? 0 : 4,
+    });
+    this.material.uniforms.mask.value = this.mask.texture;
   }
 
   /** `silhouette`: the model in plain white. `width` is in CSS px. */
@@ -73,7 +78,12 @@ export class SelectionOutline {
     material.uniforms.pixel.value.set(1 / size.x, 1 / size.y);
     material.uniforms.width.value = width * renderer.getPixelRatio();
     renderer.autoClear = false;
+    // Every pixel of it looks around: only where the line can be.
+    const { min, max } = this.reach(silhouette, camera, width);
+    renderer.setScissor(min.x, min.y, max.x - min.x, max.y - min.y);
+    renderer.setScissorTest(true);
     this.quad.render(renderer);
+    renderer.setScissorTest(false);
     renderer.autoClear = true;
   }
 
@@ -81,5 +91,23 @@ export class SelectionOutline {
     this.mask.dispose();
     this.material.dispose();
     this.quad.dispose();
+  }
+
+  /** Where on the canvas the line may be, in CSS px from the bottom left. */
+  private reach(object: THREE.Object3D, camera: THREE.Camera, width: number) {
+    const { min, max } = new THREE.Box3().setFromObject(object);
+    const canvas = this.renderer.getSize(new THREE.Vector2());
+    const reach = new THREE.Box2();
+    for (const x of [min.x, max.x])
+      for (const y of [min.y, max.y])
+        for (const z of [min.z, max.z]) {
+          const seen = new THREE.Vector3(x, y, z).project(camera);
+          reach.expandByPoint(
+            new THREE.Vector2(seen.x + 1, seen.y + 1)
+              .multiplyScalar(0.5)
+              .multiply(canvas),
+          );
+        }
+    return reach.expandByScalar(width + 1);
   }
 }

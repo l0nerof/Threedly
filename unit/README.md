@@ -268,7 +268,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The call to publish leads guests to signup and creators to the editor, and tells everybody without access how it is given
 - [x] There are no empty sections in a new marketplace, nor when the database does not answer
 
-## Living Scenes (`hero-scene.spec.tsx`, `living-backgrounds.spec.tsx`, `scene-layout.spec.ts`)
+## Living Scenes (`hero-scene.spec.tsx`, `living-backgrounds.spec.tsx`, `scene-layout.spec.ts`, `frame-loop.spec.ts`)
 
 - [x] The room of the home page comes in wires, is rendered in buckets and then shows a piece, unless the visitor was faster to pick one
 - [x] Its buttons have their place from the start, so that nothing below jumps, and work once the room is there
@@ -278,6 +278,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The room gives its place back to the picture when the browser takes WebGL away
 - [x] One switch stops all that moves by itself on the whole site, is remembered, and works for the visit where nothing can be stored
 - [x] Each drawing moves until it is stopped, rests off the screen, stands still under reduced motion and leaves nothing behind
+- [x] After a slow frame a drawing leaves the page as much time for itself, but no more than a second
 - [x] The rendered region goes after the pointer over the whole banner and back home, or around by itself while nobody leads it, and does not follow a finger that scrolls
 - [x] The playhead of the library's tracks goes after the pointer or by itself, does not follow a finger, and stands at the count of the open tab when nothing may move; the ruler is as long as the longest track, with as many numbers as fit
 - [x] The buckets go from the middle outwards and take the same time whatever their number, even after a long frame
@@ -287,7 +288,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 
 `unit/mocks/live-browser.ts` supplies the observers, frames, animations and sizes that jsdom lacks and moves time by hand. `unit/mocks/scene-stage.ts` stands in for the room's WebGL. How a scene looks is a matter for a check in the browser.
 
-## Models in 3D (`model-stage.spec.ts`, `add-wires.spec.ts`, `model-viewer.spec.tsx`)
+## Models in 3D (`model-stage.spec.ts`, `add-wires.spec.ts`, `model-viewer.spec.tsx`, `no-graphics-card.spec.ts`)
 
 - [x] A file is asked for once however many places show it, again after a failure, and the sixteen shown last are kept
 - [x] The viewer's stage comes smoothly where it is sent and no further than it may, turns under a drag and by itself, goes back the short way and rests when nothing is left to move
@@ -297,6 +298,7 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] The viewer keeps the cover until the model comes, and says so when the file, WebGL or its context is not there
 - [x] It compares two looks on both sides of a line, which moves with the pointer or the arrow keys, and looks along an axis when its end is pressed
 - [x] It takes the colours of the theme, and tells the size in centimetres, only of a model with units
+- [x] Without a graphics card the stages spare work and pixels, and a room takes a new look at once; the browser is asked about the card once
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
 
 `unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
@@ -569,6 +571,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Designer's page             | `src/app/[locale]/(main-pages)/designers/[username]`                            | `designer-page.spec.tsx`           | `[x] Covered` |
 | Featured models copy        | `messages/ua.json`                                                              | `featured-models-copy.spec.ts`     | `[x] Covered` |
 | Home page                   | `src/business/components/Hero` and the other sections of the home page          | `home-page.spec.tsx`               | `[x] Covered` |
+| Frames of the live scenes   | `src/business/utils/frameLoop.ts`                                               | `frame-loop.spec.ts`               | `[x] Covered` |
 | Room of the home page       | `src/business/hooks/useLiveScene.ts` and `src/business/utils/scene`             | `hero-scene.spec.tsx`              | `[x] Covered` |
 | Living backgrounds          | `src/business/utils/{dots,cubes,hops,box,tracks}`, `LiveRegion`, `useMotion`    | `living-backgrounds.spec.tsx`      | `[x] Covered` |
 | Layout of the scenes        | `src/business/utils/{scene,cubes,stage}` and `downloadMarks.ts`                 | `scene-layout.spec.ts`             | `[x] Covered` |
@@ -577,6 +580,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Title from a file name      | `src/business/utils/titleFromFileName.ts`                                       | `title-from-file-name.spec.ts`     | `[x] Covered` |
 | Editor in 3D                | `src/business/hooks/usePublicationModel.ts` and the editor's stage and camera   | `model-publication-stage.spec.tsx` | `[x] Covered` |
 | Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`              | `[x] Covered` |
+| 3D without a graphics card  | `src/business/utils/stage/graphics.ts`                                          | `no-graphics-card.spec.ts`         | `[x] Covered` |
 | Wireframe of a model        | `src/business/utils/stage/addWires.ts`                                          | `add-wires.spec.ts`                | `[x] Covered` |
 | 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`            | `[x] Covered` |
 | Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`              | `[x] Covered` |

@@ -22,6 +22,8 @@ export class FakeSceneStage {
   static isSupported = true;
 
   readonly canvas: HTMLCanvasElement;
+  readonly isFrugal: boolean;
+  readonly ratios: number[] = [];
   readonly models = new Map<string, string>();
   readonly places = new Map<string, ScenePlace>();
   /** What was drawn: the look, and the one that it takes the place of. */
@@ -33,9 +35,10 @@ export class FakeSceneStage {
   frame?: SceneFrame;
   isDisposed = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, isFrugal = false) {
     if (!FakeSceneStage.isSupported) throw new Error("No WebGL");
     this.canvas = canvas;
+    this.isFrugal = isFrugal;
     FakeSceneStage.made.push(this);
   }
 
@@ -76,7 +79,8 @@ export class FakeSceneStage {
     this.colors = colors;
   }
 
-  resize(_w: number, _h: number, _ratio: number, frame: SceneFrame) {
+  resize(_w: number, _h: number, ratio: number, frame: SceneFrame) {
+    this.ratios.push(ratio);
     this.frame = frame;
   }
 

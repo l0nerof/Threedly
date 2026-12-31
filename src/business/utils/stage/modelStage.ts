@@ -33,6 +33,8 @@ const MIN_ELEVATION = 0.04;
 const MAX_ELEVATION = 1.45;
 
 const FOV = 26;
+/** How much of the canvas the model takes. */
+const FILL = 0.72;
 
 export const clampView = ({
   azimuth,
@@ -46,6 +48,7 @@ export const clampView = ({
 
 /** A model under studio light and a camera that orbits it. Draws on demand. */
 export class ModelStage {
+  private readonly isFrugal: boolean;
   private readonly studio: Studio;
   private readonly camera = new THREE.PerspectiveCamera(FOV);
   private readonly painter: ShadowPainter;
@@ -53,7 +56,6 @@ export class ModelStage {
   private model: DressedModel | null = null;
   private box = new THREE.Box3();
   private readonly aim = { target: new THREE.Vector3(), distance: 1 };
-  private readonly fill: number;
   private readonly canvasSize = { width: 1, height: 1 };
   private view = HOME_VIEW;
   private left: StageLook = "render";
@@ -61,13 +63,13 @@ export class ModelStage {
   private divider = 1;
 
   /**
-   * `fill`: how much of the canvas the model takes, 0–1. Throws where there is
-   * no WebGL.
+   * `isFrugal`: for a processor that does the work of a graphics card. Throws
+   * where there is no WebGL.
    */
-  constructor(canvas: HTMLCanvasElement, fill = 0.72) {
-    this.fill = fill;
-    this.studio = new Studio(canvas);
-    this.painter = new ShadowPainter(this.studio.renderer);
+  constructor(canvas: HTMLCanvasElement, isFrugal = false) {
+    this.isFrugal = isFrugal;
+    this.studio = new Studio(canvas, isFrugal);
+    this.painter = new ShadowPainter(this.studio.renderer, isFrugal);
     this.studio.scene.add(this.floorShadow.plane);
   }
 
@@ -191,12 +193,18 @@ export class ModelStage {
     const { grid, renderer } = this.studio;
     const before = { ...this.canvasSize, ratio: renderer.getPixelRatio() };
     const hadGrid = grid.visible;
+    const height = Math.round(width / aspect);
     grid.visible = false;
-    this.resize(width, Math.round(width / aspect), 1);
+    // Rough edges come out smooth in a picture that was drawn twice as big.
+    this.resize(width, height, this.isFrugal ? 2 : 1);
     this.draw("render");
     // The canvas has to be read before it is drawn on again.
+    const paper = document.createElement("canvas");
+    paper.width = width;
+    paper.height = height;
+    paper.getContext("2d")?.drawImage(renderer.domElement, 0, 0, width, height);
     const blob = new Promise<Blob | null>((resolve) =>
-      renderer.domElement.toBlob(resolve, "image/webp", 0.9),
+      paper.toBlob(resolve, "image/webp", 0.9),
     );
     grid.visible = hadGrid;
     this.resize(before.width, before.height, before.ratio);
@@ -257,9 +265,7 @@ export class ModelStage {
         )
         .addScaledVector(up, ((seen.max.y + seen.min.y) / 2) * halfHeight);
       distance *=
-        Math.max(seen.max.x - seen.min.x, seen.max.y - seen.min.y) /
-        2 /
-        this.fill;
+        Math.max(seen.max.x - seen.min.x, seen.max.y - seen.min.y) / 2 / FILL;
     }
     this.aim.distance = distance;
     this.look(this.view);

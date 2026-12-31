@@ -150,6 +150,7 @@ The Supabase environment values are used by:
 - `src/business/utils/scene` shows several: `LiveScene` is a room whose pieces are picked and moved (`useLiveScene`), rendered bucket by bucket, and `LiveRegion` leads the rendered part of a picture from `public/scenes` (`RenderRegion`).
 - `src/business/utils/{dots,cubes,hops,box}` draw on a flat canvas. A drawing is a class that takes its element, has `setPlaying` and `destroy`, and comes to a component through `useLiveDrawing`.
 - All of them wait for `frameLoop`: it asks for frames only on the screen and only while something changes. Their colours come from the tokens of the theme, and `useMotion` says whether they may move by themselves.
+- Without a graphics card the page stands still while the processor draws in 3D. The live classes ask `hasGraphicsCard` and hand `isFrugal` to their stage, which then spares what costs the most, and after a slow frame `frameLoop` leaves the page as much time as the frame took. A stage spares nothing by itself: the scripts that take the pictures run without a card too.
 - `three` and its loaders come through `import()` when a scene is about to be shown, never with the page.
 - A browser gives a page only a few WebGL contexts. The cards share one canvas, and the model editor keeps a stage only for the step that is open.
 

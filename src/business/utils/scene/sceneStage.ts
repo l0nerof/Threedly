@@ -99,12 +99,15 @@ export class SceneStage {
   private frame: SceneFrame = { left: 0, top: 0, width: 1, height: 1 };
   private colors: StageColors | null = null;
 
-  /** Throws where there is no WebGL. */
-  constructor(canvas: HTMLCanvasElement) {
-    this.studio = new Studio(canvas);
+  /**
+   * `isFrugal`: for a processor that does the work of a graphics card. Throws
+   * where there is no WebGL.
+   */
+  constructor(canvas: HTMLCanvasElement, isFrugal = false) {
+    this.studio = new Studio(canvas, isFrugal);
     const { renderer } = this.studio;
-    this.painter = new ShadowPainter(renderer);
-    this.outline = new SelectionOutline(renderer);
+    this.painter = new ShadowPainter(renderer, isFrugal);
+    this.outline = new SelectionOutline(renderer, isFrugal);
     this.buckets = new BucketPass(renderer);
     this.studio.setGrid(0.5, 9);
     this.studio.grid.visible = true;

@@ -1,5 +1,6 @@
 import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
 import type { Object3D } from "three";
+import { hasGraphicsCard, pixelRatioFor } from "./graphics";
 import type { StageColors, StageLook } from "./looks";
 import {
   HOME_VIEW,
@@ -58,7 +59,7 @@ export class LiveStage {
   constructor(host: HTMLElement, options: LiveStageOptions) {
     this.host = host;
     this.options = options;
-    this.stage = new ModelStage(this.canvas);
+    this.stage = new ModelStage(this.canvas, !hasGraphicsCard());
     this.canvas.className = "size-full";
     this.canvas.addEventListener("webglcontextlost", options.onLost);
     host.append(this.canvas);
@@ -187,7 +188,7 @@ export class LiveStage {
     this.stage.resize(
       clientWidth,
       clientHeight,
-      Math.min(window.devicePixelRatio, 2),
+      pixelRatioFor(clientWidth, clientHeight),
     );
     this.draw();
   };

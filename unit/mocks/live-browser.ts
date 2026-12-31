@@ -12,9 +12,10 @@ export type FakeAnimation = {
 
 /**
  * What living scenes need from a browser and jsdom lacks. Nothing is on the
- * screen until `show()`, and time stands until `play()`.
+ * screen until `show()`, and time stands until `play()`. Without a card the
+ * browser says that WebGL would be slow.
  */
-export function installLiveBrowser({ isStill = false } = {}) {
+export function installLiveBrowser({ isStill = false, hasCard = true } = {}) {
   const box = { width: 800, height: 600 };
   const animations: FakeAnimation[] = [];
   const frames = new Map<number, FrameRequestCallback>();
@@ -93,7 +94,13 @@ export function installLiveBrowser({ isStill = false } = {}) {
     removeListener: () => {},
   }));
 
-  const sizes = [
+  const spies = [
+    vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockImplementation(((kind: string, options?: WebGLContextAttributes) =>
+        kind === "webgl2" && (hasCard || !options?.failIfMajorPerformanceCaveat)
+          ? { getExtension: () => null }
+          : null) as never),
     vi
       .spyOn(Element.prototype, "clientWidth", "get")
       .mockImplementation(() => box.width),
@@ -154,14 +161,14 @@ export function installLiveBrowser({ isStill = false } = {}) {
       shownAreas.delete(area);
       return report(area, false);
     },
-    /** Lets time go by, frame by frame. */
-    play: (seconds: number) =>
+    /** Lets time go by, frame by frame, each of which takes `frame` ms. */
+    play: (seconds: number, frame = FRAME) =>
       act(async () => {
-        for (let left = seconds * 1000; left > 0; left -= FRAME) {
-          now += FRAME;
+        for (let left = seconds * 1000; left > 0; left -= frame) {
+          now += frame;
           const due = [...frames.values()];
           frames.clear();
-          for (const frame of due) frame(now);
+          for (const draw of due) draw(now);
         }
       }),
     /** Every element gets this size. */
@@ -194,7 +201,7 @@ export function installLiveBrowser({ isStill = false } = {}) {
       }),
     remove: () => {
       vi.unstubAllGlobals();
-      for (const size of sizes) size.mockRestore();
+      for (const spy of spies) spy.mockRestore();
       for (const name of ["animate", "setPointerCapture"])
         Reflect.deleteProperty(Element.prototype, name);
     },

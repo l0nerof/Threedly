@@ -25,12 +25,15 @@ export class Studio {
   readonly grid = createGrid();
   readonly materials = new LookMaterials();
 
-  /** Throws where there is no WebGL. */
-  constructor(canvas: HTMLCanvasElement) {
+  /**
+   * `isFrugal`: for a processor that does the work of a graphics card. Throws
+   * where there is no WebGL.
+   */
+  constructor(canvas: HTMLCanvasElement, isFrugal = false) {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: !isFrugal,
       // Buckets mark there where they have been.
       stencil: true,
     });
@@ -44,7 +47,7 @@ export class Studio {
     const reflections = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = reflections.fromScene(
       softboxes.scene,
-      0.03,
+      isFrugal ? 0 : 0.03,
     ).texture;
     reflections.dispose();
     softboxes.dispose();

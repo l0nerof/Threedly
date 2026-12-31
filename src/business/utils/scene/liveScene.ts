@@ -1,4 +1,8 @@
 import { type FrameLoop, startFrameLoop } from "@/src/business/utils/frameLoop";
+import {
+  hasGraphicsCard,
+  pixelRatioFor,
+} from "@/src/business/utils/stage/graphics";
 import type { StageColors, StageLook } from "@/src/business/utils/stage/looks";
 import type { Object3D } from "three";
 import { BucketRun } from "./buckets";
@@ -26,8 +30,6 @@ const SWAY: Orbit = { azimuth: 0.11, elevation: 0.022 };
 const LEAN: Orbit = { azimuth: 0.05, elevation: 0.025 };
 /** A press that moves less than this (px) is a click. */
 const CLICK = 6;
-/** Pixels to draw at most: a big screen gets less than its full sharpness. */
-const MAX_PIXELS = 3_600_000;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
@@ -71,6 +73,7 @@ export class LiveScene {
   private readonly host: HTMLElement;
   private readonly options: LiveSceneOptions;
   private readonly canvas = document.createElement("canvas");
+  private readonly isFrugal = !hasGraphicsCard();
   private readonly stage: SceneStage;
   private readonly loop: FrameLoop;
   private readonly resizeObserver: ResizeObserver;
@@ -96,7 +99,7 @@ export class LiveScene {
   constructor(host: HTMLElement, options: LiveSceneOptions) {
     this.host = host;
     this.options = options;
-    this.stage = new SceneStage(this.canvas);
+    this.stage = new SceneStage(this.canvas, this.isFrugal);
     this.canvas.className = "size-full";
     this.canvas.addEventListener("webglcontextlost", options.onLost);
     host.append(this.canvas);
@@ -145,19 +148,23 @@ export class LiveScene {
     this.loop.wake();
   }
 
-  /** The new look is rendered bucket by bucket over the one on show. */
+  /**
+   * The new look is rendered bucket by bucket over the one on show. That draws
+   * the room twice, so a processor takes the new one on at once.
+   */
   setLook(look: StageLook) {
     if (look === this.look) return;
     const { offsetWidth, offsetHeight } = this.options.frame;
-    this.buckets = this.options.isCalm
-      ? null
-      : {
-          before: this.look,
-          run: new BucketRun(
-            Math.max(Math.round(offsetWidth / BUCKET), 4),
-            Math.max(Math.round(offsetHeight / BUCKET), 3),
-          ),
-        };
+    this.buckets =
+      this.options.isCalm || this.isFrugal
+        ? null
+        : {
+            before: this.look,
+            run: new BucketRun(
+              Math.max(Math.round(offsetWidth / BUCKET), 4),
+              Math.max(Math.round(offsetHeight / BUCKET), 3),
+            ),
+          };
     this.look = look;
     this.loop.wake();
     if (!this.buckets) this.options.onRendered();
@@ -223,11 +230,7 @@ export class LiveScene {
     this.stage.resize(
       clientWidth,
       clientHeight,
-      Math.min(
-        window.devicePixelRatio,
-        2,
-        Math.sqrt(MAX_PIXELS / (clientWidth * clientHeight)),
-      ),
+      pixelRatioFor(clientWidth, clientHeight),
       {
         left: frame.left - host.left,
         top: frame.top - host.top,
