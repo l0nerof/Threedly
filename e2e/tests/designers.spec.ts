@@ -33,7 +33,7 @@ test.describe("designers", () => {
     await designersPage.searchInput.fill("kovalchuk");
     await expect(designersPage.cards).toHaveCount(1);
 
-    await designersPage.cards.getByRole("link").click();
+    await designersPage.cards.getByRole("heading").getByRole("link").click();
     await designerProfilePage.expectLoaded("oksana_kovalchuk");
 
     await page
