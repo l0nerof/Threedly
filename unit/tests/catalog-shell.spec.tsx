@@ -430,6 +430,19 @@ describe("CatalogShell", () => {
       expect(pushedParams()).toEqual({ plans: "pro,free", formats: "glb" });
     });
 
+    it("is the free models alone on the Free plan", async () => {
+      signIn("free");
+      renderCatalog("plans=pro");
+      fireEvent.click(
+        await screen.findByRole("checkbox", {
+          name: "Included in my Free plan",
+          checked: false,
+        }),
+      );
+
+      expect(pushedParams()).toEqual({ plans: "free" });
+    });
+
     it("is not asked about on the plan that opens everything", async () => {
       signIn("max");
       renderCatalog();
