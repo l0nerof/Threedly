@@ -6,36 +6,36 @@ import Image from "next/image";
 
 /** Where the nodes stand on the canvas, in shares of it. */
 const DESIGNERS = [
-  { className: "top-[52%] left-[6%] md:top-[14%] md:left-[38%]" },
-  { className: "max-md:hidden md:top-[46%] md:left-[45%]" },
-  { className: "max-md:hidden md:top-[74%] md:left-[36%]" },
+  { className: "top-[52%] left-[6%] md:top-[10%] md:left-[36%]" },
+  { className: "max-md:hidden md:top-[42%] md:left-[46%]" },
+  { className: "max-md:hidden md:top-[74%] md:left-[34%]" },
 ];
 const COVERS = [
-  { designer: 0, cover: 0, className: "top-[34%] left-[66%] md:top-[8%]" },
+  { designer: 0, cover: 0, className: "top-[34%] left-[66%] md:top-[4%]" },
   {
     designer: 0,
     cover: 1,
-    className: "top-[60%] left-[74%] md:top-[14%] md:left-[86%]",
+    className: "top-[60%] left-[74%] md:top-[26%] md:left-[80%]",
   },
   {
     designer: 1,
     cover: 0,
-    className: "max-md:hidden md:top-[40%] md:left-[73%]",
+    className: "max-md:hidden md:top-[38%] md:left-[69%]",
   },
   {
     designer: 1,
     cover: 1,
-    className: "max-md:hidden md:top-[50%] md:left-[91%]",
+    className: "max-md:hidden md:top-[8%] md:left-[91%]",
   },
   {
     designer: 2,
     cover: 0,
-    className: "max-md:hidden md:top-[70%] md:left-[62%]",
+    className: "max-md:hidden md:top-[72%] md:left-[57%]",
   },
   {
     designer: 2,
     cover: 1,
-    className: "max-md:hidden md:top-[72%] md:left-[81%]",
+    className: "max-md:hidden md:top-[62%] md:left-[78%]",
   },
 ];
 

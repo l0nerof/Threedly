@@ -1,4 +1,4 @@
-import { ModelDropArt } from "@/src/business/components/ClayArt";
+import BoundingBox from "@/src/business/components/BoundingBox";
 import { modelUploadExtensions } from "@/src/business/constants/modelUpload";
 import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicationEditor";
 import type { PublicationSteps } from "@/src/business/hooks/usePublicationSteps";
@@ -44,7 +44,7 @@ function FileStep({ editor, steps }: FileStepProps) {
               art={
                 <span
                   aria-hidden
-                  className="bg-tone-blue rounded-blob inset-shadow-puff grid size-14 place-items-center text-sm font-extrabold uppercase"
+                  className="bg-stage text-muted-foreground grid size-12 place-items-center rounded-lg border font-mono text-xs uppercase"
                 >
                   {source.extension}
                 </span>
@@ -72,7 +72,9 @@ function FileStep({ editor, steps }: FileStepProps) {
             </ChosenFile>
           ) : (
             <DropWell
-              art={<ModelDropArt />}
+              art={
+                <BoundingBox className="absolute! inset-x-0 top-0 -z-10 h-60 sm:h-68" />
+              }
               hint={t("sourceHint")}
               isOver={isOver}
               title={t("sourceDrop")}

@@ -1,4 +1,4 @@
-import { CoverDropArt } from "@/src/business/components/ClayArt";
+import RenderRegion from "@/src/business/components/RenderRegion";
 import { modelCoverImageMimeTypeExtensions } from "@/src/business/constants/modelUpload";
 import type { PublicationCover } from "@/src/business/hooks/usePublicationCover";
 import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicationEditor";
@@ -41,7 +41,7 @@ function CoverStep({ cover, editor, steps }: CoverStepProps) {
           file ? (
             <>
               {cover.src && (
-                <div className="bg-muted inset-shadow-pressed relative aspect-4/3 max-h-112 w-full overflow-hidden rounded-3xl">
+                <div className="bg-stage relative aspect-4/3 max-h-112 w-full overflow-hidden rounded-xl border">
                   <CoverPicture
                     src={cover.src}
                     alt={t("coverAlt")}
@@ -79,7 +79,15 @@ function CoverStep({ cover, editor, steps }: CoverStepProps) {
             </>
           ) : (
             <DropWell
-              art={<CoverDropArt />}
+              art={
+                <RenderRegion
+                  scene="lounge"
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  regionClassName="h-3/5 w-2/5"
+                  isRoaming
+                  className="absolute inset-x-0 top-0 -z-10 h-56 sm:h-64"
+                />
+              }
               hint={t("coverHint")}
               isOver={isOver}
               title={t("coverDrop")}

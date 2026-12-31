@@ -4,6 +4,8 @@ type Point = { x: number; y: number };
 
 /** How fast the region comes where it is sent. */
 const FOLLOW = 7;
+/** How far it goes from its place by itself: shares of the picture. */
+const ROAM = { x: 0.34, y: 0.05 };
 
 type LiveRegionParts = {
   root: HTMLElement;
@@ -69,8 +71,8 @@ export class LiveRegion {
     if (isRoaming) {
       this.time += dt;
       this.goal = {
-        x: this.options.rest.x + Math.sin(this.time * 0.3) * 0.34,
-        y: this.options.rest.y + Math.sin(this.time * 0.47) * 0.12,
+        x: this.options.rest.x + Math.sin(this.time * 0.3) * ROAM.x,
+        y: this.options.rest.y + Math.sin(this.time * 0.47) * ROAM.y,
       };
     }
     const pace = this.options.isCalm ? 1 : 1 - Math.exp(-FOLLOW * dt);

@@ -19,10 +19,10 @@ function StuckPanel({ editor, lifecycle, onConfirm }: StuckPanelProps) {
   return (
     <section
       aria-labelledby="stuck-draft"
-      className="bg-surface inset-shadow-puff flex flex-col gap-6 rounded-4xl border p-5 shadow-sm sm:p-7"
+      className="flex flex-col gap-5 p-4 sm:p-6"
     >
-      <div className="flex flex-col gap-2">
-        <h2 id="stuck-draft" className="text-2xl sm:text-3xl">
+      <div className="flex flex-col gap-1.5">
+        <h2 id="stuck-draft" className="text-xl sm:text-2xl">
           {t(`stuck.${lifecycle}.title`)}
         </h2>
         <p className="text-muted-foreground max-w-prose text-pretty">

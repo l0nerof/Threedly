@@ -1,4 +1,4 @@
-import { PublishedArt } from "@/src/business/components/ClayArt";
+import RenderRegion from "@/src/business/components/RenderRegion";
 import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicationEditor";
 import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
@@ -11,12 +11,20 @@ type PublishedPanelProps = {
   onConfirm: (intent: EditorConfirmation) => void;
 };
 
+/** The whole scene is rendered: nothing is left to do. */
 function PublishedPanel({ editor, onConfirm }: PublishedPanelProps) {
   const t = useTranslations("Profile.uploads.editor");
 
   return (
-    <div className="bg-surface inset-shadow-puff flex flex-col items-center gap-6 rounded-4xl border px-5 py-12 text-center shadow-sm">
-      <PublishedArt />
+    <div className="bg-surface flex flex-col items-center gap-6 overflow-hidden rounded-2xl border px-5 pb-12 text-center">
+      <div className="bg-stage relative -mx-5 h-64 self-stretch border-b sm:h-80">
+        <RenderRegion
+          scene="lounge"
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          regionClassName="inset-4 h-auto w-auto"
+          className="absolute inset-0"
+        />
+      </div>
       <p role="status" className="max-w-md text-lg text-balance">
         {t("publishedDescription")}
       </p>

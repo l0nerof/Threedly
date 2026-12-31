@@ -4,7 +4,7 @@ import type { CategoryGroupOption } from "@/src/business/types/category";
 import { formatFileSize } from "@/src/business/utils/formatFileSize";
 import { publicationSource } from "@/src/business/utils/modelPublicationEditor";
 import { Button } from "@/src/shared/components/Button";
-import { ArrowRight, LoaderCircle, Rocket } from "lucide-react";
+import { ArrowRight, LoaderCircle, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import EditorMessages, { type EditorConfirmation } from "./EditorMessages";
 import StepPanel from "./StepPanel";
@@ -32,7 +32,7 @@ function PublishStep({
     .find(({ id }) => id === metadata.categoryId);
   const missing = readiness.items.filter((item) => !item.isComplete);
   const isPublishing = editor.pending === "publish";
-  const Icon = isPublishing ? LoaderCircle : Rocket;
+  const Icon = isPublishing ? LoaderCircle : Upload;
 
   const summary = [
     { label: labels("titleUa"), value: metadata.titleUa.trim() },
@@ -53,14 +53,14 @@ function PublishStep({
       title={t("steps.publish")}
       intro={t("publishIntro")}
     >
-      <dl className="bg-surface-elevated divide-y overflow-hidden rounded-3xl border">
+      <dl className="bg-surface-elevated divide-y rounded-xl border">
         {summary.map(({ label, value }) => (
           <div
             key={label}
-            className="grid grid-cols-[minmax(6.5rem,0.4fr)_minmax(0,1fr)] gap-3 px-4 py-3.5"
+            className="grid grid-cols-[minmax(6.5rem,0.4fr)_minmax(0,1fr)] gap-3 px-4 py-3"
           >
             <dt className="text-muted-foreground text-sm leading-6">{label}</dt>
-            <dd className="font-semibold wrap-anywhere">
+            <dd className="font-medium wrap-anywhere">
               {value || (
                 <span className="text-muted-foreground font-normal">
                   {t("notYet")}
@@ -77,14 +77,15 @@ function PublishStep({
           <ul className="contents">
             {missing.map(({ key }) => (
               <li key={key}>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => steps.goToField(key)}
-                  className="bg-tone-yellow text-foreground inset-shadow-puff ease-spring focus-visible:ring-ring/50 flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-[scale] duration-300 outline-none focus-visible:ring-[3px] motion-safe:active:scale-96"
                 >
                   {t(`readiness.items.${key}`)}
-                  <ArrowRight aria-hidden className="size-4" />
-                </button>
+                  <ArrowRight aria-hidden />
+                </Button>
               </li>
             ))}
           </ul>

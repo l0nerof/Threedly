@@ -14,8 +14,8 @@ function EditorHeader({ ref, title }: EditorHeaderProps) {
   const t = useTranslations("Profile.uploads.editor");
 
   return (
-    <header className="flex flex-col items-start gap-2">
-      <Button asChild variant="ghost" className="font-semibold">
+    <header className="flex flex-col items-start gap-1">
+      <Button asChild variant="ghost" size="sm" className="-ml-3">
         <Link href="/profile/uploads">
           <ArrowLeft aria-hidden />
           {t("back")}
@@ -24,7 +24,7 @@ function EditorHeader({ ref, title }: EditorHeaderProps) {
       <h1
         ref={ref}
         tabIndex={-1}
-        className="text-4xl text-balance outline-none sm:text-5xl"
+        className="text-3xl text-balance outline-none sm:text-4xl"
       >
         {title}
       </h1>

@@ -13,8 +13,6 @@ import PublicationPreview from "../PublicationPreview";
 import CoverPicture from "./CoverPicture";
 import EditorMessages, { type EditorConfirmation } from "./EditorMessages";
 
-const PAPER = "bg-surface inset-shadow-puff rounded-4xl border shadow-xs";
-
 type SaveBoxProps = {
   editor: PublicationEditorHandle;
   onConfirm: (intent: EditorConfirmation) => void;
@@ -36,7 +34,7 @@ function SaveBox({ editor, onConfirm, steps }: SaveBoxProps) {
   return (
     <section
       aria-label={t("lifecycle.draft")}
-      className={cn(PAPER, "flex flex-col gap-3 p-5")}
+      className="flex flex-col gap-3 p-4 sm:p-5"
     >
       {steps.current !== "publish" && (
         <EditorMessages editor={editor} onConfirm={onConfirm} />
@@ -45,7 +43,7 @@ function SaveBox({ editor, onConfirm, steps }: SaveBoxProps) {
         ref={stateRef}
         role="status"
         tabIndex={-1}
-        className="flex items-center gap-2.5 text-sm font-semibold outline-none"
+        className="flex items-center gap-2.5 text-sm font-medium outline-none"
       >
         {pending ? (
           <LoaderCircle
@@ -56,8 +54,8 @@ function SaveBox({ editor, onConfirm, steps }: SaveBoxProps) {
           <span
             aria-hidden
             className={cn(
-              "size-2.5 shrink-0 rounded-full",
-              dirty ? "bg-primary" : saved ? "bg-chart-4" : "bg-foreground/25",
+              "size-2 shrink-0 rounded-full",
+              dirty ? "bg-primary" : saved ? "bg-axis-y" : "bg-foreground/25",
             )}
           />
         )}
@@ -110,7 +108,7 @@ function CardPreview({
 
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="text-muted-foreground px-1 text-sm font-medium">
+      <figcaption className="text-muted-foreground text-sm">
         {t("card.caption")}
       </figcaption>
       <ModelCardShell
@@ -150,13 +148,10 @@ function Readiness({
   const { completed, items, metadataValid, total } = editor.readiness;
 
   return (
-    <section
-      aria-label={t("title")}
-      className={cn(PAPER, "flex flex-col gap-3 p-5")}
-    >
+    <section aria-label={t("title")} className="flex flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl">{t("title")}</h2>
-        <p role="status" className="text-muted-foreground text-sm">
+        <h2 className="text-base">{t("title")}</h2>
+        <p role="status" className="text-muted-foreground font-mono text-xs">
           {t("progress", { complete: completed, total })}
         </p>
       </div>
@@ -164,7 +159,7 @@ function Readiness({
         aria-label={t("title")}
         value={completed}
         max={total}
-        className="bg-muted inset-shadow-pressed [&::-moz-progress-bar]:bg-chart-4 [&::-webkit-progress-value]:bg-chart-4 h-2.5 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full"
+        className="bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-value]:bg-primary h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:transition-[width]"
       />
       <ul className="-mx-2 -mb-2 flex flex-col">
         {items.map(({ key, isComplete }) => (
@@ -174,20 +169,20 @@ function Readiness({
               aria-label={`${t(`items.${key}`)}, ${t(isComplete ? "complete" : "missing")}`}
               onClick={() => steps.goToField(key)}
               className={cn(
-                "hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-2 text-left font-medium transition-colors outline-none focus-visible:ring-[3px]",
+                "hover:bg-muted focus-visible:ring-ring/50 flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors outline-none focus-visible:ring-[3px] pointer-coarse:min-h-11",
                 isComplete && "text-muted-foreground",
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  "text-foreground grid size-6.5 shrink-0 place-items-center rounded-full",
+                  "text-foreground grid size-5 shrink-0 place-items-center rounded-md border",
                   isComplete
-                    ? "bg-tone-green"
-                    : "border-foreground/25 border-2",
+                    ? "bg-tone-green border-transparent"
+                    : "border-foreground/25",
                 )}
               >
-                {isComplete && <Check className="size-4" strokeWidth={3} />}
+                {isComplete && <Check className="size-3.5" />}
               </span>
               {t(`items.${key}`)}
             </button>
@@ -219,15 +214,17 @@ function EditorAside({
   const isDraft = editor.lifecycle === "draft";
 
   return (
-    <div className="grid gap-6 md:max-lg:grid-cols-2 lg:sticky lg:top-24">
-      {isDraft && (
-        <SaveBox editor={editor} onConfirm={onConfirm} steps={steps} />
-      )}
-      <div className="flex flex-col gap-3 md:max-lg:row-span-2">
-        <CardPreview cover={cover} editor={editor} />
-        <PublicationPreview editor={editor} ownerId={ownerId} />
+    <div className="border-t lg:border-t-0 lg:border-l">
+      <div className="divide-y lg:sticky lg:top-14">
+        {isDraft && (
+          <SaveBox editor={editor} onConfirm={onConfirm} steps={steps} />
+        )}
+        {isDraft && <Readiness editor={editor} steps={steps} />}
+        <div className="flex flex-col gap-3 p-4 *:max-w-80 sm:p-5">
+          <CardPreview cover={cover} editor={editor} />
+          <PublicationPreview editor={editor} ownerId={ownerId} />
+        </div>
       </div>
-      {isDraft && <Readiness editor={editor} steps={steps} />}
     </div>
   );
 }

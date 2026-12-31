@@ -5,10 +5,8 @@ import { type DragEvent, type ReactNode, useId, useState } from "react";
 import { flushSync } from "react-dom";
 
 /** What a file hangs over: the well, or the file that it would replace. */
-const OVER =
-  "bg-tone-red dark:bg-tone-red/40 outline-primary motion-safe:scale-101";
 const DROP_AREA =
-  "ease-spring outline-3 -outline-offset-10 outline-transparent outline-dashed transition-[scale,background-color,outline-color] duration-400 motion-reduce:transition-none";
+  "outline-2 -outline-offset-2 outline-transparent transition-[outline-color,background-color] duration-200 data-over:outline-primary";
 
 type FileDropProps = {
   accept: string;
@@ -115,7 +113,7 @@ type DropWellProps = {
   touchTitle: string;
 };
 
-/** The empty place for a file. */
+/** The empty place for a file. The art fills its upper part. */
 export function DropWell({
   art,
   button,
@@ -130,13 +128,14 @@ export function DropWell({
     <div
       data-over={isOver || undefined}
       className={cn(
-        "group/drop bg-muted inset-shadow-pressed flex flex-col items-center gap-2 rounded-3xl px-5 pt-8 pb-9 text-center",
+        "group/drop bg-stage relative isolate flex flex-col items-center gap-1.5 overflow-hidden rounded-xl border px-5 pt-60 pb-8 text-center sm:pt-68",
         DROP_AREA,
-        isOver && OVER,
       )}
+      data-box-track
+      data-region-track
     >
       {art}
-      <p className="mt-3 text-2xl leading-tight font-extrabold tracking-tight text-balance sm:text-3xl">
+      <p className="text-xl leading-tight font-semibold tracking-tight text-balance sm:text-2xl">
         <span className="pointer-coarse:hidden">
           {isOver ? t("dropHere") : title}
         </span>
@@ -171,17 +170,16 @@ export function ChosenFile({
 
   return (
     <div
+      data-over={isOver || undefined}
       className={cn(
-        "bg-surface-elevated flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border p-3",
+        "bg-surface-elevated flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border p-3",
         DROP_AREA,
-        "-outline-offset-4",
-        isOver && OVER,
       )}
     >
       {art}
       <div className="min-w-32 flex-1 px-1 sm:min-w-44">
-        <p className="font-semibold wrap-anywhere">{file.name}</p>
-        <p className="text-muted-foreground text-sm">
+        <p className="font-medium wrap-anywhere">{file.name}</p>
+        <p className="text-muted-foreground font-mono text-xs">
           {formatFileSize(file.size, locale)}
           {isUnsaved && ` · ${t("localFile")}`}
         </p>

@@ -116,14 +116,14 @@ function EditorContents(props: PublicationEditorProps) {
           () => editor.run("save"),
           () => steps.open("details"),
         )}
-        className="flex flex-col gap-5"
+        className="bg-surface rounded-2xl border"
       >
         {lifecycle === "draft" && (
           <EditorSteps readiness={readiness} steps={steps} />
         )}
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
           {lifecycle === "draft" ? (
-            <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-w-0 flex-col">
               <FileStep editor={editor} steps={steps} />
               <DetailsStep
                 categoryGroups={props.categoryGroups}

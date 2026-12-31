@@ -165,7 +165,10 @@ describe("the model's page", () => {
     );
 
     expect(facts()).toEqual({ Category: "Sofas", Downloads: "1,234" });
-    expect(screen.queryByRole("link")).toBeNull();
+    // Only the way back is left: to the catalog and to the category.
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      ["Catalog", "Sofas"],
+    );
     expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
   });
 
@@ -196,12 +199,7 @@ describe("the model's page", () => {
   });
 
   it("leads back to the catalog and to the model's category", () => {
-    show(
-      <ModelBreadcrumbs
-        category={{ name: "Sofas", slug: "sofas" }}
-        title="Cloud Sofa"
-      />,
-    );
+    show(<ModelBreadcrumbs category={{ name: "Sofas", slug: "sofas" }} />);
 
     const crumbs = within(
       screen.getByRole("navigation", { name: "You are here" }),
@@ -214,9 +212,6 @@ describe("the model's page", () => {
       ["Catalog", "/en/catalog"],
       ["Sofas", "/en/catalog?category=sofas"],
     ]);
-    expect(crumbs.getByText("Cloud Sofa").getAttribute("aria-current")).toBe(
-      "page",
-    );
   });
 
   describe("related models", () => {

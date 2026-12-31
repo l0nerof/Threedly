@@ -305,7 +305,7 @@ function AccessField({ editor, id }: FieldProps) {
             {modelUploadMinimumPlanOptions.map((plan) => (
               <label
                 key={plan}
-                className="bg-surface inset-shadow-puff ease-spring has-focus-visible:ring-ring/50 has-checked:bg-foreground has-checked:text-background has-checked:inset-shadow-pressed flex cursor-pointer flex-col gap-1 rounded-3xl border px-4 py-3.5 shadow-xs transition-[scale,background-color,color] duration-400 has-checked:shadow-none has-focus-visible:ring-[3px] has-disabled:cursor-not-allowed has-disabled:opacity-60 motion-safe:active:scale-98 motion-reduce:transition-none"
+                className="bg-surface-elevated has-focus-visible:ring-ring/50 has-checked:border-primary has-checked:bg-primary/8 hover:border-foreground/25 flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 transition-colors has-focus-visible:ring-[3px] has-disabled:cursor-not-allowed has-disabled:opacity-60"
               >
                 <input
                   type="radio"
@@ -316,10 +316,8 @@ function AccessField({ editor, id }: FieldProps) {
                   onBlur={field.onBlur}
                   className="sr-only"
                 />
-                <span className="text-xl leading-tight font-extrabold">
-                  {labels(plan)}
-                </span>
-                <span className="text-sm opacity-80">{t(plan)}</span>
+                <span className="text-base font-semibold">{labels(plan)}</span>
+                <span className="text-muted-foreground text-sm">{t(plan)}</span>
               </label>
             ))}
           </div>

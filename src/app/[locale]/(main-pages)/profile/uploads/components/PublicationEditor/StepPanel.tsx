@@ -10,7 +10,7 @@ type StepPanelProps = {
   children: ReactNode;
 };
 
-/** A step's own paper. The closed ones stay on the page with their fields. */
+/** An open step. The closed ones stay on the page with their fields. */
 function StepPanel({ step, steps, title, intro, children }: StepPanelProps) {
   const titleId = steps.titleId(step);
 
@@ -18,13 +18,13 @@ function StepPanel({ step, steps, title, intro, children }: StepPanelProps) {
     <section
       hidden={step !== steps.current}
       aria-labelledby={titleId}
-      className="bg-surface inset-shadow-puff ease-spring flex flex-col gap-6 rounded-4xl border p-5 shadow-sm transition-[opacity,translate] duration-500 sm:p-7 motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0"
+      className="flex flex-col gap-5 p-4 transition-opacity duration-300 sm:p-6 motion-safe:starting:opacity-0"
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <h2
           id={titleId}
           tabIndex={-1}
-          className="text-2xl outline-none sm:text-3xl"
+          className="text-xl outline-none sm:text-2xl"
         >
           {title}
         </h2>

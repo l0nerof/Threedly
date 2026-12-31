@@ -1,6 +1,5 @@
+import type { StageColors, StageLook } from "@/src/business/utils/stage/looks";
 import type {
-  StageColors,
-  StageLook,
   StageRuler,
   StageSide,
   StageView,

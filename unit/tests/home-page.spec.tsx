@@ -126,7 +126,7 @@ describe("the first screen", () => {
       screen
         .getByRole("heading", { level: 1 })
         .textContent?.replace(/\s/g, " "),
-    ).toBe("Зліпіть сцену з готових 3D-моделей");
+    ).toBe("Зберіть сцену з готових 3D-моделей");
     expect(screen.getByText("21 модель · 2 дизайнери")).toBeTruthy();
 
     const search = screen.getByRole("searchbox", { name: "Пошук у каталозі" });
@@ -176,14 +176,6 @@ describe("the sections", () => {
       "Дивани1 модель",
     ]);
     expect(linkTo(/Кімнатні рослини/)).toBe("/ua/catalog?category=plants");
-    // The turntable has no figure of a plant.
-    expect(
-      within(
-        screen.getByRole("group", { name: "Категорія на поворотному столі" }),
-      )
-        .getAllByRole("button")
-        .map((button) => button.textContent),
-    ).toEqual(["Столи3 моделі", "Дивани1 модель"]);
   });
 
   it("show featured models in whole rows", async () => {
@@ -209,7 +201,7 @@ describe("the sections", () => {
     expect(section("Рекомендовані моделі")).toBeNull();
   });
 
-  it("show two rows at the most", async () => {
+  it("show no more than a few rows", async () => {
     for (let number = 1; number <= 9; number += 1) {
       addCategory(`category-${number}`, `Категорія ${number}`, "");
       addDesigner(`designer-${number}`);
@@ -223,7 +215,7 @@ describe("the sections", () => {
 
     await showHome();
 
-    expect(itemsOf("Категорії")).toHaveLength(8);
+    expect(itemsOf("Категорії")).toHaveLength(6);
     expect(itemsOf("Рекомендовані моделі")).toHaveLength(8);
     expect(itemsOf("Популярні дизайнери")).toHaveLength(6);
   });

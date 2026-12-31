@@ -21,7 +21,7 @@ function StepNav({ readiness, steps }: StepNavProps) {
   const next = publicationEditorSteps.at(index + 1);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t p-4 sm:px-6">
       {previous && index > 0 && (
         <Button
           type="button"

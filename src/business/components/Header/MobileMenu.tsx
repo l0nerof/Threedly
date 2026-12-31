@@ -24,14 +24,13 @@ import { navItems } from "../../constants/navItems";
 import { LanguageToggle } from "../LanguageToggle";
 import { ThemeToggle } from "../ThemeToggle";
 import { AccountActions } from "./AccountActions";
-import { ClayBall } from "./ClayBall";
 import { ProfileCard } from "./ProfileLink";
 
 const rowStyle =
-  "hover:bg-muted aria-[current]:bg-muted aria-[current]:inset-shadow-pressed focus-visible:ring-ring/50 flex min-h-12 w-full items-center rounded-2xl px-3.5 text-xl font-extrabold tracking-tight transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+  "hover:bg-muted aria-[current]:bg-muted focus-visible:ring-ring/50 flex min-h-12 w-full items-center rounded-lg px-3 text-lg font-medium tracking-tight transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 const groupStyle =
-  "bg-surface-elevated hover:border-foreground/25 focus-visible:ring-ring/50 flex min-h-11 items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px]";
+  "bg-surface-elevated hover:border-foreground/25 focus-visible:ring-ring/50 flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px]";
 
 type MobileMenuProps = {
   categoryGroups: CategoryGroupOption[];
@@ -71,7 +70,7 @@ export function MobileMenu({ categoryGroups, session }: MobileMenuProps) {
         aria-describedby={undefined}
         className="gap-2 p-2.5"
       >
-        <div className="flex items-center justify-between pl-3.5">
+        <div className="flex items-center justify-between pl-3">
           <SheetTitle className="text-lg">{t("menu.title")}</SheetTitle>
           <SheetClose asChild>
             <Button variant="ghost" size="icon" aria-label={t("menu.close")}>
@@ -115,14 +114,13 @@ export function MobileMenu({ categoryGroups, session }: MobileMenuProps) {
                       {t(name)}
                     </AccordionTrigger>
                     <AccordionContent className="grid grid-cols-2 gap-1.5 p-1 pb-2">
-                      {categoryGroups.map((group, index) => (
+                      {categoryGroups.map((group) => (
                         <Link
                           key={group.value}
                           href={`/catalog?group=${group.value}`}
                           onClick={close}
                           className={groupStyle}
                         >
-                          <ClayBall index={index} />
                           {group.label}
                         </Link>
                       ))}

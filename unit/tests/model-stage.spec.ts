@@ -168,7 +168,7 @@ describe("the 3D stages", () => {
       expect(stage.sizes).toEqual([[800, 600, 1]]);
       expect(live.size.width).toBe(2.53);
       // Whoever draws the rulers hears of every frame.
-      expect(onDraw).toHaveBeenLastCalledWith(stage.rulers());
+      expect(onDraw).toHaveBeenLastCalledWith(stage.rulers(), HOME_VIEW);
       expect(browser.isDrawing()).toBe(false);
     });
 
