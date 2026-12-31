@@ -1,4 +1,6 @@
 import * as THREE from "three";
+// A plain copy of a model with a skeleton would still follow the old bones.
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { FloorShadow } from "./floorShadow";
 import { createGrid } from "./grid";
 import { createStudio } from "./studio";
@@ -143,7 +145,7 @@ export class ModelStage {
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
     const holder = new THREE.Group();
-    holder.add(model.clone());
+    holder.add(clone(model));
     // Wherever the file has it, here it stands on the floor in the middle.
     holder.position.set(-center.x, -box.min.y, -center.z);
     holder.traverse((part) => {
@@ -303,7 +305,7 @@ export class ModelStage {
     const model = this.looks.get("render");
     if (dressed || !model) return dressed;
 
-    const copy = model.clone();
+    const copy = clone(model);
     const parts: THREE.Mesh[] = [];
     copy.traverse((part) => {
       if (part instanceof THREE.Mesh) parts.push(part);

@@ -8,7 +8,10 @@ import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicatio
 import type { PublicationSteps } from "@/src/business/hooks/usePublicationSteps";
 import type { CategoryGroupOption } from "@/src/business/types/category";
 import type { UploadCategoryOption } from "@/src/business/types/upload";
+import { publicationSource } from "@/src/business/utils/modelPublicationEditor";
 import { buildUploadCategoryOptions } from "@/src/business/utils/modelUploadForm";
+import { titleFromFileName } from "@/src/business/utils/titleFromFileName";
+import { Button } from "@/src/shared/components/Button";
 import {
   Combobox,
   ComboboxContent,
@@ -27,6 +30,7 @@ import {
 } from "@/src/shared/components/Tabs";
 import { Textarea } from "@/src/shared/components/Textarea";
 import { cn } from "@/src/shared/utils/cn";
+import { FileBox } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { Controller } from "react-hook-form";
@@ -80,6 +84,8 @@ function TitleField({
   const labels = useTranslations("Profile.uploads.form");
   const [isFocused, setIsFocused] = useState(false);
   const errorId = `${id}-error`;
+  const source = publicationSource(editor.files, editor.saved);
+  const suggestion = source && titleFromFileName(source.name);
 
   return (
     <Controller
@@ -117,6 +123,21 @@ function TitleField({
               }}
             />
             {isWrong && <FieldError id={errorId}>{t("titleRule")}</FieldError>}
+            {!field.value && suggestion && editor.editable && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  field.onChange(suggestion);
+                  editor.form.setFocus(name);
+                }}
+                className="text-muted-foreground -mx-2 h-auto min-h-8 w-fit! max-w-full rounded-2xl px-2 py-1 text-left whitespace-normal pointer-coarse:min-h-11"
+              >
+                <FileBox aria-hidden />
+                {t("titleFromFile", { title: suggestion })}
+              </Button>
+            )}
           </Field>
         );
       }}

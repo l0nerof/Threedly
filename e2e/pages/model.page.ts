@@ -67,14 +67,4 @@ export class ModelPage extends BasePage {
   async expectStagePicture(picture: string) {
     await expect.poll(() => this.stagePicture()).toBe(picture);
   }
-
-  async expectFact(name: string, value: string) {
-    const label = this.page.getByRole("term").filter({ hasText: name });
-    await expect(
-      this.page
-        .locator("dl > div")
-        .filter({ has: label })
-        .getByRole("definition"),
-    ).toHaveText(value);
-  }
 }

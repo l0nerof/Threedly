@@ -5,10 +5,8 @@ import { type DragEvent, type ReactNode, useId, useState } from "react";
 import { flushSync } from "react-dom";
 
 /** What a file hangs over: the well, or the file that it would replace. */
-const OVER =
-  "bg-tone-red dark:bg-tone-red/40 outline-primary motion-safe:scale-101";
-const DROP_AREA =
-  "ease-spring outline-3 -outline-offset-10 outline-transparent outline-dashed transition-[scale,background-color,outline-color] duration-400 motion-reduce:transition-none";
+export const DROP_AREA =
+  "ease-spring outline-3 -outline-offset-10 outline-transparent outline-dashed transition-[scale,background-color,outline-color] duration-400 motion-reduce:transition-none data-over:bg-tone-red dark:data-over:bg-tone-red/40 data-over:outline-primary motion-safe:data-over:scale-101";
 
 type FileDropProps = {
   accept: string;
@@ -17,6 +15,8 @@ type FileDropProps = {
   children: (drop: {
     isOver: boolean;
     browse: () => void;
+    /** Takes a file that comes neither from the list nor from a drop. */
+    select: (file: File) => void;
     undo: () => void;
   }) => ReactNode;
   /** Names the hidden input. */
@@ -79,6 +79,7 @@ export function FileDrop({
       {children({
         isOver,
         browse: () => document.getElementById(inputId)?.click(),
+        select,
         undo: () => select(null),
       })}
       {isRefused && (
@@ -132,7 +133,6 @@ export function DropWell({
       className={cn(
         "group/drop bg-muted inset-shadow-pressed flex flex-col items-center gap-2 rounded-3xl px-5 pt-8 pb-9 text-center",
         DROP_AREA,
-        isOver && OVER,
       )}
     >
       {art}
@@ -171,23 +171,25 @@ export function ChosenFile({
 
   return (
     <div
+      data-over={isOver || undefined}
       className={cn(
-        "bg-surface-elevated flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border p-3",
+        "bg-surface-elevated @container rounded-3xl border p-3",
         DROP_AREA,
         "-outline-offset-4",
-        isOver && OVER,
       )}
     >
-      {art}
-      <div className="min-w-32 flex-1 px-1 sm:min-w-44">
-        <p className="font-semibold wrap-anywhere">{file.name}</p>
-        <p className="text-muted-foreground text-sm">
-          {formatFileSize(file.size, locale)}
-          {isUnsaved && ` · ${t("localFile")}`}
-        </p>
-      </div>
-      <div className="flex w-full flex-wrap gap-2 *:flex-1 sm:w-auto sm:*:flex-none">
-        {children}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {art}
+        <div className="min-w-32 flex-1 px-1 @md:min-w-44">
+          <p className="font-semibold wrap-anywhere">{file.name}</p>
+          <p className="text-muted-foreground text-sm">
+            {formatFileSize(file.size, locale)}
+            {isUnsaved && ` · ${t("localFile")}`}
+          </p>
+        </div>
+        <div className="flex w-full flex-wrap gap-2 *:flex-1 @md:w-auto @md:*:flex-none">
+          {children}
+        </div>
       </div>
     </div>
   );

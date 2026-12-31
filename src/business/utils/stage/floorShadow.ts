@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { HorizontalBlurShader } from "three/examples/jsm/shaders/HorizontalBlurShader.js";
 import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShader.js";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 const SIZE = 1024;
 /** Points of the softbox that the shadow is cast from, one shadow for each. */
@@ -106,7 +107,7 @@ export class FloorShadow {
     const half = reach / 2;
     const scene = new THREE.Scene();
     const flats = new Map<number, THREE.MeshBasicMaterial>();
-    const copy = model.clone();
+    const copy = clone(model);
     copy.traverse((part) => {
       if (!(part instanceof THREE.Mesh)) return;
       // Glass lets light through, and more of it where there is less glass.

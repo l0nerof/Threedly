@@ -1,8 +1,10 @@
 import ModelCardShell from "@/src/business/components/ModelCardShell";
+import { DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import type { PublicationCover } from "@/src/business/hooks/usePublicationCover";
 import type { PublicationEditorHandle } from "@/src/business/hooks/usePublicationEditor";
 import type { PublicationSteps } from "@/src/business/hooks/usePublicationSteps";
 import { publicationSource } from "@/src/business/utils/modelPublicationEditor";
+import { pickClay } from "@/src/business/utils/pickClay";
 import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
@@ -107,6 +109,7 @@ function CardPreview({
   const locale = useLocale();
   const { minimumPlan, titleEn, titleUa } = editor.metadata;
   const title = (locale === "ua" ? titleUa : titleEn).trim() || t("untitled");
+  const source = publicationSource(editor.files, editor.saved);
 
   return (
     <figure className="flex flex-col gap-3">
@@ -117,7 +120,7 @@ function CardPreview({
         title={title}
         plan={minimumPlan}
         planLabel={card(`planBadge.${minimumPlan}`)}
-        formatLabel={publicationSource(editor.files, editor.saved)?.extension}
+        formatLabel={source?.extension}
         meta={card("downloads", { count: 0, form: pluralForm(0, locale) })}
         media={
           cover.src ? (
@@ -126,7 +129,10 @@ function CardPreview({
               alt={title}
               cover={cover}
               sizes="(max-width: 1024px) 50vw, 21rem"
-              className="object-cover"
+              className={cn(
+                "object-cover",
+                pickClay(DARK_CLAY_WELLS, source?.name ?? ""),
+              )}
             />
           ) : (
             <span className="text-muted-foreground absolute inset-0 grid place-items-center p-6 text-center text-sm font-medium">

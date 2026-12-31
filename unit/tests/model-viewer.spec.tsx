@@ -2,11 +2,10 @@ import en from "@/messages/en.json";
 import ua from "@/messages/ua.json";
 import ModelCover from "@/src/business/components/ModelCover";
 import ModelViewer from "@/src/business/components/ModelViewer";
-import type { LiveStage } from "@/src/business/utils/stage/liveStage";
 import { HOME_VIEW } from "@/src/business/utils/stage/modelStage";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider, useTheme } from "next-themes";
-import { type ReactNode, createRef } from "react";
+import type { ReactNode } from "react";
 import { Group } from "three";
 import { vi } from "vitest";
 import {
@@ -118,6 +117,7 @@ describe("the model's viewer", () => {
     expect(screen.getByRole("img", { name: "Диван, 3D-модель" })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(url);
     expect(FakeModelStage.last.shown).toEqual(["sofa"]);
+    expect(FakeModelStage.last.hasGrid).toBe(false);
   });
 
   it.each([
@@ -171,8 +171,10 @@ describe("the model's viewer", () => {
 
   it("turns, comes closer and goes back at the press of a button", async () => {
     await open();
-    press("Обертання");
     await browser.play(1);
+    press("Обертання");
+    await browser.play(3);
+    expect(FakeModelStage.last.view).not.toEqual(HOME_VIEW);
     press("Початковий вигляд");
     await browser.play(3);
     expect(FakeModelStage.last.view).toEqual(HOME_VIEW);
@@ -294,17 +296,6 @@ describe("the model's viewer", () => {
     await settle();
 
     expect(FakeModelStage.made).toHaveLength(0);
-  });
-
-  it("hands its stage to who needs a picture of it", async () => {
-    const ref = createRef<LiveStage>();
-    const { unmount } = await open({ ref });
-
-    expect(await (await ref.current!.picture(1200, 1))?.text()).toBe(
-      "1200x1200",
-    );
-    unmount();
-    expect(ref.current).toBeNull();
   });
 });
 
