@@ -112,7 +112,7 @@ function CatalogShell({ categoryGroups }: CatalogShellProps) {
           regionClassName="h-4/5 w-2/5 md:w-1/4"
           isRoaming
           isPriority
-          className="motion-safe:animate-in motion-safe:fade-in absolute inset-x-0 top-28 bottom-14 -z-10 duration-500 md:top-14 md:bottom-0 md:left-1/4 md:mask-l-from-90%"
+          className="motion-safe:animate-in motion-safe:fade-in absolute inset-x-0 top-28 bottom-14 -z-10 duration-500 md:top-14 md:bottom-0 md:left-1/4 md:mask-l-from-80% md:mask-l-to-95%"
         />
         <MotionButton className="absolute top-17 right-3" />
       </ListHeader>
