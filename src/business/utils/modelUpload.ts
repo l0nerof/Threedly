@@ -130,6 +130,15 @@ export function buildModelUploadSlug(titleEn: string, modelId: string): string {
   return `${baseSlug || "model"}-${modelId.slice(0, 8)}`;
 }
 
+/** Null for a preview in the private bucket: it has no address to open. */
+export function resolveModelPreviewUrl(
+  previewModelPath: string | null | undefined,
+): string | null {
+  return previewModelPath && /^(\/|https?:\/\/)/.test(previewModelPath)
+    ? previewModelPath
+    : null;
+}
+
 export function resolveModelCoverImageUrl(coverImagePath: string): string {
   if (
     coverImagePath.startsWith("/") ||

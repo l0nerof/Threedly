@@ -11,7 +11,10 @@ import type {
   CatalogSortValue,
   ModelDetails,
 } from "@/src/business/types/catalog";
-import { resolveModelCoverImageUrl } from "@/src/business/utils/modelUpload";
+import {
+  resolveModelCoverImageUrl,
+  resolveModelPreviewUrl,
+} from "@/src/business/utils/modelUpload";
 import { createClient } from "@/src/business/utils/supabase/server";
 import { resolveAvatarPublicUrl } from "@/src/business/utils/supabase/storage";
 
@@ -31,7 +34,7 @@ const SORT_COLUMN: Record<
 const RANGE_NOT_SATISFIABLE = "PGRST103";
 
 const MODEL_LIST_SELECT =
-  "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, minimum_plan, file_format, download_count, is_featured, published_at";
+  "id, slug, title_ua, title_en, description_ua, description_en, cover_image_path, preview_model_path, minimum_plan, file_format, download_count, is_featured, published_at";
 
 const MODEL_DETAIL_SELECT =
   `${MODEL_LIST_SELECT}, file_size_bytes, polygon_count, creator:profiles!models_creator_id_fkey(id, username, avatar_path), category:categories(slug, name_ua, name_en)` as const;
@@ -131,6 +134,7 @@ export async function fetchCatalogModels(
       data?.map((model) => ({
         ...model,
         cover_image_path: resolveModelCoverImageUrl(model.cover_image_path),
+        preview_model_path: resolveModelPreviewUrl(model.preview_model_path),
       })) ?? [],
     page,
     totalCount: count ?? 0,
@@ -160,6 +164,7 @@ export async function fetchModelBySlug(
   return {
     ...data,
     cover_image_path: resolveModelCoverImageUrl(data.cover_image_path),
+    preview_model_path: resolveModelPreviewUrl(data.preview_model_path),
     creator: data.creator
       ? {
           ...data.creator,

@@ -52,7 +52,9 @@ function createCountQuery() {
 
 type ListAnswer = {
   count: number | null;
-  data: { cover_image_path: string; id: string }[] | null;
+  data:
+    | { cover_image_path: string; id: string; preview_model_path: string }[]
+    | null;
   error: { code: string; message: string } | null;
 };
 
@@ -142,7 +144,11 @@ describe("catalog actions", () => {
   });
 
   describe("a page of models", () => {
-    const model = { cover_image_path: "/cover.webp", id: "model-1" };
+    const model = {
+      cover_image_path: "/cover.webp",
+      id: "model-1",
+      preview_model_path: "/demo/cloud-sofa.glb",
+    };
 
     it.each(catalogSortValues)(
       "never leaves the order of equal models to chance: %s",
@@ -206,6 +212,7 @@ describe("catalog actions", () => {
       file_size_bytes: 5_000_000,
       id: "model-1",
       polygon_count: 81_000,
+      preview_model_path: "user-1/model-1/preview.glb",
       slug: "cloud-sofa",
     };
 
@@ -245,6 +252,8 @@ describe("catalog actions", () => {
           avatar_path:
             "https://example.supabase.co/storage/v1/object/public/avatars/user-1/avatar.webp",
         },
+        // It lies in the private bucket: nobody could open it by its path.
+        preview_model_path: null,
       });
     });
 

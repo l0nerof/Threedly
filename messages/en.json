@@ -1002,5 +1002,26 @@
     },
     "backHome": "Back to home",
     "toCatalog": "Browse catalog"
+  },
+  "ModelViewer": {
+    "label": "{title}, 3D model",
+    "hint": "Drag to turn",
+    "looks": {
+      "label": "How the model looks",
+      "render": "Render",
+      "clay": "Clay",
+      "wire": "Wireframe"
+    },
+    "tools": "3D model controls",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset the view",
+    "turning": "Turning",
+    "rulers": "Dimensions",
+    "centimetres": "{value} cm",
+    "loading": "Loading 3D…",
+    "error": "The 3D view did not load"
   }
 }

@@ -5,6 +5,7 @@ import ModelAuthor from "@/src/business/components/ModelAuthor";
 import ModelDetailHero from "@/src/business/components/ModelDetailHero";
 import ModelDownloadPanel from "@/src/business/components/ModelDownloadPanel";
 import ModelSpecs from "@/src/business/components/ModelSpecs";
+import ModelViewer from "@/src/business/components/ModelViewer";
 import { CLAY_TONES, DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import { LocaleCode } from "@/src/business/constants/localization";
 import type { ModelDetails } from "@/src/business/types/catalog";
@@ -32,6 +33,17 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
     value.toLocaleString(intlLocale(locale));
 
   const format = model.file_format?.toUpperCase();
+  const cover = (
+    <Image
+      src={model.cover_image_path}
+      alt={title}
+      fill
+      loading="eager"
+      fetchPriority="high"
+      className={model.preview_model_path ? "object-contain" : "object-cover"}
+      sizes="(min-width: 1400px) 760px, (min-width: 1024px) 56vw, 100vw"
+    />
+  );
   const size =
     model.file_size_bytes !== null
       ? formatFileSize(model.file_size_bytes, locale)
@@ -44,15 +56,16 @@ function ModelHero({ model, locale, files }: ModelHeroProps) {
       plan={model.minimum_plan}
       stageClassName={pickClay(DARK_CLAY_WELLS, model.slug)}
       media={
-        <Image
-          src={model.cover_image_path}
-          alt={title}
-          fill
-          loading="eager"
-          fetchPriority="high"
-          className="object-cover"
-          sizes="(min-width: 1400px) 760px, (min-width: 1024px) 56vw, 100vw"
-        />
+        model.preview_model_path ? (
+          <ModelViewer
+            title={title}
+            source={model.preview_model_path}
+            cover={cover}
+            className="absolute inset-0"
+          />
+        ) : (
+          cover
+        )
       }
       files={files}
     >

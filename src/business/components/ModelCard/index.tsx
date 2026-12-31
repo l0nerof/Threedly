@@ -3,6 +3,7 @@
 import DownloadModelButton from "@/src/business/components/DownloadModelButton";
 import FavoriteModelButton from "@/src/business/components/FavoriteModelButton";
 import ModelCardShell from "@/src/business/components/ModelCardShell";
+import ModelCover from "@/src/business/components/ModelCover";
 import { DARK_CLAY_WELLS } from "@/src/business/constants/clay";
 import type { CatalogModel } from "@/src/business/types/catalog";
 import { localizedModelText } from "@/src/business/utils/localizedModelText";
@@ -11,7 +12,6 @@ import { pluralForm } from "@/src/business/utils/pluralForm";
 import { Button } from "@/src/shared/components/Button";
 import { DownloadIcon, ScanEye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 
 type ModelCardProps = {
   /** "eager" for the cards that a page opens with. */
@@ -63,13 +63,12 @@ function ModelCard({
         mediaClassName={pickClay(DARK_CLAY_WELLS, model.slug)}
         media={
           <>
-            <Image
+            <ModelCover
               src={model.cover_image_path}
               alt={title}
-              fill
               loading={imageLoading}
-              className="ease-spring object-cover transition-[scale,rotate] duration-500 motion-safe:group-hover/card:scale-105 motion-safe:group-hover/card:-rotate-1"
               sizes={imageSizes}
+              previewUrl={model.preview_model_path}
             />
             <FavoriteModelButton
               modelId={model.id}

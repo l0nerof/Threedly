@@ -91,6 +91,11 @@
   /* The light and the shade that model a lump of clay. */
   --clay-light: rgb(253 251 237);
   --clay-shade: rgb(21 39 77);
+  /* A 3D stage: the clay look, the wires over their solid, the floor's grid. */
+  --stage-clay: #e6d8b8;
+  --stage-solid: #f3e8cd;
+  --stage-wire: #15274d;
+  --stage-grid: #15274d;
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -156,6 +161,10 @@
     inset 0 3px 8px rgb(95 30 25 / 0.35), inset 0 -1px 0 #8f1617;
   --clay-light: rgb(253 251 237 / 0.3);
   --clay-shade: rgb(10 9 7);
+  --stage-clay: #d9cdb2;
+  --stage-solid: #3d3933;
+  --stage-wire: #f1a08f;
+  --stage-grid: #bfbab1;
 
   /* Plan badge colors */
   --plan-free-text: #f4edd7;

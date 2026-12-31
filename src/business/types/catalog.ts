@@ -38,7 +38,10 @@ export type CatalogModel = Pick<
   | "slug"
   | "title_en"
   | "title_ua"
->;
+> & {
+  /** The address of its 3D view, for a model that has one. */
+  preview_model_path?: string | null;
+};
 
 /** What the model's own page shows. */
 export type ModelDetails = CatalogModel &
