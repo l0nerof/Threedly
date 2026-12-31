@@ -1,4 +1,5 @@
 import { Skeleton } from "@/src/shared/components/Skeleton";
+import { cn } from "@/src/shared/utils/cn";
 import type { ReactNode } from "react";
 
 type ListHeaderProps = {
@@ -7,6 +8,8 @@ type ListHeaderProps = {
   count?: string;
   /** Whether the count is still to come. */
   isLoading: boolean;
+  /** The page below goes from edge to edge, like the site's header. */
+  isWide?: boolean;
   /** What lives behind the title: it takes the whole band. */
   children: ReactNode;
 };
@@ -16,6 +19,7 @@ export function ListHeader({
   title,
   count,
   isLoading,
+  isWide = false,
   children,
 }: ListHeaderProps) {
   return (
@@ -24,7 +28,12 @@ export function ListHeader({
       className="bg-stage relative isolate overflow-clip border-b pt-14"
     >
       {children}
-      <header className="pointer-events-none relative container flex h-72 flex-col justify-between gap-1.5 py-6 md:h-60 md:justify-end">
+      <header
+        className={cn(
+          "pointer-events-none relative flex h-72 flex-col justify-between gap-1.5 py-6 md:h-60 md:justify-end",
+          isWide ? "px-4 sm:px-6 lg:px-9" : "container",
+        )}
+      >
         <h1 className="max-w-md text-4xl leading-none text-balance sm:text-5xl">
           {title}
         </h1>

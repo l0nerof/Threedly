@@ -51,7 +51,10 @@ export class ListPage extends BasePage {
 
   /** How many there are in all, beside the title. */
   async expectCount(count: string) {
-    await expect(this.page.getByText(count, { exact: true })).toBeVisible();
+    const header = this.page
+      .locator("header")
+      .filter({ has: this.page.getByRole("heading", { level: 1 }) });
+    await expect(header.getByText(count, { exact: true })).toBeVisible();
   }
 
   async openGroup(name: string) {
@@ -120,11 +123,11 @@ export class ListPage extends BasePage {
     await this.expectCurrentPage(number);
   }
 
-  /** The first cards stand right under the header, where `scroll-pt-24` ends. */
+  /** The first cards stand right under the header, where `scroll-pt-20` ends. */
   async expectListFromItsTop() {
     await expect
       .poll(async () => (await this.results.boundingBox())?.y)
-      .toBeCloseTo(96, 0);
+      .toBeCloseTo(80, 0);
   }
 
   private pageLink(number: number) {

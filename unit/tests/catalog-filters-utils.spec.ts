@@ -5,6 +5,8 @@ import {
   readCatalogFilters,
   resolveCategoryGroupLabel,
   resolveOptionLabel,
+  tickCategory,
+  tickGroup,
 } from "@/src/business/utils/catalogFilters";
 import { describe, expect, it } from "../fixtures";
 
@@ -43,12 +45,57 @@ describe("catalog filter utils", () => {
     });
   });
 
-  it("keeps the place of a group, and with it its clay, when others are left out", () => {
+  describe("the tree of categories", () => {
+    const tree = categoryGroups.map((group, index) => ({ ...group, index }));
+    const picked = (search: string) =>
+      readCatalogFilters(new URLSearchParams(search));
+
+    it.each([
+      ["", "sofas", "category=sofas"],
+      ["category=sofas", "vases", "category=sofas,vases"],
+      ["category=sofas,vases", "sofas", "category=vases"],
+      // The last one of a group makes it whole, and the other way round.
+      ["category=sofas", "chairs", "group=furniture"],
+      ["group=furniture", "chairs", "category=sofas"],
+      // A group of one is that one.
+      ["", "vases", "category=vases"],
+      ["group=decor", "vases", ""],
+    ])("from %j a tick at %s leads to %j", (before, category, after) => {
+      expect(tickCategory(picked(before), tree, category)).toEqual(
+        picked(after),
+      );
+    });
+
+    it.each([
+      ["", "furniture", "group=furniture"],
+      ["group=furniture", "furniture", ""],
+      // What is missing first.
+      ["category=sofas", "furniture", "group=furniture"],
+      ["category=vases", "furniture", "category=vases,sofas,chairs"],
+      ["category=sofas,chairs,vases", "furniture", "category=vases"],
+      ["", "decor", "category=vases"],
+    ])("from %j a tick at all of %s leads to %j", (before, group, after) => {
+      const next = tickGroup(picked(before), tree, group);
+
+      expect({ ...next, categories: next.categories.toSorted() }).toEqual({
+        ...picked(after),
+        categories: picked(after).categories.toSorted(),
+      });
+    });
+
+    it("leaves the plans and the formats alone", () => {
+      expect(
+        tickCategory(picked("plans=pro&formats=glb"), tree, "sofas"),
+      ).toEqual(picked("category=sofas&plans=pro&formats=glb"));
+    });
+  });
+
+  it("keeps the place of a group when others are left out", () => {
     const withModels = (value: string) => ({
       id: value,
       value,
       label: value,
-      hasModels: true,
+      modelsCount: 3,
     });
 
     expect(

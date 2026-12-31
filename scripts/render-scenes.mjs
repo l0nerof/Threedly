@@ -54,13 +54,16 @@ try {
 
   for (const scene of picked) {
     const pictures = await page.evaluate(
-      async ({ camera, pieces, reach, size: [width, height] }) => {
+      async ({ room, size: [width, height], ...scene }) => {
+        const { camera, pieces, reach } = room
+          ? (await import("/src/business/constants/rooms.ts"))[room]
+          : scene;
         const { loadModel } =
           await import("/src/business/utils/stage/loadModel.ts");
         const { SceneStage } =
           await import("/src/business/utils/scene/sceneStage.ts");
         const stage = new SceneStage(document.createElement("canvas"));
-        stage.light(reach);
+        stage.light(Math.max(reach.x, reach.z) * 1.1);
         // White wires over black solids: how light a point is, is how much of
         // a wire it is.
         const ink = { solid: "#000000", wire: "#ffffff" };

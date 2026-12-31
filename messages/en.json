@@ -182,7 +182,8 @@
       "category": {
         "title": "Categories",
         "searchPlaceholder": "Search categories",
-        "emptySearch": "No matching categories."
+        "emptySearch": "No matching categories.",
+        "branch": "{name}: categories of the group"
       },
       "plan": {
         "title": "Access",

@@ -46,19 +46,17 @@ const categoryGroups: CategoryGroupOption[] = [
   {
     value: "furniture",
     label: "Furniture",
-    categories: [{ id: "1", value: "sofas", label: "Sofas", hasModels: true }],
+    categories: [{ id: "1", value: "sofas", label: "Sofas", modelsCount: 3 }],
   },
   {
     value: "exterior",
     label: "Exterior",
-    categories: [
-      { id: "2", value: "fences", label: "Fences", hasModels: false },
-    ],
+    categories: [{ id: "2", value: "fences", label: "Fences", modelsCount: 0 }],
   },
   {
     value: "decor",
     label: "Decor",
-    categories: [{ id: "3", value: "vases", label: "Vases", hasModels: true }],
+    categories: [{ id: "3", value: "vases", label: "Vases", modelsCount: 3 }],
   },
 ];
 

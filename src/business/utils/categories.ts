@@ -37,7 +37,7 @@ export function mapCategoryRowToOption(
     value: row.slug,
     label: localizedName(row, locale),
     isFeatured: Boolean(row.is_featured),
-    hasModels: row.models && row.models.length > 0,
+    modelsCount: row.models && (row.models[0]?.count ?? 0),
     sortOrder: row.sort_order ?? 0,
   };
 }
@@ -56,7 +56,7 @@ export function mapCategoryGroupRowsToOptions(
           value: category.value,
           label: category.label,
           isFeatured: category.isFeatured,
-          hasModels: category.hasModels,
+          modelsCount: category.modelsCount,
         }));
 
       return {

@@ -59,7 +59,7 @@ describe("category utils", () => {
   });
 
   it("tells which categories have models, where the models were asked for", () => {
-    const category = (slug: string, models?: { id: string }[]) => ({
+    const category = (slug: string, models?: { count: number }[]) => ({
       id: slug,
       slug,
       name_ua: slug,
@@ -77,8 +77,8 @@ describe("category utils", () => {
           name_en: "Furniture",
           sort_order: 10,
           categories: [
-            category("chairs", [{ id: "model-1" }]),
-            category("beds", []),
+            category("chairs", [{ count: 13 }]),
+            category("beds", [{ count: 0 }]),
             category("sofas"),
           ],
         },
@@ -88,9 +88,9 @@ describe("category utils", () => {
 
     expect(
       Object.fromEntries(
-        group.categories.map(({ hasModels, value }) => [value, hasModels]),
+        group.categories.map(({ modelsCount, value }) => [value, modelsCount]),
       ),
-    ).toEqual({ beds: false, chairs: true, sofas: undefined });
+    ).toEqual({ beds: 0, chairs: 13, sofas: undefined });
   });
 
   it("writes Ukrainian names with the apostrophe that the font draws right", () => {

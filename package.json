@@ -16,6 +16,7 @@
     "e2e:ui": "playwright test --ui",
     "e2e:install": "playwright install chromium",
     "demo:render": "node ./scripts/render-demo-covers.mjs",
+    "scenes:render": "node ./scripts/render-scenes.mjs",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:db": "supabase test db --local",

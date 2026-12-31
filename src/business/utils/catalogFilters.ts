@@ -50,6 +50,73 @@ export function toggleCatalogFilter<TKey extends keyof CatalogFilterValues>(
   };
 }
 
+/** Every category that is on show, those of the whole groups too. */
+export function pickedCategories(
+  groups: CatalogGroup[],
+  picked: Pick<CatalogFilterValues, "categories" | "groups">,
+): string[] {
+  return groups.flatMap((group) =>
+    group.categories
+      .map(({ value }) => value)
+      .filter(
+        (category) =>
+          picked.groups.includes(group.value) ||
+          picked.categories.includes(category),
+      ),
+  );
+}
+
+/** Groups that are picked whole go by their own names: the address is shorter. */
+function pickCategories(
+  filters: CatalogFilterValues,
+  groups: CatalogGroup[],
+  picked: string[],
+): CatalogFilterValues {
+  const whole = groups.filter(
+    ({ categories }) =>
+      categories.length > 1 &&
+      categories.every(({ value }) => picked.includes(value)),
+  );
+  const isWhole = flattenCategoryGroups(whole).length === picked.length;
+
+  return {
+    ...filters,
+    groups: isWhole ? whole.map(({ value }) => value) : [],
+    categories: isWhole ? [] : picked,
+  };
+}
+
+/** Ticks a category of the tree, or takes its tick off. */
+export function tickCategory(
+  filters: CatalogFilterValues,
+  groups: CatalogGroup[],
+  category: string,
+): CatalogFilterValues {
+  const picked = pickedCategories(groups, filters);
+
+  return pickCategories(filters, groups, toggleValue(picked, category));
+}
+
+/** Ticks what is not ticked yet in a group, or else takes all its ticks off. */
+export function tickGroup(
+  filters: CatalogFilterValues,
+  groups: CatalogGroup[],
+  group: string,
+): CatalogFilterValues {
+  const picked = pickedCategories(groups, filters);
+  const own = flattenCategoryGroups(
+    groups.filter(({ value }) => value === group),
+  ).map(({ value }) => value);
+  const others = picked.filter((value) => !own.includes(value));
+  const isWhole = own.every((value) => picked.includes(value));
+
+  return pickCategories(
+    filters,
+    groups,
+    isWhole ? others : [...others, ...own],
+  );
+}
+
 /** Leaves out what has no models yet, unless it is picked already. */
 export function pickableCatalogGroups(
   groups: CategoryGroupOption[],
@@ -60,8 +127,8 @@ export function pickableCatalogGroups(
       ...group,
       index,
       categories: group.categories.filter(
-        ({ hasModels, value }) =>
-          hasModels || picked.categories.includes(value),
+        ({ modelsCount = 0, value }) =>
+          modelsCount > 0 || picked.categories.includes(value),
       ),
     }))
     .filter(

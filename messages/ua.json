@@ -182,7 +182,8 @@
       "category": {
         "title": "Категорії",
         "searchPlaceholder": "Пошук категорій",
-        "emptySearch": "Категорій за цим запитом немає."
+        "emptySearch": "Категорій за цим запитом немає.",
+        "branch": "{name}: категорії групи"
       },
       "plan": {
         "title": "Доступ",

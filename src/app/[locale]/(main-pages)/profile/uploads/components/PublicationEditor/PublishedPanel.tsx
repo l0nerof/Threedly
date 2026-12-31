@@ -21,7 +21,7 @@ function PublishedPanel({ editor, onConfirm }: PublishedPanelProps) {
         <RenderRegion
           scene="lounge"
           sizes="(min-width: 1152px) 1152px, 100vw"
-          regionClassName="inset-4 h-auto w-auto"
+          regionClassName="h-[calc(100%-2rem)] w-[calc(100%-2rem)]"
           className="absolute inset-0"
         />
       </div>

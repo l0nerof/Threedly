@@ -56,22 +56,20 @@ const categoryGroups: CategoryGroupOption[] = [
     value: "furniture",
     label: "Furniture",
     categories: [
-      { id: "1", value: "chairs", label: "Chairs", hasModels: true },
-      { id: "2", value: "sofas", label: "Sofas", hasModels: true },
-      { id: "3", value: "beds", label: "Beds", hasModels: false },
+      { id: "1", value: "chairs", label: "Chairs", modelsCount: 3 },
+      { id: "2", value: "sofas", label: "Sofas", modelsCount: 3 },
+      { id: "3", value: "beds", label: "Beds", modelsCount: 0 },
     ],
   },
   {
     value: "decor",
     label: "Decor",
-    categories: [{ id: "4", value: "vases", label: "Vases", hasModels: true }],
+    categories: [{ id: "4", value: "vases", label: "Vases", modelsCount: 3 }],
   },
   {
     value: "exterior",
     label: "Exterior",
-    categories: [
-      { id: "5", value: "fences", label: "Fences", hasModels: false },
-    ],
+    categories: [{ id: "5", value: "fences", label: "Fences", modelsCount: 0 }],
   },
 ];
 
@@ -91,7 +89,7 @@ const manyCategoryGroups: CategoryGroupOption[] = [
       "Lanterns",
       "Ceiling lamps",
       "Neon signs",
-    ].map((label) => ({ id: label, value: label, label, hasModels: true })),
+    ].map((label) => ({ id: label, value: label, label, modelsCount: 3 })),
   },
 ];
 
@@ -235,6 +233,102 @@ describe("CatalogShell", () => {
         labels(groupLinks().getAllByRole("link", { current: true })),
       ).toEqual(["Exterior"]);
       expect(openFilters().isPicked("Fences")).toBe(true);
+    });
+  });
+
+  describe("panel beside the list", () => {
+    const panel = () =>
+      within(screen.getByRole("complementary", { name: "Filters" }));
+    const tick = (name: string) =>
+      fireEvent.click(panel().getByRole("checkbox", { name }));
+    const ticks = () =>
+      Object.fromEntries(
+        within(panel().getByRole("group", { name: "Categories" }))
+          .getAllByRole("checkbox")
+          .map((box) => [
+            box.closest("div")?.querySelector("label")?.textContent,
+            box.getAttribute("aria-checked"),
+          ]),
+      );
+
+    it("narrows the list as soon as something is ticked", () => {
+      renderCatalog("q=oak&sort=fresh&plans=pro&page=3");
+
+      tick("GLB");
+
+      expect(pushedParams()).toEqual({
+        q: "oak",
+        sort: "fresh",
+        plans: "pro",
+        formats: "glb",
+      });
+    });
+
+    it.each([
+      [
+        "category=sofas",
+        { Furniture: "mixed", Chairs: "false", Sofas: "true", Decor: "false" },
+      ],
+      [
+        "group=furniture",
+        { Furniture: "true", Chairs: "true", Sofas: "true", Decor: "false" },
+      ],
+      [
+        "category=vases",
+        { Furniture: "false", Chairs: "false", Sofas: "false", Decor: "true" },
+      ],
+    ])("shows how much of each group is picked by %j", (search, expected) => {
+      renderCatalog(search);
+
+      expect(ticks()).toMatchObject(expected);
+    });
+
+    it("ticks what is left of a group", () => {
+      renderCatalog("category=sofas");
+
+      tick("Furniture");
+
+      expect(pushedParams()).toEqual({ group: "furniture" });
+    });
+
+    it("says how many models each category has", () => {
+      renderCatalog();
+      const box = panel().getByRole("checkbox", { name: "Chairs" });
+
+      expect(
+        document.getElementById(box.getAttribute("aria-describedby") ?? "")
+          ?.textContent,
+      ).toBe("3 models");
+    });
+
+    it("folds the groups of a long tree, but not the one in use", () => {
+      renderCatalog("category=Sconces", [
+        ...manyCategoryGroups,
+        categoryGroups[1],
+      ]);
+      const fold = (name: string) =>
+        panel().getByRole("button", {
+          name: `${name}: categories of the group`,
+        });
+
+      expect(fold("Furniture").getAttribute("aria-expanded")).toBe("false");
+      expect(fold("Lighting").getAttribute("aria-expanded")).toBe("true");
+      fireEvent.click(fold("Furniture"));
+      expect(ticks()).toMatchObject({ Chairs: "false", Sconces: "true" });
+    });
+
+    it("takes all the filters off, and only them", () => {
+      renderCatalog("q=oak&sort=fresh&category=sofas&plans=pro&formats=glb");
+
+      fireEvent.click(panel().getByRole("button", { name: "Reset" }));
+
+      expect(pushedParams()).toEqual({ q: "oak", sort: "fresh" });
+    });
+
+    it("has nothing to take off at first", () => {
+      renderCatalog();
+
+      expect(panel().queryByRole("button", { name: "Reset" })).toBeNull();
     });
   });
 

@@ -1,13 +1,36 @@
-import { type Page, expect } from "@playwright/test";
+import { type Locator, type Page, expect } from "@playwright/test";
 import { ListPage } from "./list.page";
 
 export class CatalogPage extends ListPage {
+  /** The filters beside the list, where the screen has room for them. */
+  private readonly panel: Locator;
+
   constructor(page: Page) {
     super(page, {
       pathname: "/ua/catalog",
       search: "Пошук у каталозі",
       results: "Моделі каталогу",
     });
+    this.panel = page.getByRole("complementary", {
+      name: "Фільтри",
+      exact: true,
+    });
+  }
+
+  /** Puts a tick in the panel, or takes it off. */
+  async tick(name: string) {
+    await this.tickBox(name).click();
+  }
+
+  async expectTicked(name: string, state: boolean | "mixed" = true) {
+    await expect(this.tickBox(name)).toHaveAttribute(
+      "aria-checked",
+      String(state),
+    );
+  }
+
+  private tickBox(name: string) {
+    return this.panel.getByRole("checkbox", { name, exact: true });
   }
 
   /** With the mouse on it a card shows its model in 3D, and only then. */

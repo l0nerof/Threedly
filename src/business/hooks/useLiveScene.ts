@@ -20,7 +20,8 @@ type UseLiveSceneOptions = {
 /**
  * Models in 3D that can be picked and moved around. `hostRef` takes the canvas,
  * `frameRef` is the part of it that they are composed in, and `tagRef` goes over
- * the picked one. Without WebGL `scene` stays null.
+ * the picked one. `scene` is null until all of them are there, and for good
+ * when it `hasFailed`: without WebGL, or without a file.
  */
 export function useLiveScene({
   furnish,
@@ -33,6 +34,7 @@ export function useLiveScene({
   const frameRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<LiveScene | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,7 +46,9 @@ export function useLiveScene({
     const fail = () => {
       live?.destroy();
       live = null;
-      if (!isGone) setScene(null);
+      if (isGone) return;
+      setScene(null);
+      setHasFailed(true);
     };
     const placeTag = (top: { x: number; y: number } | null) => {
       const tag = tagRef.current;
@@ -84,6 +88,7 @@ export function useLiveScene({
       isGone = true;
       live?.destroy();
       setScene(null);
+      setHasFailed(false);
     };
   }, [firstPick, furnish, isCalm]);
 
@@ -105,6 +110,7 @@ export function useLiveScene({
     frameRef,
     tagRef,
     scene,
+    hasFailed,
     pickedId,
     pick: setPickedId,
     /** Null until the picked model is there. */

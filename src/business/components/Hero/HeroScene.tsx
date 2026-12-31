@@ -8,7 +8,9 @@ import { LIVING_ROOM, type RoomPiece } from "@/src/business/constants/rooms";
 import { useLiveScene } from "@/src/business/hooks/useLiveScene";
 import type { LiveScene } from "@/src/business/utils/scene/liveScene";
 import type { StageLook } from "@/src/business/utils/stage/looks";
+import { Link } from "@/src/i18n/routing";
 import { Button } from "@/src/shared/components/Button";
+import { cn } from "@/src/shared/utils/cn";
 import { Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -16,6 +18,8 @@ import { type ReactNode, useState } from "react";
 
 /** An eighth of a turn for a press of the button. */
 const TURN = Math.PI / 4;
+const THUMB =
+  "bg-stage aria-pressed:border-primary hover:border-foreground/30 focus-visible:ring-ring/50 relative block size-16 cursor-pointer overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-3";
 
 export type HeroPiece = RoomPiece & {
   title: string;
@@ -32,13 +36,17 @@ type HeroSceneProps = {
   children: ReactNode;
 };
 
-/** Each piece comes in as soon as its file does. */
 async function furnish(scene: LiveScene) {
   const { loadModel } = await import("@/src/business/utils/stage/loadModel");
   scene.compose(LIVING_ROOM);
   await Promise.all(
     LIVING_ROOM.pieces.map(async (piece) =>
-      scene.add(piece.slug, await loadModel(`/demo/${piece.slug}.glb`), piece),
+      scene.add(
+        piece.slug,
+        await loadModel(`/demo/${piece.slug}.glb`),
+        piece,
+        false,
+      ),
     ),
   );
 }
@@ -47,7 +55,7 @@ async function furnish(scene: LiveScene) {
 function HeroScene({ pieces, children }: HeroSceneProps) {
   const t = useTranslations("Hero.scene");
   const [look, setLook] = useState<StageLook>("render");
-  const { facts, frameRef, hostRef, pick, pickedId, scene, tagRef } =
+  const { facts, frameRef, hasFailed, hostRef, pick, pickedId, scene, tagRef } =
     useLiveScene({ furnish, firstPick: LIVING_ROOM.pieces[0].slug, look });
   const picked = pieces.find(({ slug }) => slug === pickedId);
 
@@ -56,14 +64,37 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
       <div
         ref={hostRef}
         aria-hidden
-        className="absolute inset-0 touch-pan-y select-none"
+        className={cn(
+          "absolute inset-0 touch-pan-y transition-opacity duration-300 select-none",
+          !scene && "opacity-0",
+        )}
       />
 
       <div className="pointer-events-none relative container grid gap-x-8 pt-14 lg:min-h-[min(calc(100svh-6rem),52rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
         <div className="flex min-w-0 flex-col items-start justify-center gap-5 py-6 lg:py-10">
           {children}
         </div>
-        <div ref={frameRef} className="aspect-4/3 min-w-0 lg:aspect-auto" />
+        <div
+          ref={frameRef}
+          className="relative -z-10 aspect-4/3 min-w-0 lg:aspect-auto"
+        >
+          {/* The same room in wires, which the live one then starts from. */}
+          <div
+            className={cn(
+              "bg-stage-wire absolute inset-0 mask-[url(/scenes/living-wire.webp)] mask-contain mask-center mask-no-repeat transition-opacity duration-300",
+              (scene || hasFailed) && "opacity-0",
+            )}
+          />
+          {hasFailed && (
+            <Image
+              src="/scenes/living.webp"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="motion-safe:animate-in motion-safe:fade-in object-contain duration-500"
+            />
+          )}
+        </div>
       </div>
 
       <div className="bg-surface relative border-t">
@@ -72,25 +103,38 @@ function HeroScene({ pieces, children }: HeroSceneProps) {
             aria-label={t("models")}
             className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto p-1"
           >
-            {pieces.map(({ cover, slug, title }) => (
-              <li key={slug} className="shrink-0">
-                <button
-                  type="button"
-                  aria-pressed={slug === pickedId}
-                  title={title}
-                  onClick={() => pick(slug)}
-                  className="bg-stage aria-pressed:border-primary hover:border-foreground/30 focus-visible:ring-ring/50 relative block size-16 cursor-pointer overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-3"
-                >
-                  <Image
-                    src={cover}
-                    alt={title}
-                    fill
-                    sizes="128px"
-                    className="scale-125 object-contain"
-                  />
-                </button>
-              </li>
-            ))}
+            {pieces.map(({ cover, href, slug, title }) => {
+              const picture = (
+                <Image
+                  src={cover}
+                  alt={title}
+                  fill
+                  sizes="128px"
+                  className="scale-125 object-contain"
+                />
+              );
+
+              return (
+                <li key={slug} className="shrink-0">
+                  {/* There is no room to pick it in. */}
+                  {hasFailed ? (
+                    <Link href={href} title={title} className={THUMB}>
+                      {picture}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-pressed={slug === pickedId}
+                      title={title}
+                      onClick={() => pick(slug)}
+                      className={THUMB}
+                    >
+                      {picture}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
 
           {scene && (

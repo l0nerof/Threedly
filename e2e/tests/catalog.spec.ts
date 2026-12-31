@@ -22,7 +22,7 @@ test.describe("catalog", () => {
     await expect(catalogPage.appliedFilters).toBeHidden();
   });
 
-  test("a group keeps the search, and Back returns to all the groups", async ({
+  test("a ticked category narrows the search at once, and Back takes the tick off", async ({
     catalogPage,
     page,
   }) => {
@@ -31,14 +31,14 @@ test.describe("catalog", () => {
     await catalogPage.searchInput.fill("lamp");
     await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp$/);
 
-    await catalogPage.openGroup("Освітлення");
-    await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp&group=lighting$/);
-    await catalogPage.expectLoaded("Освітлення");
+    await catalogPage.tick("Світильники");
+    await expect(page).toHaveURL(/\/ua\/catalog\?q=lamp&category=lighting$/);
+    await catalogPage.expectLoaded("Світильники");
     await catalogPage.expectEveryCardToHave("Lamp");
 
     await page.goBack();
     await catalogPage.expectLoaded();
-    await catalogPage.expectCurrentGroup("Усі");
+    await catalogPage.expectTicked("Світильники", false);
     await expect(catalogPage.searchInput).toHaveValue("lamp");
   });
 
@@ -61,11 +61,11 @@ test.describe("catalog", () => {
   }) => {
     await catalogPage.open("?category=chairs");
     await catalogPage.expectLoaded("Стільці");
-    await catalogPage.expectCurrentGroup("Меблі");
+    await catalogPage.expectTicked("Меблі", "mixed");
 
-    await catalogPage.removeFilter("Стільці");
+    await catalogPage.tick("Стільці");
     await catalogPage.expectLoaded();
-    await catalogPage.expectCurrentGroup("Усі");
+    await catalogPage.expectTicked("Меблі", false);
   });
 
   // Not the chairs: the tests that write to the database publish theirs there.

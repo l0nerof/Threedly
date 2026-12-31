@@ -76,7 +76,7 @@ export function ListResults<TItem extends { id: string }>({
       aria-label={label}
       aria-busy={!data ? !isError : isStale}
       tabIndex={-1}
-      className="outline-none"
+      className="@container/list outline-none"
     >
       {data ? (
         data.items.length > 0 ? (

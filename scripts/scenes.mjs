@@ -1,5 +1,6 @@
 // What stands on the pictures that scripts/render-scenes.mjs takes. Metres and
-// radians, like the rooms in src/business/constants/rooms.ts.
+// radians, like the rooms in src/business/constants/rooms.ts, and `room` names
+// one of those: its picture holds the place until the room itself is there.
 
 /** Between two models that stand side by side. */
 const GAP = 0.34;
@@ -20,7 +21,7 @@ function lineUp(name, height, models) {
   return {
     name,
     size: [2800, 440],
-    reach: total / 2,
+    reach: { x: total / 2, z: 0 },
     camera: {
       target: [0, height * 0.4, 0],
       distance,
@@ -39,7 +40,7 @@ function lineUp(name, height, models) {
 const room = (name, camera, pieces) => ({
   name,
   size: [1600, 1200],
-  reach: 3.4,
+  reach: { x: 3.1, z: 3.1 },
   camera,
   pieces: pieces.map(([slug, x, z, turn = 0, lift = 0]) => ({
     slug,
@@ -51,6 +52,7 @@ const room = (name, camera, pieces) => ({
 });
 
 export const scenes = [
+  { name: "living", size: [1600, 1200], room: "LIVING_ROOM" },
   lineUp("all", 2.36, [
     ["bar-counter-table", 1.5, 0.35],
     ["tulip-side-chair", 0.6, -0.4],

@@ -85,7 +85,7 @@ export class LiveScene {
   private selected: string | null = null;
   private hovered: string | null = null;
   private press: Press | null = null;
-  private isPlaying = true;
+  private isPlaying = false;
   private time = 0;
   private orbit: Orbit = { azimuth: 0, elevation: 0 };
   private orbitGoal = this.orbit;
@@ -125,11 +125,19 @@ export class LiveScene {
     this.fit();
   }
 
-  /** A new piece lands on the floor. */
-  add(id: string, model: Object3D, { x, z, turn }: Omit<ScenePlace, "lift">) {
+  /** A new piece lands on the floor, or stands there from the start. */
+  add(
+    id: string,
+    model: Object3D,
+    { x, z, turn }: Omit<ScenePlace, "lift">,
+    isLanding = true,
+  ) {
     if (this.isGone) return;
     const home = { x, z, turn, lift: 0 };
-    const place = { ...home, lift: this.options.isCalm ? 0 : DROP };
+    const place = {
+      ...home,
+      lift: isLanding && !this.options.isCalm ? DROP : 0,
+    };
     this.homes.set(id, home);
     this.goals.set(id, home);
     this.places.set(id, place);
