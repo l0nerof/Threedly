@@ -272,6 +272,7 @@
     "button": "Download",
     "downloadFile": "Download {name}",
     "pending": "Preparing file…",
+    "pendingShort": "Preparing…",
     "errors": {
       "unauthorized": "Sign in to download models.",
       "modelUnavailable": "This model is no longer available.",

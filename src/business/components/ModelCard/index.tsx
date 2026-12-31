@@ -21,7 +21,12 @@ type ModelCardProps = {
   titleHeadingLevel?: 2 | 3;
 };
 
-/** Below 18rem wide the card shows its count and its buttons as icons. */
+// Words with icons from 19rem on, words alone from 13.25rem. Only a phone, with
+// two cards in a row, leaves the buttons with their icons.
+const ACTIONS =
+  "@min-[13.25rem]/model-card:grid-cols-[auto_minmax(0,1fr)] @min-[19rem]/model-card:grid-cols-2 @min-[13.25rem]/model-card:@max-[19rem]/model-card:*:has-[>svg]:px-2 @min-[13.25rem]/model-card:@max-[19rem]/model-card:[&_svg]:hidden";
+const ACTION_LABEL = "hidden truncate @min-[13.25rem]/model-card:inline";
+
 function ModelCard({
   imageLoading,
   imageSizes = "(max-width: 768px) 100vw, (max-width: 1400px) 50vw, 33vw",
@@ -75,17 +80,15 @@ function ModelCard({
             />
           </>
         }
+        actionsClassName={ACTIONS}
         actions={
           <>
-            <QuickView
-              model={model}
-              labelClassName="hidden @2xs/model-card:inline"
-            />
+            <QuickView model={model} labelClassName={ACTION_LABEL} />
             <DownloadModelButton
               modelId={model.id}
               minimumPlan={model.minimum_plan}
               variant="outline"
-              labelClassName="hidden @2xs/model-card:inline"
+              labelClassName={ACTION_LABEL}
             />
           </>
         }

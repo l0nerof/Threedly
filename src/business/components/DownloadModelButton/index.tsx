@@ -84,8 +84,10 @@ function DownloadModelButton({
   if (!isPending && (access.status === "plan" || access.status === "limit")) {
     const isPlan = access.status === "plan";
     const plan = PLAN_LABELS[minimumPlan];
-    const date = formatDay(downloadsMonth().end, locale);
-    const reason = isPlan ? t("needsPlan", { plan }) : t("needsDate", { date });
+    const { end } = downloadsMonth();
+    const reason = isPlan
+      ? t("needsPlan", { plan })
+      : t("needsDate", { date: formatDay(end, locale) });
     const Icon = isPlan ? Lock : CalendarClock;
 
     return (
@@ -97,7 +99,7 @@ function DownloadModelButton({
               ? t("plans")
               : isPlan
                 ? t("planShort", { plan })
-                : t("dateShort", { date })}
+                : t("dateShort", { date: formatDay(end, locale, "short") })}
           </span>
         </Link>
       </Button>
@@ -128,7 +130,7 @@ function DownloadModelButton({
       />
       <span className={labelClassName}>
         {isPending
-          ? t("pending")
+          ? t(isLarge ? "pending" : "pendingShort")
           : isAgain && !isLarge
             ? t("againShort")
             : details

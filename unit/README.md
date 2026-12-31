@@ -440,6 +440,7 @@ The live Storage/RPC diagnostic is separate from these unit tests. Next.js cooki
 - [x] Prevents duplicate pending requests and allows another attempt afterward
 - [x] Passes explicit file IDs and names the file even when the label is hidden
 - [x] Says on the button itself what will be downloaded, where it is given the details
+- [x] A small button says its state in a word or two: "Preparing…", or the day of the new month with the month shortened
 - [x] Shows every typed action error and rejected-action failures without downloading or refreshing
 - [x] Renders real EN/UA messages using the actual toast UI and query client
 - [x] Leads a guest to the login and back, a lower plan and a used up limit to the plans; the month is the database's one, in UTC

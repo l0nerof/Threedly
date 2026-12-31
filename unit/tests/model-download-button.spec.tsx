@@ -197,6 +197,7 @@ describe("DownloadModelButton", () => {
         .getAttribute("aria-busy"),
     ).toBe("true");
     expect(button).toHaveProperty("disabled", true);
+    expect(button.textContent).toBe("Preparing…");
     expect(downloads).toEqual([]);
 
     deferred.resolve({ ok: true, url: downloadUiFixture.url });
@@ -368,6 +369,25 @@ describe("DownloadModelButton", () => {
       "You have used 5 of 5 downloads this month. The limit resets on January 1.",
     );
   });
+
+  it.each([
+    ["en", "From Jan 1"],
+    ["ua", "З 1 січ."],
+  ] as const)(
+    "names that day in a word or two on a small button (%s)",
+    async (locale, label) => {
+      vi.useFakeTimers({
+        toFake: ["Date"],
+        now: new Date("2026-12-31T22:30:00Z"),
+      });
+      for (let model = 1; model <= 5; model += 1)
+        addDownload(READER, `other-${model}`, "2026-12-01T00:00:00.000Z");
+      renderButton({ locale });
+
+      const link = await screen.findByRole("link");
+      expect(link.textContent?.replace(/\s/g, " ")).toBe(label);
+    },
+  );
 
   it("still gives what was downloaded this month when the limit is used up", async () => {
     for (const model of [downloadUiFixture.modelId, "b", "c", "d", "e"])
