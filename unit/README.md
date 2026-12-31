@@ -95,6 +95,7 @@ Three new specs exercise 46 checks through the actual routes/editor, React Hook 
 
 - [x] New/existing UA/EN routes, owner/session access, invalid/missing IDs, service failures and noindex metadata.
 - [x] No writes on mount, typing or file selection; explicit partial draft save and a stable create ID after failure.
+- [x] The catalog's card beside the form takes its title and format from what is typed and chosen.
 - [x] Manual direct source upload, valid/invalid cover selection, local undo and blob URL cleanup.
 - [x] Confirmed text/old active files retained after transfer failure, retry without repeating the confirmed metadata save.
 - [x] Complete unchanged draft publication, frozen-copy retry without a new model, cancellation and confirmed deletion.
