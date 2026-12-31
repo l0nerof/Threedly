@@ -1,8 +1,10 @@
 import type { Tables } from "@/src/business/types/database.generated";
+import { downloadsMonth } from "@/src/business/utils/downloadsMonth";
 
 type DatabaseTables = {
   categories: Tables<"categories">;
   category_groups: Tables<"category_groups">;
+  downloads: Tables<"downloads">;
   models: Tables<"models">;
   profiles: Tables<"profiles">;
 };
@@ -12,14 +14,20 @@ type Row = Record<string, unknown>;
 const SOME_DAY = "2026-05-01T10:00:00.000Z";
 
 function emptyTables(): { [Name in TableName]: DatabaseTables[Name][] } {
-  return { categories: [], category_groups: [], models: [], profiles: [] };
+  return {
+    categories: [],
+    category_groups: [],
+    downloads: [],
+    models: [],
+    profiles: [],
+  };
 }
 
 /** The tables that the public pages read, and who reads them. */
 export const database = {
   viewerId: null as string | null,
-  /** These tables answer with an error. */
-  broken: new Set<TableName>(),
+  /** These tables and functions answer with an error. */
+  broken: new Set<TableName | "get_profile_overview">(),
   /** What is asked from now on is answered only after this. */
   gate: null as Promise<void> | null,
   tables: emptyTables(),
@@ -81,6 +89,17 @@ export function addDesigner(
     updated_at: SOME_DAY,
     ...profile,
   });
+}
+
+/** Now, unless another day is given. */
+export function addDownload(
+  user_id: string,
+  model_id: string | null,
+  created_at = new Date().toISOString(),
+) {
+  const { downloads } = database.tables;
+  const id = `download-${downloads.length + 1}`;
+  downloads.push({ id, user_id, model_id, created_at });
 }
 
 /** Published ones, called «Model 1», «Model 2» and so on. */
@@ -183,6 +202,11 @@ class MemoryQuery {
   eq(column: string, value: unknown) {
     if (column === "models.status") this.modelStatus = value;
     else this.rows = this.rows.filter((row) => row[column] === value);
+    return this;
+  }
+
+  gte(column: string, value: string) {
+    this.rows = this.rows.filter((row) => compare(row[column], value) >= 0);
     return this;
   }
 
@@ -298,7 +322,33 @@ class MemoryQuery {
   }
 }
 
-/** Stands in for a Supabase client on the server. */
+/** What the database counts for the one who asks. */
+function profileOverview() {
+  const { downloads, models, profiles } = database.tables;
+  const profile = profiles.find(({ id }) => id === database.viewerId);
+  if (!profile) return null;
+
+  const { end, start } = downloadsMonth();
+  const month = downloads.filter(
+    ({ created_at, user_id }) =>
+      user_id === profile.id &&
+      created_at >= start.toISOString() &&
+      created_at < end.toISOString(),
+  );
+
+  return {
+    profile_id: profile.id,
+    plan_key: profile.plan_key,
+    downloads_limit_monthly: profile.downloads_limit_monthly,
+    downloads_used_this_month: month.length,
+    published_uploads: models.filter(
+      ({ creator_id }) => creator_id === profile.id,
+    ).length,
+    favorite_models: 0,
+  };
+}
+
+/** Stands in for a Supabase client, on the server and in the browser. */
 export function createDatabaseClientMock() {
   return {
     auth: {
@@ -308,5 +358,13 @@ export function createDatabaseClientMock() {
       }),
     },
     from: (table: TableName) => new MemoryQuery(table),
+    rpc: (name: "get_profile_overview") => ({
+      abortSignal: () => ({
+        maybeSingle: async () =>
+          database.broken.has(name)
+            ? { data: null, error: { message: `${name} cannot be asked` } }
+            : { data: profileOverview(), error: null },
+      }),
+    }),
   };
 }

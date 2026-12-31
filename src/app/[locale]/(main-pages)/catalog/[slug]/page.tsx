@@ -67,7 +67,11 @@ export default async function ModelPage({ params }: Props) {
           locale={locale}
           files={
             <Suspense fallback={<Skeleton className="h-16 rounded-xl" />}>
-              <ModelFiles modelId={model.id} locale={locale} />
+              <ModelFiles
+                modelId={model.id}
+                minimumPlan={model.minimum_plan}
+                locale={locale}
+              />
             </Suspense>
           }
         />

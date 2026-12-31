@@ -88,6 +88,7 @@ function ModelCard({
             </Button>
             <DownloadModelButton
               modelId={model.id}
+              minimumPlan={model.minimum_plan}
               variant="outline"
               labelClassName="hidden @2xs/model-card:inline"
             />

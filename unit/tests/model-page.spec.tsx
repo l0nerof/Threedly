@@ -172,12 +172,8 @@ describe("the model's page", () => {
     expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
   });
 
-  it("downloads the model, naming its format and size, and has no 3D preview yet", async () => {
+  it("downloads the model, naming its format and size", async () => {
     show(<ModelHero model={model} locale={LocaleCode.English} files={null} />);
-    expect(screen.getByRole("button", { name: "Preview" })).toHaveProperty(
-      "disabled",
-      true,
-    );
 
     fireEvent.click(
       screen.getByRole("button", { name: /^Download FBX · 1\.8\sMB$/ }),

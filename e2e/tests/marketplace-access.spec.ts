@@ -12,19 +12,31 @@ test.describe("marketplace access — isolated local accounts", () => {
   );
   test.setTimeout(90_000);
 
-  test("guest download requires login and records no usage", async ({
+  test("a guest signs in from the model's page and downloads it there", async ({
     localMarketplace,
+    loginPage,
     marketplaceAccessPage,
+    modelPage,
   }) => {
     const model = await localMarketplace.createModel("free", "guest");
     await marketplaceAccessPage.openModel(model);
-    await marketplaceAccessPage.expectDownloadDenied(
-      "Увійдіть в акаунт, щоб завантажувати моделі.",
+    await modelPage.expectDownloadNote(
+      "Безплатний акаунт дає 5 завантажень на місяць.",
     );
+    await modelPage.downloadLink("Увійти й завантажити").click();
+    const { email, password } = localMarketplace.reader;
+    await loginPage.fillAndSubmit(email, password);
+
+    await modelPage.expectLoaded(model.title_ua);
     expect((await localMarketplace.readerState()).downloads).toHaveLength(0);
+    await modelPage.expectDownloadNote(
+      "Залишилось 5 з 5 завантажень цього місяця.",
+    );
+    await marketplaceAccessPage.download(4);
+    expect((await localMarketplace.readerState()).downloads).toHaveLength(1);
   });
 
-  test("Free cannot download a Pro model and consumes no quota", async ({
+  test("Free is led from a Pro model to the plans and consumes no quota", async ({
     localMarketplace,
     marketplaceAccessPage,
   }) => {
@@ -32,7 +44,8 @@ test.describe("marketplace access — isolated local accounts", () => {
     await marketplaceAccessPage.login(localMarketplace.reader);
     await marketplaceAccessPage.openModel(model);
     await marketplaceAccessPage.expectDownloadDenied(
-      "Ваш поточний план не надає доступу до цієї моделі.",
+      "Потрібен план Pro.",
+      "Потрібен план Pro або Max, а у вас Free.",
     );
     expect((await localMarketplace.readerState()).downloads).toHaveLength(0);
     await marketplaceAccessPage.expectQuota(0, 5);
@@ -50,21 +63,28 @@ test.describe("marketplace access — isolated local accounts", () => {
     expect((await localMarketplace.readerState()).downloads_limit_monthly).toBe(
       5,
     );
-    for (const model of models.slice(0, 5)) {
+    for (const [index, model] of models.slice(0, 5).entries()) {
       await marketplaceAccessPage.openModel(model);
-      await marketplaceAccessPage.download();
+      await marketplaceAccessPage.download(4 - index);
     }
     await marketplaceAccessPage.expectQuota(5, 0);
     await marketplaceAccessPage.openModel(models[5]);
+    const today = new Date();
+    const nextMonth = new Intl.DateTimeFormat("uk-UA", {
+      day: "numeric",
+      month: "long",
+      timeZone: "UTC",
+    }).format(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1));
     await marketplaceAccessPage.expectDownloadDenied(
-      "Місячний ліміт завантажень вичерпано. Моделі, які ви вже завантажували цього місяця, можна завантажувати повторно.",
+      `Доступно з ${nextMonth}: місячний ліміт вичерпано.`,
+      `Ви використали всі завантаження цього місяця: 5 з 5. Ліміт оновиться ${nextMonth}.`,
     );
     await page.screenshot({
       path: testInfo.outputPath("quota-denied.png"),
       animations: "disabled",
     });
     await marketplaceAccessPage.openModel(models[0]);
-    await marketplaceAccessPage.download();
+    await marketplaceAccessPage.download(0);
     await marketplaceAccessPage.expectQuota(5, 0);
     const state = await localMarketplace.readerState();
     expect(state.downloads).toHaveLength(5);

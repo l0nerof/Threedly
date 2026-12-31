@@ -1,6 +1,7 @@
 "use client";
 
 import { FAVORITES_USER_STALE_TIME_MS } from "@/src/business/constants/favorites";
+import { downloadsQueryKeys } from "@/src/business/queries/downloads";
 import {
   favoritesQueryKeys,
   fetchCurrentUserId,
@@ -11,10 +12,12 @@ import { type Query, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
-function isPrivateFavoriteList(query: Query) {
+/** What belongs to one member: their id is the third part of its key. */
+function isPrivate({ queryKey: [root, kind] }: Query) {
   return (
-    query.queryKey[0] === favoritesQueryKeys.root[0] &&
-    (query.queryKey[1] === "models" || query.queryKey[1] === "designer-follows")
+    root === downloadsQueryKeys.root[0] ||
+    (root === favoritesQueryKeys.root[0] &&
+      (kind === "models" || kind === "designer-follows"))
   );
 }
 
@@ -46,7 +49,7 @@ export function useFavoritesSession() {
       if (previous === userId) return;
       previousUser.current = userId;
       const isPreviousList = (query: Query) =>
-        isPrivateFavoriteList(query) && query.queryKey[2] !== userId;
+        isPrivate(query) && query.queryKey[2] !== userId;
       void queryClient.cancelQueries({ predicate: isPreviousList });
       queryClient.removeQueries({ predicate: isPreviousList });
       queryClient.setQueryData<number>(

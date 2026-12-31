@@ -81,7 +81,8 @@ Tokens live in `src/app/[locale]/globals.css`: the light theme is the «Ретр
 
 - The breadcrumbs lead to the whole catalog and to the model's category. The model stands large in the same well as on its card. The files lie under it; the designer, the download button and the facts stand beside it.
 - A model with a preview file stands there in 3D (`ModelViewer`): it turns by itself until it is stopped, follows a drag, shows itself as a render, as clay and as wires, and tells its size. The cover holds its place until it loads, and keeps it without WebGL. Where the viewer is small, the model stands clear of its buttons, and a finger does the turning.
-- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note above it says which plans include the model.
+- The red button says what it downloads («Завантажити GLB · 1,8 МБ»), and the note under it says how many downloads are left this month. Whoever cannot have the model gets the way to it instead: a guest «Увійти й завантажити», a lower plan or a used up limit «Переглянути плани» with the reason, down to the day when the limit starts anew. A model that was downloaded this month offers to do it again for free. On cards the same button says it in a word or two: «Ще раз», «План Pro», «З 1 січня».
+- A download is answered by a toast that says what is left and leads to the library.
 - The facts are clay labels stuck on a little crooked, in one tone per model. What is not known has no label.
 - Nothing hides behind tabs: every file is listed, with a button of its own.
 - Up to four other models of the category follow. Without any, or when they cannot be read, there is no such section.
@@ -139,7 +140,7 @@ The whole redesign ships as one pull request. Each phase is its own commit (or a
 6. Designers and pricing. Designers get the shared avatar with its initials and tone.
 7. Auth and profile pages. «Створити модель» there becomes «Додати модель», as in the header.
 
-Separate features come later: favorites in the header and the download quota on the model's page.
+Separate features come later: favorites in the header.
 
 ## Owner Decisions That Stay
 

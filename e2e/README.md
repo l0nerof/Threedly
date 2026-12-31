@@ -240,7 +240,7 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 - [x] The model stands in 3D (real WebGL): it turns, goes back to its first side, changes its look and tells its size
 - [x] At 390 px nothing is wider than the screen, and the designer's page leads back to the model
 - [x] A related model opens its own page
-- [x] A guest is asked to sign in instead of downloading
+- [x] The download leads a guest to the login, which knows the way back
 - [x] A missing model answers 404 and leads to the catalog
 
 ## Known Gaps
@@ -255,9 +255,9 @@ Fixture teardown now discovers all avatar objects under the IDs created by the c
 
 Seven registered scenarios use `localMarketplace` with the same local-write opt-in. Every scenario creates its own owner/reader/other accounts; fixed test emails fail explicitly on collision and never take over an existing account. This fixture reads and validates local CLI status in Node, accepts only the local API on port 54321, and keeps the service-role key out of the browser and reports. It uses the generated database types, Zod-validated responses and actual Auth/Data/Storage APIs. Browser actions exercise the real application; authenticated SDK reads additionally verify private-file access.
 
-- Guest download denial, with no downloaded file.
-- Free → Pro denial, unchanged download history and available quota.
-- Five distinct Free downloads with byte checks, sixth-model denial, repeat download allowed at exhausted quota and exactly five history rows.
+- A guest signs in from a model's page, comes back to it and downloads the model; nothing is counted before that.
+- A Free account is led from a Pro model to the plans, with unchanged download history and available quota.
+- Five distinct Free downloads with byte checks and the number that is left after each, a sixth model that waits for the next month, a repeat download allowed at exhausted quota and exactly five history rows.
 - New upload page denies an account without creator permission.
 - A private source/cover exists and is readable by its owner, but another creator cannot read either file or open the draft route.
 - Revocation while an editor is open rejects replacement-file upload, preserves active assets, permits saving existing text and permits deletion.

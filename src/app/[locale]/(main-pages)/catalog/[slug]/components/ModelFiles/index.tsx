@@ -1,14 +1,16 @@
 import DownloadModelButton from "@/src/business/components/DownloadModelButton";
 import ModelFileList from "@/src/business/components/ModelFileList";
+import type { CatalogPlanKey } from "@/src/business/types/catalog";
 import { fetchPublicModelFiles } from "@/src/business/utils/supabase/modelFiles";
 import { getTranslations } from "next-intl/server";
 
 type ModelFilesProps = {
   modelId: string;
+  minimumPlan: CatalogPlanKey;
   locale: string;
 };
 
-async function ModelFiles({ modelId, locale }: ModelFilesProps) {
+async function ModelFiles({ modelId, minimumPlan, locale }: ModelFilesProps) {
   const [t, result] = await Promise.all([
     getTranslations({ locale, namespace: "ModelPage.files" }),
     fetchPublicModelFiles(modelId),
@@ -39,6 +41,7 @@ async function ModelFiles({ modelId, locale }: ModelFilesProps) {
         renderAction={(file) => (
           <DownloadModelButton
             modelId={modelId}
+            minimumPlan={minimumPlan}
             fileId={file.id}
             fileName={file.file_name}
             variant="outline"

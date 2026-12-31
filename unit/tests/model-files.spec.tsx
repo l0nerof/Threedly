@@ -229,7 +229,11 @@ describe("public model file metadata", () => {
 });
 
 async function renderFiles(locale: "ua" | "en" = "en") {
-  const content = await ModelFiles({ modelId: fixture.modelId, locale });
+  const content = await ModelFiles({
+    modelId: fixture.modelId,
+    minimumPlan: "free",
+    locale,
+  });
   render(
     <QueryClientProvider
       client={

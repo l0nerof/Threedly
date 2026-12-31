@@ -108,6 +108,7 @@ function PreviewContent({
 }) {
   const t = useTranslations("Profile.uploads.editor.preview");
   const files = useTranslations("ModelPage.files");
+  const downloads = useTranslations("Downloads");
   const locale = useLocale();
   const [language, setLanguage] = useState<"ua" | "en">(
     locale === "ua" ? "ua" : "en",
@@ -290,7 +291,9 @@ function PreviewContent({
           </div>
         )}
 
-        <ModelDownloadPanel plan={metadata.minimumPlan}>
+        <ModelDownloadPanel
+          note={downloads("note.access", { plan: metadata.minimumPlan })}
+        >
           <Button
             type="button"
             size="lg"
