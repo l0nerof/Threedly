@@ -91,6 +91,61 @@ describe("profile library action", () => {
     });
   });
 
+  it("adds what the quick view shows, to each model its own", async () => {
+    const models = [createLibraryModel(1), createLibraryModel(2)];
+    const facts = {
+      file_size_bytes: 1_800_000,
+      polygon_count: 12_400,
+      preview_model_path: "/demo/sofa.glb",
+    };
+    const creator = { id: libraryDesigner.id, username: "library_studio" };
+    mocks.maybeSingle.mockResolvedValueOnce({
+      data: createLibraryFixture({ downloaded_count: 2, models }),
+      error: null,
+    });
+    mocks.readModels.mockResolvedValueOnce({
+      data: [
+        { id: createLibraryModel(3).id, ...facts, creator: null },
+        {
+          id: models[1].id,
+          ...facts,
+          creator: { ...creator, avatar_path: "creator/avatar.webp" },
+        },
+      ],
+      error: null,
+    });
+
+    const result = await fetchProfileLibraryData();
+
+    expect(result.ok && result.library.models).toEqual([
+      models[0],
+      {
+        ...models[1],
+        ...facts,
+        creator: {
+          ...creator,
+          avatar_path:
+            "https://library.example.test/storage/v1/object/public/avatars/creator/avatar.webp",
+        },
+      },
+    ]);
+  });
+
+  it.each([
+    ["fails", async () => ({ data: null, error: { message: "private" } })],
+    ["is lost", () => Promise.reject(new Error("private"))],
+    ["does not end", () => new Promise<never>(() => {})],
+  ])("opens without that when its reading %s", async (_, read) => {
+    vi.useFakeTimers();
+    mocks.readModels.mockImplementationOnce(read);
+
+    const result = fetchProfileLibraryData();
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(await result).toEqual({ ok: true, library: createLibraryFixture() });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("validates designers, preserves full portfolio counts and resolves avatars", async () => {
     const designer = {
       ...libraryDesigner,

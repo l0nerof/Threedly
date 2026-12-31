@@ -18,6 +18,7 @@ import { Button } from "@/src/shared/components/Button";
 import { cn } from "@/src/shared/utils/cn";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useOptimistic, useTransition } from "react";
+import { MyPlanFilter } from "../CatalogFilters/MyPlanFilter";
 import { Branch } from "./Branch";
 import { TickRow } from "./TickRow";
 
@@ -160,6 +161,11 @@ function CatalogOutliner({
       </Section>
 
       <Section title={t("plan.title")}>
+        <MyPlanFilter
+          as={TickRow}
+          plans={shown.plans}
+          onChange={(plans) => change({ ...shown, plans })}
+        />
         {catalogPlanKeys.map((plan) => (
           <TickRow
             key={plan}

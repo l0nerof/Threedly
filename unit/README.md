@@ -87,7 +87,7 @@ Three specs add 42 deterministic checks using the real editor, Sheet/Dialog, sha
 - [x] Escape/focus restoration in jsdom, fresh content on reopen, closed-preview late responses, changed accounts and new session revisions.
 - [x] Transport cancellation/timeout and actual Next.js control-flow preservation.
 
-Existing public hero/files tests also verify that the disabled public Preview and real Download controls retain their behavior after extracting shared presentation. Content-language switching changes model text and file-size formatting; interface labels retain the editor's current locale. jsdom checks do not establish real keyboard behavior, file bytes, HTTP/cookies, responsive/fullscreen layout or visual fidelity. Those remain for final browser/E2E QA; no dev server or browser was started.
+Existing public hero/files tests also verify that the real Download controls retain their behavior after extracting shared presentation. Content-language switching changes model text and file-size formatting; interface labels retain the editor's current locale. jsdom checks do not establish real keyboard behavior, file bytes, HTTP/cookies, responsive/fullscreen layout or visual fidelity. Those remain for final browser/E2E QA; no dev server or browser was started.
 
 ## Publication Editor UI (`model-publication-editor*.spec.*`)
 
@@ -149,6 +149,7 @@ The real page, messages and query client; only routing, the catalog's two action
 - [x] Whole groups and single categories replace each other
 - [x] The drawer's Reset clears the picks without applying them
 - [x] The search through categories appears from 12 of them and matches the names of categories and groups
+- [x] Members on Free and Pro leave in the list what their plan opens, at one press on the page or in the drawer; guests and Max members are not asked
 - [x] Applied filters come off one by one or together, without the search, the order and a single group
 - [x] Clearing the search keeps the focus in its field, and Enter leads to the models
 - [x] The sort menu marks the current order and keeps the usual one out of the address
@@ -273,6 +274,15 @@ The real sections, queries and messages over an in-memory database (`unit/mocks/
 - [x] A card's cover turns after the mouse that stays on it, not after one that passes by or a finger; all the cards share one canvas and give it back
 
 `unit/mocks/model-stage.ts` stands in for WebGL and makes glTF files that the real loader reads. How a model looks is a matter for `e2e/tests/model.spec.ts` and a check in the browser.
+
+## Quick View (`quick-view.spec.tsx`)
+
+Opened from a real model card.
+
+- [x] It tells the model's facts and leads to its designer, its download and its page, without what is not known
+- [x] It stands in 3D, or shows the cover of a model that has no 3D view
+- [x] It takes the focus itself and gives it back to the card, and closes behind its links
+- [x] A press on a toast leaves it open, a press beside it does not
 
 ## Missing Data (`load-or-null.spec.ts`)
 
@@ -448,6 +458,7 @@ The async page is invoked directly with the real action, schemas, translation me
 - [x] Normalizes invalid URL parameters, passes tab/page only and accepts the clamped last page
 - [x] Rejects wrong-user, wrong-tab, malformed, duplicated, oversized and inconsistent count/page responses
 - [x] Resolves cover/avatar paths and strips unexpected private fields from nested data
+- [x] Reads what the quick view shows for the models of the page, and opens without it when that fails or does not end
 - [x] Separates guests, service failures, valid empty accounts and timeouts; preserves Next.js control-flow errors
 - [x] Uses one ten-second deadline across client creation, Auth and RPC, clearing timers on completion
 - [x] Renders full counts, real model/designer cards, locale-aware links and Ukrainian numbers
@@ -529,6 +540,7 @@ Shared SDK/router recorders and deterministic fixtures live in `unit/mocks/favor
 | Clay figures                | `src/business/utils/clay/figures.ts` and `public/clay`                          | `clay-figures.spec.ts`            | `[x] Covered` |
 | Models in 3D                | `src/business/utils/stage`                                                      | `model-stage.spec.ts`             | `[x] Covered` |
 | 3D viewer and live covers   | `src/business/components/ModelViewer` and `ModelCover`                          | `model-viewer.spec.tsx`           | `[x] Covered` |
+| Quick view                  | `src/business/components/QuickView` and `ModelMedia`                            | `quick-view.spec.tsx`             | `[x] Covered` |
 | Missing data                | `src/business/utils/loadOrNull.ts`                                              | `load-or-null.spec.ts`            | `[x] Covered` |
 | Model page                  | `src/app/[locale]/(main-pages)/catalog/[slug]`                                  | `model-page.spec.tsx`             | `[x] Covered` |
 | Model texts                 | `src/business/utils/formatFileSize.ts` and `localizedModelText.ts`              | `model-text.spec.ts`              | `[x] Covered` |

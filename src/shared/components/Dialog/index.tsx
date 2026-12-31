@@ -2,6 +2,7 @@
 
 import { useOpenerFocus } from "@/src/shared/hooks/use-opener-focus";
 import { cn } from "@/src/shared/utils/cn";
+import { ignoreNotices } from "@/src/shared/utils/ignoreNotices";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 
@@ -39,6 +40,7 @@ function DialogContent({
           "bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1.25rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border shadow-xl outline-none motion-reduce:animate-none",
           className,
         )}
+        onInteractOutside={ignoreNotices}
         {...focusHandlers}
         {...props}
       >

@@ -69,6 +69,7 @@ vi.mock("next-intl/server", async () =>
 const model: ModelDetails = {
   category: { name_en: "Sofas", name_ua: "Дивани", slug: "sofas" },
   cover_image_path: "/cover.webp",
+  preview_model_path: null,
   creator: { avatar_path: null, id: "designer-1", username: "anna_kovalenko" },
   description_en: "Soft sofa for premium interiors.",
   description_ua: "М\u02BCякий диван для преміальних інтер\u02BCєрів.",

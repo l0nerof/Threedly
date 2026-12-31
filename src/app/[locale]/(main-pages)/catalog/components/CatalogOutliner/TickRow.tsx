@@ -30,7 +30,7 @@ export function TickRow({
   return (
     <div
       className={cn(
-        "hover:bg-accent/60 has-data-[state=checked]:bg-accent flex h-8 items-center rounded-md pr-2 pl-2 transition-colors pointer-coarse:h-11",
+        "hover:bg-accent/60 has-data-[state=checked]:bg-accent flex min-h-8 items-center rounded-md px-2 transition-colors pointer-coarse:min-h-11",
         className,
       )}
     >
@@ -42,9 +42,9 @@ export function TickRow({
       />
       <label
         htmlFor={id}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center pl-2.5 text-sm"
+        className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch py-1.5 pl-2.5 text-sm wrap-anywhere"
       >
-        <span className="truncate">{children}</span>
+        {children}
       </label>
       {count !== undefined && (
         <span className="text-muted-foreground font-mono text-xs tabular-nums">

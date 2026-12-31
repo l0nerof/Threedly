@@ -8,11 +8,18 @@ type ModelAuthorProps = {
   caption: string;
   /** The designer's page. Without it the name is plain text. */
   href?: string;
+  onNavigate?: () => void;
   action?: ReactNode;
 };
 
 /** Who made the model. */
-function ModelAuthor({ creator, caption, href, action }: ModelAuthorProps) {
+function ModelAuthor({
+  creator,
+  caption,
+  href,
+  onNavigate,
+  action,
+}: ModelAuthorProps) {
   const identity = (
     <>
       <ProfileAvatar
@@ -35,6 +42,7 @@ function ModelAuthor({ creator, caption, href, action }: ModelAuthorProps) {
       {href ? (
         <Link
           href={href}
+          onClick={onNavigate}
           className="group/author focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-3"
         >
           {identity}

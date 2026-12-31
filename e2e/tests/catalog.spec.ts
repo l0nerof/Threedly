@@ -1,4 +1,5 @@
 import { expect, test } from "../fixtures";
+import { STORAGE_STATE_PATH, isDemoSessionAvailable } from "../global-setup";
 
 test.describe("catalog", () => {
   test("on a phone the drawer narrows the list, and its filters come off one by one", async ({
@@ -113,6 +114,31 @@ test.describe("catalog", () => {
     await catalogPage.expectNoLiveCover();
   });
 
+  test("a quick view stands in 3D over the list and leads on to the model's page", async ({
+    catalogPage,
+    modelPage,
+    page,
+    quickView,
+  }) => {
+    const title = "Curved Studio Sofa";
+    await catalogPage.open("?category=sofas");
+    await catalogPage.expectLoaded("Дивани");
+
+    await quickView.open(title);
+    await expect(modelPage.stage.locator("canvas")).toBeVisible();
+    await modelPage.expectFact("Формат", "GLB");
+    await modelPage.expectFact("Полігони", "84 000");
+
+    await page.keyboard.press("Escape");
+    await quickView.expectClosed();
+    await expect(quickView.opener(title)).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await quickView.pageLink.click();
+    await modelPage.expectLoaded(title);
+    await quickView.expectClosed();
+  });
+
   test("a guest's heart leads to the login, which knows the way back", async ({
     catalogPage,
     loginPage,
@@ -158,5 +184,36 @@ test.describe("catalog", () => {
     await expect(page).toHaveURL(/\/ua\/catalog$/);
     await expect(catalogPage.searchInput).toHaveValue("");
     await expect(catalogPage.cards).not.toHaveCount(0);
+  });
+});
+
+test.describe("catalog of a member", () => {
+  test.skip(!isDemoSessionAvailable(), "Demo user session is unavailable");
+  test.use({ storageState: STORAGE_STATE_PATH });
+
+  test("one press leaves only what the plan opens, and the drawer offers the same on a phone", async ({
+    catalogPage,
+    page,
+  }) => {
+    const name = "Доступні на моєму плані Pro";
+    const pill = page.getByRole("checkbox", { name, exact: true });
+    const locked = catalogPage.cards.getByRole("link", { name: /план Max/ });
+    await catalogPage.open("?category=sofas,tables");
+    await catalogPage.expectCount("28 моделей");
+    await expect(locked).not.toHaveCount(0);
+
+    await pill.click();
+    await catalogPage.expectCount("22 моделі");
+    await expect(locked).toHaveCount(0);
+
+    await page.reload();
+    await expect(pill).toBeChecked();
+    await pill.click();
+    await catalogPage.expectCount("28 моделей");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(pill).toBeHidden();
+    await catalogPage.filterBy(name);
+    await catalogPage.expectCount("22 моделі");
   });
 });

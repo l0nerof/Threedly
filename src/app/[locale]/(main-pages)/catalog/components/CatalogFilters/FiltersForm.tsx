@@ -16,6 +16,7 @@ import { pluralForm } from "@/src/business/utils/pluralForm";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CategoryPills } from "./CategoryPills";
+import { MyPlanFilter } from "./MyPlanFilter";
 
 type FiltersFormProps = {
   groups: CatalogGroup[];
@@ -73,6 +74,11 @@ export function FiltersForm({
       </FilterSection>
 
       <FilterSection title={t("filters.plan.title")}>
+        <MyPlanFilter
+          plans={draft.plans}
+          onChange={(plans) => setDraft({ ...draft, plans })}
+          className="self-start"
+        />
         <div className="flex flex-wrap gap-2">
           {catalogPlanKeys.map((plan) => (
             <FilterPill

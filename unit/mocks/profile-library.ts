@@ -65,9 +65,23 @@ const abortSignal = vi.fn<
 >(() => ({ maybeSingle }));
 const rpc = vi.fn(() => ({ abortSignal }));
 const getUser = vi.fn();
+/** The rows of `models`, as they are read for the quick view. */
+const readModels = vi.fn();
+const from = () => ({
+  select: () => ({
+    in: (_: string, ids: string[]) => ({
+      abortSignal: async () => {
+        const { data, error } = await readModels();
+        const rows = data?.filter(({ id }: { id: string }) => ids.includes(id));
+        return { data: rows ?? null, error };
+      },
+    }),
+  }),
+});
 export const libraryMocks = {
   createClient: vi.fn(),
   getUser,
+  readModels,
   rpc,
   abortSignal,
   maybeSingle,
@@ -117,13 +131,14 @@ export function resetLibraryMocks() {
   vi.clearAllMocks();
   libraryMocks.createClient
     .mockReset()
-    .mockResolvedValue({ auth: { getUser }, rpc });
+    .mockResolvedValue({ auth: { getUser }, from, rpc });
   getUser
     .mockReset()
     .mockResolvedValue({ data: { user: { ...libraryUser } }, error: null });
   maybeSingle
     .mockReset()
     .mockResolvedValue({ data: createLibraryFixture(), error: null });
+  readModels.mockReset().mockResolvedValue({ data: [], error: null });
   libraryMocks.browserGetUser
     .mockReset()
     .mockResolvedValue({ data: { user: null }, error: null });
