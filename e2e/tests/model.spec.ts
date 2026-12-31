@@ -63,10 +63,11 @@ test.describe("model page", () => {
   test("leads on to a related model", async ({ modelPage }) => {
     await modelPage.open("curved-studio-sofa");
     await expect(modelPage.related).toHaveCount(4);
-    const related = modelPage.related.first();
-    const title = await related.getByRole("heading").innerText();
+    const related = modelPage.related.first().getByRole("heading");
+    const title = await related.innerText();
 
-    await related.getByRole("link").first().click();
+    // A guest's heart is a link too, once the page knows that they are one.
+    await related.getByRole("link").click();
 
     await modelPage.expectLoaded(title);
   });
