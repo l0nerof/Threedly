@@ -16,15 +16,15 @@ test.describe("home page", () => {
     await expect(catalogPage.searchInput).toHaveValue("lamp");
   });
 
-  test("a category picked for the turntable leads to its models", async ({
-    catalogPage,
+  test("a model picked in the room leads to its own page", async ({
     homePage,
+    modelPage,
   }) => {
     await homePage.open();
-    await homePage.pickCategory("Столи");
-    await homePage.openPickedCategory("Столи");
+    await homePage.pickModel("Velvet Tuxedo Sofa");
+    await homePage.openPickedModel();
 
-    await catalogPage.expectLoaded("Столи");
+    await modelPage.expectLoaded("Velvet Tuxedo Sofa");
   });
 
   test("tiles, models and designers lead to their own pages", async ({
@@ -62,15 +62,21 @@ test.describe("home page", () => {
     await designerProfilePage.expectLoaded(username);
   });
 
-  test("the clay breathes until the reader stops it", async ({ homePage }) => {
+  test("the room turns until the reader stops it, on every page", async ({
+    homePage,
+    page,
+    pricingPage,
+  }) => {
     await homePage.open();
-    await homePage.expectStageMotion(true);
+    await homePage.expectRoomMotion(true);
 
-    await homePage.stagePauseButton.click();
-    await homePage.expectStageMotion(false);
+    await homePage.motionButton.click();
+    await homePage.expectRoomMotion(false);
 
-    await homePage.stagePauseButton.click();
-    await homePage.expectStageMotion(true);
+    await page.goto("/ua/pricing");
+    await pricingPage.expectCubesMotion(false);
+    await pricingPage.motionButton.click();
+    await pricingPage.expectCubesMotion(true);
   });
 
   test("nothing moves for a reader who prefers that", async ({
@@ -81,8 +87,9 @@ test.describe("home page", () => {
     await homePage.open();
     await homePage.expectLoaded();
 
-    await expect(homePage.stagePauseButton).toBeHidden();
+    await expect(homePage.motionButton).toBeHidden();
     await homePage.expectMotion(false);
+    await homePage.expectRoomMotion(false);
   });
 
   test("fits a narrow phone in both languages", async ({

@@ -4,17 +4,16 @@ import { BasePage } from "./base.page";
 export class HomePage extends BasePage {
   readonly heroHeading: Locator;
   readonly pricingLink: Locator;
-  /** Stops the clay behind the turntable and the figure on it. */
-  readonly stagePauseButton: Locator;
+  /** Stops the camera that goes round the room, and starts it again. */
+  readonly motionButton: Locator;
   private readonly hero: Locator;
 
   constructor(page: Page) {
     super(page);
     this.hero = page.getByRole("region", { name: /3D-моделей/ });
     this.heroHeading = this.hero.getByRole("heading", { level: 1 });
-    this.stagePauseButton = this.hero.getByRole("button", {
-      name: "Анімація з глини",
-      exact: true,
+    this.motionButton = this.hero.getByRole("button", {
+      name: / рух фонів$/,
     });
     this.pricingLink = page.getByRole("link", { name: /^ціни$/i }).first();
   }
@@ -46,28 +45,27 @@ export class HomePage extends BasePage {
       .click();
   }
 
-  /** Puts the category's figure on the turntable. */
-  async pickCategory(name: string) {
+  /** Selects a model that stands in the room of the first screen. */
+  async pickModel(name: string) {
     const button = this.hero
-      .getByRole("group", {
-        name: "Категорія на поворотному столі",
-        exact: true,
-      })
-      .getByRole("button", { name });
+      .getByRole("list", { name: "Моделі в цій сцені", exact: true })
+      .getByRole("button", { name, exact: true });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
   }
 
-  /** Follows the link by the figure to the models of its category. */
-  async openPickedCategory(name: string) {
+  /** Follows the tag that hangs over the model. */
+  async openPickedModel() {
     await this.hero
-      .getByRole("link", { name: `${name} в каталозі`, exact: true })
+      .getByRole("link", { name: "Відкрити модель", exact: true })
       .click();
   }
 
-  /** The clay of the first screen, whatever moves below it. */
-  async expectStageMotion(isMoving: boolean) {
-    await this.expectMotion(isMoving, this.hero);
+  async expectRoomMotion(isMoving: boolean) {
+    await this.expectDrawingMotion(
+      isMoving,
+      this.hero.locator("canvas").first(),
+    );
   }
 
   async expectCurrentPlan(name: string) {

@@ -57,10 +57,13 @@ export class ModelPage extends BasePage {
   async stagePicture() {
     await expect(this.stage.locator("canvas")).toBeVisible();
     await this.expectMotion(false, this.stage);
-    // The buttons over the stage look different once they were pressed.
-    const mask = ["Вигляд моделі", "Керування 3D-моделлю"].map((name) =>
-      this.page.getByRole("group", { name, exact: true }),
-    );
+    // The buttons over the stage look different once they were pressed, and the
+    // letters on the axes once those have turned.
+    const mask = [
+      "Вигляд моделі",
+      "Керування 3D-моделлю",
+      "Звідки дивитися",
+    ].map((name) => this.page.getByRole("group", { name, exact: true }));
     return (await this.stage.screenshot({ mask })).toString("base64");
   }
 

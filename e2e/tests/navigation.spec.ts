@@ -9,7 +9,7 @@ test.describe("header navigation", () => {
     await homePage.open();
     await headerNav.openCategoryGroup("Меблі");
     await catalogPage.expectLoaded("Меблі");
-    await catalogPage.expectCurrentGroup("Меблі");
+    await catalogPage.expectTicked("Меблі");
   });
 
   test("the mobile menu opens a filtered catalog and closes", async ({

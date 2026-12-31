@@ -15,19 +15,6 @@ test.describe("pricing page", () => {
     ).toBeVisible();
   });
 
-  test("the metronomes beat until the reader stops them", async ({
-    pricingPage,
-  }) => {
-    await pricingPage.open();
-    await pricingPage.expectMotion(true);
-
-    await pricingPage.pauseButton.click();
-    await pricingPage.expectMotion(false);
-
-    await pricingPage.pauseButton.click();
-    await pricingPage.expectMotion(true);
-  });
-
   test("nothing moves for a reader who prefers that", async ({
     page,
     pricingPage,
@@ -36,8 +23,9 @@ test.describe("pricing page", () => {
     await pricingPage.open();
     await pricingPage.expectLoaded();
 
-    await expect(pricingPage.pauseButton).toBeHidden();
+    await expect(pricingPage.motionButton).toBeHidden();
     await pricingPage.expectMotion(false);
+    await pricingPage.expectCubesMotion(false);
   });
 
   test("fits a narrow phone in both languages", async ({

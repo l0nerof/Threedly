@@ -37,7 +37,7 @@ export function ListItems<TItem extends { id: string }>({
         // Safari measures the page between the old cards and the new ones. If the
         // list could shrink then, paging would throw the reader to the page's top.
         // 18rem: the room for the header, the space under the list and the footer.
-        totalCount > pageSize && "min-h-[calc(100vh-18rem)]",
+        totalCount > pageSize && "min-h-[calc(100vh-14.5rem)]",
       )}
     >
       <div
