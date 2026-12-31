@@ -4,6 +4,7 @@ import ClayNote from "@/src/business/components/ClayNote";
 import { useFavoritesUser } from "@/src/business/hooks/useFavoritesSession";
 import { usePublicationCover } from "@/src/business/hooks/usePublicationCover";
 import { usePublicationEditor } from "@/src/business/hooks/usePublicationEditor";
+import { usePublicationModel } from "@/src/business/hooks/usePublicationModel";
 import { usePublicationSteps } from "@/src/business/hooks/usePublicationSteps";
 import { favoritesQueryKeys } from "@/src/business/queries/favorites";
 import type { PublicationEditorProps } from "@/src/business/types/modelPublicationEditor";
@@ -72,6 +73,7 @@ function EditorContents(props: PublicationEditorProps) {
   const editor = usePublicationEditor(props);
   const steps = usePublicationSteps(editor);
   const cover = usePublicationCover(editor);
+  const model = usePublicationModel(editor, props.ownerId);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [confirmation, setConfirmation] = useState<EditorConfirmation | null>(
     null,
@@ -124,13 +126,18 @@ function EditorContents(props: PublicationEditorProps) {
         <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
           {lifecycle === "draft" ? (
             <div className="flex min-w-0 flex-col">
-              <FileStep editor={editor} steps={steps} />
+              <FileStep editor={editor} model={model} steps={steps} />
               <DetailsStep
                 categoryGroups={props.categoryGroups}
                 editor={editor}
                 steps={steps}
               />
-              <CoverStep cover={cover} editor={editor} steps={steps} />
+              <CoverStep
+                cover={cover}
+                editor={editor}
+                model={model}
+                steps={steps}
+              />
               <PublishStep
                 categoryGroups={props.categoryGroups}
                 editor={editor}

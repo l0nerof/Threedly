@@ -48,4 +48,15 @@ export class BasePage {
   protected async expectPathname(pathname: string) {
     await expect.poll(() => new URL(this.page.url()).pathname).toBe(pathname);
   }
+
+  /** A line of a list of facts. */
+  async expectFact(name: string, value: string) {
+    const label = this.page.getByRole("term").filter({ hasText: name });
+    await expect(
+      this.page
+        .locator("dl > div")
+        .filter({ has: label })
+        .getByRole("definition"),
+    ).toHaveText(value);
+  }
 }

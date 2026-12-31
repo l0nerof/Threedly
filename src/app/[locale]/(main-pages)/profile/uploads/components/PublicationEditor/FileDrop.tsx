@@ -5,7 +5,7 @@ import { type DragEvent, type ReactNode, useId, useState } from "react";
 import { flushSync } from "react-dom";
 
 /** What a file hangs over: the well, or the file that it would replace. */
-const DROP_AREA =
+export const DROP_AREA =
   "outline-2 -outline-offset-2 outline-transparent transition-[outline-color,background-color] duration-200 data-over:outline-primary";
 
 type FileDropProps = {
@@ -15,6 +15,8 @@ type FileDropProps = {
   children: (drop: {
     isOver: boolean;
     browse: () => void;
+    /** Takes a file that comes neither from the list nor from a drop. */
+    select: (file: File) => void;
     undo: () => void;
   }) => ReactNode;
   /** Names the hidden input. */
@@ -77,6 +79,7 @@ export function FileDrop({
       {children({
         isOver,
         browse: () => document.getElementById(inputId)?.click(),
+        select,
         undo: () => select(null),
       })}
       {isRefused && (
@@ -172,20 +175,22 @@ export function ChosenFile({
     <div
       data-over={isOver || undefined}
       className={cn(
-        "bg-surface-elevated flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border p-3",
+        "bg-surface-elevated @container rounded-xl border p-3",
         DROP_AREA,
       )}
     >
-      {art}
-      <div className="min-w-32 flex-1 px-1 sm:min-w-44">
-        <p className="font-medium wrap-anywhere">{file.name}</p>
-        <p className="text-muted-foreground font-mono text-xs">
-          {formatFileSize(file.size, locale)}
-          {isUnsaved && ` · ${t("localFile")}`}
-        </p>
-      </div>
-      <div className="flex w-full flex-wrap gap-2 *:flex-1 sm:w-auto sm:*:flex-none">
-        {children}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {art}
+        <div className="min-w-32 flex-1 px-1 @md:min-w-44">
+          <p className="font-medium wrap-anywhere">{file.name}</p>
+          <p className="text-muted-foreground font-mono text-xs">
+            {formatFileSize(file.size, locale)}
+            {isUnsaved && ` · ${t("localFile")}`}
+          </p>
+        </div>
+        <div className="flex w-full flex-wrap gap-2 *:flex-1 @md:w-auto @md:*:flex-none">
+          {children}
+        </div>
       </div>
     </div>
   );

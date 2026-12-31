@@ -22,6 +22,8 @@ export class PublicationPage extends BasePage {
   readonly preview: Locator;
   readonly sourceInput: Locator;
   readonly coverInput: Locator;
+  /** The model of the draft, once it stands there in 3D. */
+  readonly stage: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -62,8 +64,11 @@ export class PublicationPage extends BasePage {
       'input[type="file"][aria-label="Обрати файл"]',
     );
     this.coverInput = page.locator(
-      'input[type="file"][aria-label="Обрати обкладинку"]',
+      'input[type="file"][aria-label="Обрати зображення"]',
     );
+    this.stage = page
+      .getByRole("img", { name: /, 3D-модель$/ })
+      .locator("canvas");
   }
 
   async open() {
@@ -123,7 +128,26 @@ export class PublicationPage extends BasePage {
 
   async chooseCover(file: PickedFile) {
     await this.openStep("Обкладинка");
-    await this.pickFile(/^(Обрати|Замінити) обкладинку$/, file);
+    await this.pickFile(/^(Обрати|Інше) зображення$/, file);
+  }
+
+  /** Takes the cover from the model, and gives how much of it the model fills. */
+  async takeCover() {
+    await expect(this.stage).toBeVisible();
+    await this.page
+      .getByRole("button", { name: "Зробити обкладинку", exact: true })
+      .click();
+    const cover = this.page.getByRole("img", { name: "Обкладинка моделі" });
+    await expect(cover).toBeVisible();
+    return cover.evaluate(async (picture: HTMLImageElement) => {
+      await picture.decode();
+      const canvas = new OffscreenCanvas(100, 100);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(picture, 0, 0, 100, 100);
+      const { data } = context.getImageData(0, 0, 100, 100);
+      const isSolid = (_: number, at: number) => at % 4 === 3 && data[at] > 250;
+      return data.filter(isSolid).length / 10_000;
+    });
   }
 
   private async pickFile(button: RegExp, file: PickedFile) {

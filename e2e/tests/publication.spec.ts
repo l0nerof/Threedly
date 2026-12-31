@@ -43,6 +43,35 @@ test.describe("publication editor — local demo", () => {
     await expect(publicationPage.publishButton).toBeDisabled();
   });
 
+  test("a chosen model stands in 3D before it is sent and gives its own title and cover", async ({
+    publicationPage,
+    page,
+  }) => {
+    await publicationPage.open();
+    await publicationPage.chooseSource(publicationFixture.sofa);
+    await expect(publicationPage.stage).toBeVisible();
+    await publicationPage.expectFact("Розмір", "210 × 90 × 74 см");
+
+    await publicationPage.openStep("Деталі");
+    await page
+      .getByRole("button", { name: "З назви файлу: Velvet tuxedo sofa" })
+      .last()
+      .click();
+    await expect(publicationPage.titleEn).toHaveValue("Velvet tuxedo sofa");
+
+    await publicationPage.openStep("Обкладинка");
+    const filled = await publicationPage.takeCover();
+    expect(filled).toBeGreaterThan(0.1);
+    expect(filled).toBeLessThan(0.7);
+    await publicationPage.expectFile(
+      "Обкладинка",
+      "velvet-tuxedo-sofa.webp",
+      true,
+    );
+    await publicationPage.expectReadiness(3);
+    await expect(page).toHaveURL(/\/uploads\/new$/);
+  });
+
   test("mobile preview preserves local content and restores keyboard focus", async ({
     publicationPage,
     page,
@@ -306,6 +335,35 @@ test.describe("publication editor — local demo", () => {
       }
     });
 
+    test("a saved file comes back from the storage to be looked at", async ({
+      publicationPage,
+      page,
+    }) => {
+      let draftPath: string | null = null;
+      try {
+        await publicationPage.open();
+        await publicationPage.chooseSource(publicationFixture.sofa);
+        draftPath = await publicationPage.save();
+        // The save moves the draft to its own page, and the model stays.
+        await publicationPage.expectFile(
+          "Файл",
+          publicationFixture.sofa.name,
+          false,
+        );
+        await expect(publicationPage.stage).toBeVisible();
+
+        await page.reload();
+        await publicationPage.openStep("Файл");
+        await expect(publicationPage.stage).toHaveCount(0);
+        await page
+          .getByRole("button", { name: "Показати в 3D", exact: true })
+          .click();
+        await expect(publicationPage.stage).toBeVisible();
+      } finally {
+        if (draftPath) await publicationPage.deleteDraft(draftPath);
+      }
+    });
+
     test("real files survive save and publish; downloads preserve bytes and count once per month", async ({
       profileOverviewPage,
       publicationPage,
@@ -385,11 +443,12 @@ test.describe("publication editor — local demo", () => {
           }),
         ).toBeVisible();
         const modelPath = new URL(page.url()).pathname;
-        const downloadButton = page.getByRole("button", {
-          name: `Завантажити ${publicationFixture.source.name}`,
-          exact: true,
-        });
-        for (let attempt = 0; attempt < 2; attempt += 1) {
+        // The second time costs nothing, and the button says so.
+        for (const label of ["Завантажити", "Завантажити ще раз"]) {
+          const downloadButton = page.getByRole("button", {
+            name: `${label} ${publicationFixture.source.name}`,
+            exact: true,
+          });
           const downloadEvent = page.waitForEvent("download");
           await downloadButton.click();
           const download = await downloadEvent;
@@ -402,7 +461,6 @@ test.describe("publication editor — local demo", () => {
           expect(await readFile(path)).toEqual(
             publicationFixture.source.buffer,
           );
-          await expect(downloadButton).toBeEnabled();
         }
         await page.screenshot({
           path: testInfo.outputPath("published-model.png"),

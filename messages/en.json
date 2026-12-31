@@ -551,8 +551,8 @@
         "untitled": "Untitled model",
         "manualSave": "Nothing is saved automatically. A saved draft opens on any device.",
         "coverHint": "JPEG, PNG or WEBP, up to 5\u00a0MB",
-        "chooseCover": "Choose cover",
-        "replaceCover": "Replace cover",
+        "chooseCover": "Choose an image",
+        "replaceCover": "Another image",
         "undoCover": "Back to the saved cover",
         "coverExpired": "The cover did not open: its temporary link may have expired.",
         "refreshCover": "Refresh cover",
@@ -731,7 +731,29 @@
             "description": "The draft’s files are still to be removed."
           }
         },
-        "notYet": "not yet"
+        "notYet": "not yet",
+        "stage": {
+          "show": "Show in 3D",
+          "unviewable": "A browser cannot show MAX, BLEND and ZIP in 3D. You can still publish the file and add an image as its cover.",
+          "failed": "This file could not be shown",
+          "failedHint": "Check that it opens in your 3D editor. You can still publish it.",
+          "incomplete": "This file is not the whole model. It lacks: {files}. Export the model as a GLB or pack everything in a ZIP.",
+          "missing": "The file points to what it does not contain: {files}. Whoever downloads the model would not get it either. Export the model as a GLB or pack everything in a ZIP.",
+          "triangles": "Triangles",
+          "materials": "Materials",
+          "size": "Size",
+          "sides": "{width} × {depth} × {height} cm",
+          "up": "Up axis",
+          "notLoaded": "It did not load. Check your connection and try again."
+        },
+        "camera": {
+          "hint": "Turn the model so that it is recognised at first sight. The frame is the same as on a catalog card.",
+          "take": "Take the cover",
+          "open": "Take from 3D",
+          "failed": "The picture did not come out. Try again or choose an image.",
+          "keep": "Keep the current one"
+        },
+        "titleFromFile": "From the file name: {title}"
       },
       "title": "My models",
       "loadError": "Your models could not be loaded. Try again.",
